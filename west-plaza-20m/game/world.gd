@@ -25,6 +25,7 @@ const MAT := {
 	"mceil2":["mceil2",Color(0.82,0.81,0.79),0.0,1.0,0.07,2,2,0.05,0.0],
 	"cobble":["cobble",Color(0.72,0.735,0.77),0.0,0.8,0.04,2,1,0.10,0.10],
 	"jrfloor":["jrfloor",Color(0.80,0.80,0.80),0.0,1.0,0.045,2,1,0.05,0.02],
+	"j12par":["j12par",Color(0.80,0.79,0.80),0.0,1.0,0.04,2,1,0.05,0.02],
 	"j11floor":["j11floor",Color(0.72,0.73,0.70),0.0,1.0,0.045,2,1,0.05,0.02],
 	"j9gray":["jrfloor",Color(0.52,0.54,0.555),0.0,1.0,0.045,2,1,0.05,0.02],
 	"jrdark":["jrdark",Color(0.85,0.85,0.88),0.0,1.0,0.045,2,1,0.05,0.02],
@@ -64,7 +65,7 @@ const MAT := {
 	"sky":["",Color(0.95,0.96,1.10),8.0],
 	"shopglow":["atlas",Color(1.0,0.97,0.92),1.0],
 }
-const FLOORS := ["floor","floor2","asphalt","cobble","odfloor","jrfloor","jrdark","pinkfloor","terr","kfloor","kapron","mfloor","mapron","jfloor2","j11floor","pfloor","bfloor","bhall","j9gray"]
+const FLOORS := ["floor","floor2","asphalt","cobble","odfloor","jrfloor","jrdark","pinkfloor","terr","kfloor","kapron","mfloor","mapron","jfloor2","j11floor","j12par","pfloor","bfloor","bhall","j9gray"]
 const LEVEL := {"kfloor":0.60,"kapron":0.60,"mfloor":-2.10,"mapron":-2.10,"jfloor2":0.60,"pfloor":-2.40,"bfloor":-3.88,"bhall":-3.88}      # 바닥 높이(없으면 0)
 const CEIL_LEVEL := {"mceil":-2.10,"mceil2":-2.10,"kceil2":0.60,"bceil":-3.88}                                # 이 바닥에 서 있을 때만 거울처럼 비치는 천장
 const CEIL_LOW := 0.63
