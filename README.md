@@ -1,18 +1,40 @@
-# 신주쿠역
+# 신주쿠역 (Shinjuku Station)
 
-<img src="docs/readme/hero.jpg" alt="JR 서쪽 개찰구 앞, 열차 전광판 아래" width="100%">
+[![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org/) [![Python 3](https://img.shields.io/badge/Python-3-3776ab?logo=python&logoColor=white)](https://www.python.org/)
 
-도쿄 신주쿠역 지하를 컴퓨터 안에 다시 만들어, 직접 걸어 다니는 작품입니다. 사진이 아니라 모두 새로 만든 화면입니다.
+<img src="docs/readme/hero.jpg" alt="천장을 걷고 위에서 내려다본 신주쿠역 지하. 완성한 구역만 불이 켜져 있다" width="100%">
 
-## 광장에서 개찰구까지 걸어 보기
+도쿄 신주쿠역 지하를 3D로 다시 만들어, 직접 걸어 다니는 작품입니다. 위 그림에서 불이 켜진 곳이 지금까지 완성한 구역입니다. 회색은 지하 1층, 파란색은 지하 2층, 초록색은 지하 3층의 뼈대입니다.
+
+*A walkable 3D recreation of the underground levels of Shinjuku Station, Tokyo.*
+
+[시작하기](#시작하기) · [둘러보기](#둘러보기) · [고치기](#고치기) · [폴더 구조](#폴더-구조) · [진행 상황](#진행-상황) · [출처](#출처) · [라이선스](#라이선스)
 
 <img src="docs/readme/walk.webp" alt="서쪽 지하광장에서 JR 서쪽 개찰구까지 걸어가는 화면" width="100%">
 
-## 지금 걸을 수 있는 곳
+## 시작하기
 
-<img src="docs/readme/map.png" alt="다섯 곳의 위치를 표시한 지도" width="100%">
+컴퓨터와 무료 프로그램 [Godot 4.8](https://godotengine.org/download)이 필요합니다. 휴대폰에서는 아직 걸을 수 없습니다.
 
-<sub>일본 국토교통성 실내지도를 가공해 그렸습니다.</sub>
+1. 저장소를 받습니다. [압축 파일](https://github.com/choigangho/shinjuku-station/archive/refs/heads/main.zip)로 받거나, 아래 명령을 씁니다.
+
+   ```
+   git clone https://github.com/choigangho/shinjuku-station.git
+   ```
+
+2. Godot에서 `west-plaza-20m/game/project.godot`를 엽니다.
+3. 실행 단추(▶)를 누릅니다.
+
+| 키 | 하는 일 |
+| --- | --- |
+| W A S D 또는 방향키 | 걷기 |
+| 마우스 | 둘러보기 (화면을 한 번 누른 뒤) |
+| Shift | 빨리 걷기 |
+| Esc | 마우스 풀기 |
+
+## 둘러보기
+
+<img src="docs/readme/map.png" alt="완성한 다섯 곳의 위치를 표시한 지도" width="100%">
 
 [1. 서쪽 지하광장](#1-서쪽-지하광장) · [2. 매표소와 전광판](#2-매표소와-전광판) · [3. JR 서쪽 개찰구](#3-jr-서쪽-개찰구) · [4. 백화점 입구](#4-백화점-입구) · [5. 오다큐 개찰구](#5-오다큐-개찰구)
 
@@ -58,7 +80,7 @@
 
 바꾸기: <a href="west-plaza-20m/tools/south.py#L97" title="def gates(">개찰구 줄</a> · <a href="west-plaza-20m/tools/tex4.py#L42" title="bg('gate'">위쪽 간판 글자</a> · <a href="west-plaza-20m/tools/south.py#L70" title="# 서쪽 벽: 발매기">발매기 자리</a> · <a href="west-plaza-20m/tools/tex4.py#L43" title="bg('tick'">발매기 간판 글자</a> · <a href="west-plaza-20m/tools/tex4.py#L10" title="def odfloor(">바닥 무늬</a>
 
-## 역 안의 물건 85가지
+### 역 안의 물건 85가지
 
 <details>
 <summary><b>개찰기, 발매기, 로커, 매점 등 펼쳐 보기</b></summary>
@@ -153,33 +175,15 @@
 
 </details>
 
-## 바꾸고 싶을 때
+## 고치기
 
-코드를 몰라도 괜찮습니다. Claude에게 바꾸고 싶은 것을 말하면 됩니다. 물건은 화면 아래의 이름을 넣으면 더 정확합니다.
-
-> 개찰기(gate) 문짝을 노란색으로 바꿔 줘.
+위의 링크로 들어가 코드를 고친 다음, 다시 만들어야 바뀐 모습이 나옵니다.
 
 <details>
-<summary><b>직접 걸어 보기</b></summary>
+<summary><b>역 안의 물건 다시 만들기</b> (10초쯤)</summary>
 <br>
 
-컴퓨터가 필요합니다. 휴대폰에서는 아직 걸을 수 없습니다.
-
-1. 무료 프로그램 [Godot 4.8](https://godotengine.org/download)을 받습니다.
-2. [이 저장소를 통째로 내려받아](https://github.com/choigangho/shinjuku-station/archive/refs/heads/main.zip) 압축을 풉니다.
-3. Godot에서 `west-plaza-20m/game/project.godot`를 열고 실행 단추(▶)를 누릅니다.
-
-W, A, S, D로 걷고, 마우스로 둘러보고, Shift를 누르면 빨리 걷습니다. Esc를 누르면 마우스가 풀립니다.
-
-</details>
-
-<details>
-<summary><b>바꾼 것을 화면에 반영하기</b></summary>
-<br>
-
-코드를 고친 다음 다시 만들어야 바뀐 모습이 나옵니다. 아래는 역 안의 물건을 만드는 방법이고 10초쯤 걸립니다. Python과 무료 일본어 글꼴 [IPA Pゴシック](https://moji.or.jp/ipafont/)이 필요합니다.
-
-처음 한 번만:
+Python과 무료 일본어 글꼴 [IPA Pゴシック](https://moji.or.jp/ipafont/)이 필요합니다. 처음 한 번만:
 
 ```
 pip install numpy scipy pillow mapbox_earcut embreex
@@ -197,35 +201,48 @@ python3 props/tools/mats.py
 
 앞의 셋은 글자와 그림을, 넷째는 모양을, 마지막은 색을 만듭니다.
 
-걸어 다니는 곳은 빛까지 다시 계산하므로 더 오래 걸리고, 일본 국토교통성의 신주쿠역 실내지도를 따로 받아야 합니다. 차례는 [west-plaza-20m/README.md](west-plaza-20m/README.md)에 있습니다.
-
 </details>
 
 <details>
-<summary><b>폴더 안내</b></summary>
+<summary><b>걸어 다니는 곳 다시 만들기</b></summary>
 <br>
 
-| 자리 | 들어 있는 것 |
-| --- | --- |
-| [west-plaza-20m/tools](west-plaza-20m/tools) | 걸어 다니는 곳을 만드는 코드 |
-| [west-plaza-20m/game](west-plaza-20m/game) | 걸어 다니는 프로그램 |
-| [props/tools](props/tools) | 물건을 만드는 코드. 고칠 때는 여기만 고칩니다 |
-| [props/npz](props/npz) | 완성된 물건. 코드가 만들어 주니 직접 고치지 않습니다 |
-| [props/tex](props/tex) | 물건에 입히는 그림. 역시 코드가 만듭니다 |
-| [props/README.md](props/README.md) | 물건의 크기와 놓는 법 |
-| [docs/readme](docs/readme) | 이 글에 나오는 화면 |
-| [AGENTS.md](AGENTS.md) | 작업할 때 지키는 규칙 |
+빛까지 다시 계산하므로 더 오래 걸리고, 일본 국토교통성의 신주쿠역 실내지도를 따로 받아야 합니다. 차례는 [west-plaza-20m/README.md](west-plaza-20m/README.md)에 있습니다.
 
 </details>
 
-<details>
-<summary><b>실제 역과 얼마나 같은가요?</b></summary>
-<br>
+## 폴더 구조
 
-걸어 다니는 곳의 벽, 계단, 대부분의 기둥 자리는 일본 국토교통성 실내지도를 따랐습니다. 천장판, 조명, 간판처럼 지도에 없는 것은 스트리트뷰 사진에서 계산했거나 어림했습니다. 어느 쪽인지는 [치수 표](west-plaza-20m/README.md)에 있습니다.
+```
+shinjuku-station
+├─ west-plaza-20m    걸어 다니는 곳
+│  ├─ game           Godot에서 여는 프로그램
+│  └─ tools          벽, 바닥, 빛, 간판을 만드는 코드
+├─ props             역 안의 물건
+│  ├─ tools          물건을 만드는 코드
+│  └─ npz, tex       완성된 모양과 그림 (직접 고치지 않음)
+├─ docs/readme       이 글에 나오는 화면
+└─ tools             올리기 전 검사
+```
 
-일부 물건의 크기는 제조사가 공개한 수치에 맞췄고, 나머지는 사진을 눈으로 보고 어림했습니다. 어느 것이 어느 쪽인지는 [크기 표](props/README.md#치수-근거)에 있습니다.
+## 진행 상황
 
-역과 노선 이름은 실제 이름입니다. 광고, 상품, 가게 이름은 모두 지어냈습니다. 참고한 자료는 [SOURCES.md](SOURCES.md)에 적었습니다. 철도 회사와는 관계없는 개인 작품입니다.
+- [x] 서쪽 지하광장
+- [x] JR 서쪽 개찰구
+- [x] 오다큐 백화점 입구와 서쪽 지하 개찰구
+- [ ] 나머지 지하 구역
 
-</details>
+잘못된 곳이나 제안은 [Issues](https://github.com/choigangho/shinjuku-station/issues)에 남겨 주세요. 고칠 때 지키는 규칙은 [AGENTS.md](AGENTS.md)에 있습니다.
+
+## 출처
+
+- 벽, 계단, 대부분의 기둥 자리와 맨 위의 전경, 지도는 일본 국토교통성 고정도측위사회프로젝트의 [신주쿠역 주변 실내지도](https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2)를 가공해 만들었습니다. 전경의 층 사이 간격은 보기 쉽게 벌렸습니다.
+- 천장판, 조명, 간판처럼 지도에 없는 것은 스트리트뷰 사진에서 계산했거나 어림했습니다. 어느 쪽인지는 [치수 표](west-plaza-20m/README.md)에 있습니다.
+- 물건의 크기는 일부만 제조사가 공개한 수치이고, 나머지는 어림한 값입니다. [크기 표](props/README.md#치수-근거)에 나누어 적었습니다.
+- 역과 노선 이름은 실제 이름이고, 광고, 상품, 가게 이름은 모두 지어냈습니다.
+
+전체 목록은 [SOURCES.md](SOURCES.md)에 있습니다. 철도 회사, 국토교통성, Google과 관계없는 개인 작품입니다.
+
+## 라이선스
+
+아직 정하지 않았습니다. 정하기 전까지 코드와 모형을 가져다 쓰려면 먼저 물어봐 주세요.
