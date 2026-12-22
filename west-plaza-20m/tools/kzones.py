@@ -19,7 +19,7 @@ PAIDK=Polygon([(-156.2,99.6),(-153.1,99.9),(-153.3,101.93),(-150.46,102.19),(-15
 SREG=PAIDK.intersection(box(-160,40,-110,104))                                     # 7차에서 넓힌 곳
 # JR 쪽으로 내려가는 계단과 지하 통로(2016-12 사진 한 곳). 바닥 -2.40m는 계단 단 수와 올려본 각도로 계산
 PZ=-2.40;PE=np.array([.995,.0994]);PN=np.array([-.0994,.995]);PO=np.array([-114.35,69.6]);pq=lambda a,b,c,d:Polygon([PO+PE*a+PN*c,PO+PE*b+PN*c,PO+PE*b+PN*d,PO+PE*a+PN*d])
-PST=pq(-.05,5.45,-3.3,3.3);PASS=pq(5.40,45.4,-3.3,3.3);QREG=unary_union([PST,PASS])
+PST=pq(-.05,5.45,-3.3,3.3);PASS=pq(5.40,39.75,-3.3,3.3);PSE=pq(39.70,44.20,-3.3,3.3);QREG=unary_union([PST,PASS,PSE])     # PSE: 통로 동쪽 끝에서 JR 중앙 서쪽 홀로 오르는 계단
 # 낮은 천장(3.10m): 구멍 위, 서쪽 끝, 동쪽 통로
 ZL=3.10;EW=[np.array(p) for p in((-122.95,106.6),(-121.40,91.0),(-119.60,74.1),(-118.65,65.2))]
 LOWZ=unary_union([kr(-9.8,14.2,-5.9,-19.7),kr(-22,-9.8,-13.5,-19.7),kr(-22,-10.5,-19.6,-28),Polygon(EW+[np.array((-118.2,62.7)),np.array((-112,62.)),np.array((-117,107.5))]),box(-122.6,51,-112,65.2).intersection(PAIDK.buffer(.1)),box(-150,40,-122,47.2)]).buffer(.02).buffer(-.02).intersection(PAIDK)

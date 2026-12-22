@@ -1,7 +1,7 @@
 # 게이오 서쪽 출구: 계단 4단, 기둥 홀, 개찰구, 개찰구 안쪽(승강장으로 내려가는 구멍까지)
 # 자리는 실내지도(확인)와 사진 두 곳의 방위 계산, 가게 안쪽과 구멍 아래는 추정
 x2=lambda a,b:a[0]*b[1]-a[1]*b[0]
-RAISED=[(KZ,False,np.array(q.exterior.coords)) for q in polys(KFLOOR)]+[(0.,True,np.array(q.exterior.coords)[:-1]) for q in(STA,STB,RAMP)]+[(PZ,False,np.array(PASS.exterior.coords)),(0.,True,np.array(PST.exterior.coords)[:-1])]
+RAISED=[(KZ,False,np.array(q.exterior.coords)) for q in polys(KFLOOR)]+[(0.,True,np.array(q.exterior.coords)[:-1]) for q in(STA,STB,RAMP)]+[(PZ,False,np.array(PASS.exterior.coords)),(0.,True,np.array(PST.exterior.coords)[:-1]),(0.,True,np.array(PSE.exterior.coords)[:-1])]
 KCOLS=[];WU=unary_union(WELLS);t0_=(np.array([-139.0,131.3])-KO1)@KS                       # 낮은 천장과 높은 천장의 경계
 APR2=unary_union([kr(-22,24,-24.2,-29.6),kr(-22,3.2,-24.2,-31.5)]).intersection(PAIDK).difference(LOWZ.intersection(kr(-22,-10,-10,-28)));JFL=Polygon([(-131.6,71.0),(-110,73.4),(-112,50),(-121.2,50),(-122.0,60.9),(-126.4,61.6),(-130.6,64.6),(-131.6,66)]).intersection(PAIDK).difference(APR2)      # 개찰구 줄의 짙은 바닥, JR 쪽의 무늬 바닥
 ked=lambda u0,u1,t0,t1:Polygon([KO1+KE*u0+KS*t0,KO1+KE*u1+KS*t0,KO1+KE*u1+KS*t1,KO1+KE*u0+KS*t1])

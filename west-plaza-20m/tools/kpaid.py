@@ -220,19 +220,29 @@ fs_(0,5.3,ZL-KZ,'kceil',.14);HP=2.62;F.quad('panelw',(-w,5.3,PZ-KZ+HP),(2*w,0,0)
 for x in(-2.,0,2.):
     for y in(.7,2.0,3.4,4.8):p=F.p((x,y,ZL-KZ));downl(p[0],p[1],ZL);LAMPS[-1]=(p[0],p[1],ZL-.05,6)
 pf=Flat(PZ,True,(PASS.bounds[0]-.1,PASS.bounds[1]-.1,PASS.bounds[2]+.1,PASS.bounds[3]+.1),.14);pf.put('pfloor',PASS,4.8,True)
-G=PR.Fr(B,PO,-PE,PZ);L0,L1_=5.4,45.4
+G=PR.Fr(B,PO,-PE,PZ);L0,L1_=5.4,39.7
 fs2=lambda x0,x1,y0,y1,z0,z1,m:G.quad(m,(x0,y1,z0),(x1-x0,0,z1-z0),(0,y0-y1,0),res=.14,uvm=2.4)
 fs2(-w,-1.9,5.3,L1_,2.25,HP,'panelw');fs2(-1.9,1.9,5.3,L1_,HP,HP,'panelw');fs2(1.9,w,5.3,L1_,HP,2.25,'panelw')                       # 가장자리가 낮아지는 천장
-for y in np.arange(5.4,45,2.4):G.quad('kstrip',(-1.9,y+.012,HP-.002),(3.8,0,0),(0,-.024,0),sub=(6,1))
+for y in np.arange(5.4,L1_,2.4):G.quad('kstrip',(-1.9,y+.012,HP-.002),(3.8,0,0),(0,-.024,0),sub=(6,1))
 for s in(-1,1):
-    for k in range(5):y0=L0+k*8.;G.quad('panelw',(s*w,y0 if s<0 else y0+8.,0),(0,8. if s<0 else -8.,0),(0,0,2.27),res=.12,uvm=2.,collide=True)
+    for k in range(5):dl=(L1_-L0)/5;y0=L0+k*dl;G.quad('panelw',(s*w,y0 if s<0 else y0+dl,0),(0,dl*-s,0),(0,0,2.27),res=.12,uvm=2.,collide=True)
     G.box('mbase',min(s*w,s*(w-.02)),max(s*w,s*(w-.02)),L0,L1_,0,.12,'xXZ');G.box('panelw',min(s*w,s*(w-.24)),max(s*w,s*(w-.24)),7.0,L1_-.5,2.12,2.20,'xXyYzZ')
-    for k in range(12):
+    for k in range(10):
         y=8.0+k*3.1;Q=PR.Fr(B,G.p((s*(w-.004),y+1.2,0))[:2],-s*G.ex[:2],PZ)
         G.box('tube',min(s*(w-.10),s*(w-.17)),max(s*(w-.10),s*(w-.17)),y-.2,y+2.6,2.06,2.11,'xXyYz')
         for j in(0,1):Q.box('steel',-1.2+j*1.2,-.02+j*1.2,-.06,0,.80,1.92,'xXyzZ');Q.quad('at7lit',(-1.17+j*1.2,-.064,.84),(1.12,0,0),(0,0,1.04),uv=A7[f'b{(k*2+j+(s>0))%4}'],sub=(3,3))
         for yy in(y+.5,y+1.9):p=G.p((s*(w-.42),yy,2.05));LAMPS.append((p[0],p[1],p[2],3))
-G.quad('panelw',(-w,L1_,0),(2*w,0,0),(0,0,HP),res=.14,collide=True);G.quad('shutterw',(-w+.3,L1_-.02,0),(2*w-.6,0,0),(0,0,2.2),res=.14,uvm=1.92)   # 통로 동쪽 끝(이어지는 계단은 아직 안 만듦)
+# 동쪽 끝: 0.00m까지 오르는 계단. 위 끝은 실내지도, 단 수는 사진에서 세고 높이 차로 나눔
+n=16;rh=-PZ/n;LT=2.45-PZ
+for i in range(n):G.quad('step',(-w,L1_+i*rn,i*rh),(2*w,0,0),(0,0,rh),res=.14,uvm=1.2)
+for i in range(n-1):G.quad('step',(-w,L1_+i*rn,(i+1)*rh),(2*w,0,0),(0,rn,0),res=.14,uvm=1.2);G.quad('nose',(-w,L1_+i*rn-.01,(i+1)*rh+.003),(2*w,0,0),(0,.05,0),sub=(12,1))
+YT=L1_+(n-1)*rn;B.col.append(np.array([[G.p((-w,L1_-.02,0)),G.p((w,L1_-.02,0)),G.p((w,YT,-PZ))],[G.p((-w,L1_-.02,0)),G.p((w,YT,-PZ)),G.p((-w,YT,-PZ))]]))
+for s in(-1,1):
+    x=s*w;G.quad('panelw',(x,L1_ if s<0 else YT,0),(0,(YT-L1_)*-s,0),(0,0,LT),res=.12,uvm=2.,collide=True)
+    for zz,r_ in((.86,.022),(.64,.018)):G.tube('steel',[(x-s*.09,L1_-.3,zz),(x-s*.09,L1_,zz+.05),(x-s*.09,YT,-PZ+zz),(x-s*.09,YT+.3,-PZ+zz)],r_)
+G.quad('panelw',(-w,YT,LT),(2*w,0,0),(0,L1_-YT,0),res=.14,uvm=2.4);G.quad('panelw',(w,L1_,HP),(-2*w,0,0),(0,0,LT-HP),res=.12)
+for x in(-1.9,1.9):
+    for y in(L1_+1.2,L1_+3.2):G.box('tube',x-.6,x+.6,y-.05,y+.05,LT-.05,LT,'xXyYz');p=G.p((x,y,LT-.09));LAMPS+=[(p[0]-.3,p[1],p[2],3),(p[0]+.3,p[1],p[2],3)]
 for y in(5.75,L1_-.9):
     for q_ in range(int(2*w/.3)-1):
         for j in(0,1):c=G.p((-w+.3+q_*.3,y+.3*j,0));B.box('ktac',c,G.ex[:2]*.148,G.ey[:2]*.148,.004,uvm=.6)
