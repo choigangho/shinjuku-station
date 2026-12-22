@@ -7,3 +7,5 @@ reference/
 *.zip
 *.pdf
 *.mp4
+props/preview/data/
+west-plaza-20m/game/data/plaza.bin

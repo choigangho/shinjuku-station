@@ -43,4 +43,4 @@ for m,(a,n,f) in zip(nm,S):
 env=np.zeros((128,256,3));p_=(.5-(np.arange(128)+.5)/128)*np.pi;env[:]=np.where(p_[:,None,None]>0,[1.0,.95,.82],[.55,.5,.42])
 for x in range(8,256,32):
     for y in(20,40):env[y-3:y+3,x-4:x+4]=7
-env=np.concatenate([env,np.ones((128,256,1))],-1).astype('<f2');e=put(env);O=H+'prev/data/';open(O+'s.bin','wb').write(buf);json.dump(dict(surfaces=man,env=e,cams=SC['cams'],tex=os.path.abspath(H+'tex')+'/'),open(O+'s.json','w'))
+env=np.concatenate([env,np.ones((128,256,1))],-1).astype('<f2');e=put(env);O=H+'preview/data/';os.makedirs(O,exist_ok=True);open(O+'s.bin','wb').write(buf);json.dump(dict(surfaces=man,env=e,cams=SC['cams'],tex=os.path.abspath(H+'tex')+'/'),open(O+'s.json','w'))
