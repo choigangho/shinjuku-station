@@ -1,0 +1,9 @@
+__pycache__/
+.godot/
+*.import
+prev/
+reference/
+*.tif
+*.zip
+*.pdf
+*.mp4
