@@ -14,6 +14,9 @@ const MAT := {
 	"kfloor":["kfloor",Color(0.72,0.73,0.74),0.0,0.9,0.045,2,1,0.06,0.03],
 	"kapron":["kfloor",Color(0.36,0.37,0.38),0.0,0.9,0.045,2,1,0.06,0.03],
 	"jfloor2":["jfloor2",Color(0.80,0.80,0.79),0.0,0.9,0.045,2,1,0.06,0.03],
+	"bfloor":["bfloor",Color(0.80,0.80,0.79),0.0,1.0,0.05,2,1,0.06,0.03],
+	"bhall":["bhall",Color(0.84,0.84,0.83),0.0,1.0,0.05,2,1,0.06,0.03],
+	"bceil":["kceil",Color(0.88,0.88,0.87),0.0,1.0,0.05,2,2,0.05,0.0],
 	"pfloor":["mfloor",Color(0.76,0.76,0.75),0.0,0.8,0.04,2,1,0.07,0.05],
 	"kceil2":["kceil",Color(0.92,0.93,0.93),0.0,1.0,0.05,2,2,0.05,0.0],
 	"mfloor":["mfloor",Color(0.80,0.80,0.79),0.0,0.8,0.04,2,1,0.07,0.05],
@@ -59,33 +62,37 @@ const MAT := {
 	"sky":["",Color(0.95,0.96,1.10),8.0],
 	"shopglow":["atlas",Color(1.0,0.97,0.92),1.0],
 }
-const FLOORS := ["floor","floor2","asphalt","cobble","odfloor","jrfloor","jrdark","pinkfloor","terr","kfloor","kapron","mfloor","mapron","jfloor2","pfloor"]
-const LEVEL := {"kfloor":0.60,"kapron":0.60,"mfloor":-2.10,"mapron":-2.10,"jfloor2":0.60,"pfloor":-2.40}      # 바닥 높이(없으면 0)
-const CEIL_LEVEL := {"mceil":-2.10,"mceil2":-2.10,"kceil2":0.60}                                # 이 바닥에 서 있을 때만 거울처럼 비치는 천장
+const FLOORS := ["floor","floor2","asphalt","cobble","odfloor","jrfloor","jrdark","pinkfloor","terr","kfloor","kapron","mfloor","mapron","jfloor2","pfloor","bfloor","bhall"]
+const LEVEL := {"kfloor":0.60,"kapron":0.60,"mfloor":-2.10,"mapron":-2.10,"jfloor2":0.60,"pfloor":-2.40,"bfloor":-3.88,"bhall":-3.88}      # 바닥 높이(없으면 0)
+const CEIL_LEVEL := {"mceil":-2.10,"mceil2":-2.10,"kceil2":0.60,"bceil":-3.88}                                # 이 바닥에 서 있을 때만 거울처럼 비치는 천장
 const CEIL_LOW := 0.63
+const CEIL_B2 := -0.58     # 게이오 승강장 천장
+const PART_SHIFT := 3      # 둘째 파일의 모형은 레이어 4~6을 써서, 아래층 거울에 위층이 가리지 않게 한다
 const CEIL_KEIO := 3.10    # 게이오 개찰구 안쪽의 낮은 천장
 var ceil_key := 99.0
-const CEILS := ["ceil","mceil","mceil2","kceil2","seam","groove","dark","cone","coneoff","trim","lamp","shaft"]
+const CEILS := ["ceil","mceil","mceil2","kceil2","bceil","seam","groove","dark","cone","coneoff","trim","lamp","shaft"]
 var info := {}
 var mirrors := []
+var part_raised := []     # 둘째 파일 구역의 [높이, 외곽]
 var raised := []          # 바닥이 높은 구역(게이오 쪽): [높이, 외곽]
 var floor_mats := {}
 var ceil_mats := {}
 var floor_z := 99.0
 var tri_total := 0
+var cache := {}
+var parts := []           # 둘째 파일부터의 설명(keio_b2.json ...)
+func _cached(n:String,data:=false)->Texture2D:
+	if not cache.has(n): cache[n]=_tex(n,data)
+	return cache[n]
 func _tex(n:String,data:=false)->Texture2D:
 	var im := Image.load_from_file(ProjectSettings.globalize_path("res://tex/%s.png"%n))
 	im.generate_mipmaps(data)
 	return ImageTexture.create_from_image(im)
+func _bytes(n:String)->PackedByteArray:
+	return FileAccess.get_file_as_bytes("res://data/%s.bin"%n) if FileAccess.file_exists("res://data/%s.bin"%n) \
+		else FileAccess.get_file_as_bytes("res://data/%s.bin.gz"%n).decompress_dynamic(-1,FileAccess.COMPRESSION_GZIP)   # 저장소에는 줄인 파일만 있음
 func setup(size:Vector2i,exposure:=1.28)->void:
 	info = JSON.parse_string(FileAccess.get_file_as_string("res://data/plaza.json"))
-	var b := FileAccess.get_file_as_bytes("res://data/plaza.bin") if FileAccess.file_exists("res://data/plaza.bin") \
-		else FileAccess.get_file_as_bytes("res://data/plaza.bin.gz").decompress_dynamic(-1,FileAccess.COMPRESSION_GZIP)   # 저장소에는 줄인 파일만 있음
-	var cut := func(a): return b.slice(int(a[0]),int(a[0])+int(a[1]))
-	var himg := func(d): return ImageTexture.create_from_image(Image.create_from_data(int(d.w),int(d.h),false,Image.FORMAT_RGBAH,cut.call(d.d)))
-	var lm:Texture2D = himg.call(info.lightmap)
-	var ei := Image.create_from_data(int(info.env.w),int(info.env.h),false,Image.FORMAT_RGBAH,cut.call(info.env.d)); ei.generate_mipmaps()
-	var env := ImageTexture.create_from_image(ei)
 	for i in 2:
 		var vp := SubViewport.new(); vp.size=size/2; vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS; vp.msaa_3d=Viewport.MSAA_DISABLED
 		vp.world_3d=get_viewport().find_world_3d(); add_child(vp)
@@ -93,13 +100,23 @@ func setup(size:Vector2i,exposure:=1.28)->void:
 		c.cull_mask = L_FLAG | L_MAIN | (L_CEIL if i==0 else L_FLOOR)
 		var e := Environment.new(); e.background_mode=Environment.BG_COLOR; e.background_color=Color.BLACK; e.tonemap_mode=Environment.TONE_MAPPER_LINEAR; c.environment=e
 		mirrors.append([vp,c])
-	var sh := load("res://surface.gdshader"); var cache := {}
+	var b := _bytes("plaza")
+	_load(info,b,0,exposure); b.clear()
+	for k in info.get("parts",[]).size():
+		var pi:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json"%info.parts[k])); parts.append(pi)
+		_load(pi,_bytes(info.parts[k]),k+1,exposure)
+func _load(inf:Dictionary,b:PackedByteArray,part:int,exposure:float)->void:
+	var cut := func(a): return b.slice(int(a[0]),int(a[0])+int(a[1]))
+	var lm:Texture2D = ImageTexture.create_from_image(Image.create_from_data(int(inf.lightmap.w),int(inf.lightmap.h),false,Image.FORMAT_RGBAH,cut.call(inf.lightmap.d)))
+	var ei := Image.create_from_data(int(inf.env.w),int(inf.env.h),false,Image.FORMAT_RGBAH,cut.call(inf.env.d)); ei.generate_mipmaps()
+	var env_tex := ImageTexture.create_from_image(ei)          # 구역 가운데에서 본 주변 그림
+	var sh := load("res://surface.gdshader")
 	var white := ImageTexture.create_from_image(Image.create_from_data(1,1,false,Image.FORMAT_RGB8,PackedByteArray([255,255,255])))
 	var mats := MAT.duplicate()
 	var extra:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/mats.json"))
 	for k in extra:
 		var x:Dictionary=extra[k]; mats[k]=[x.tex,Color(x.tint[0],x.tint[1],x.tint[2]),x.emission,x.gloss,x.f0,x.env_blur]
-	for s in info.surfaces:
+	for s in inf.surfaces:
 		var a := []; a.resize(Mesh.ARRAY_MAX)
 		a[Mesh.ARRAY_VERTEX]=cut.call(s.v).to_vector3_array(); a[Mesh.ARRAY_NORMAL]=cut.call(s.nm).to_vector3_array()
 		a[Mesh.ARRAY_TEX_UV]=cut.call(s.uv).to_vector2_array(); a[Mesh.ARRAY_TEX_UV2]=cut.call(s.uv2).to_vector2_array()
@@ -110,7 +127,7 @@ func setup(size:Vector2i,exposure:=1.28)->void:
 		var d:Array=mats[s.name]; var mt := ShaderMaterial.new(); mt.shader=sh
 		if d[0]!="" and not cache.has(d[0]): cache[d[0]]=_tex(d[0])
 		mt.set_shader_parameter("albedo_tex",cache[d[0]] if d[0]!="" else white)
-		mt.set_shader_parameter("lightmap",lm); mt.set_shader_parameter("env_tex",env); mt.set_shader_parameter("exposure",exposure)
+		mt.set_shader_parameter("lightmap",lm); mt.set_shader_parameter("env_tex",env_tex); mt.set_shader_parameter("exposure",exposure); mt.set_shader_parameter("base_y",-3.88 if part==1 else 0.0); mt.set_shader_parameter("env_o",Vector3(-14.0,-2.2,91.5) if part==1 else Vector3(-0.2,1.5,-0.8))
 		mt.set_shader_parameter("tint",Vector3(d[1].r,d[1].g,d[1].b))
 		if d.size()>2: mt.set_shader_parameter("emission",d[2])
 		if d.size()>3:
@@ -118,19 +135,19 @@ func setup(size:Vector2i,exposure:=1.28)->void:
 		if d.size()>6:
 			mt.set_shader_parameter("planar",d[6]); mt.set_shader_parameter("mirror_tex",mirrors[d[6]-1][0].get_texture()); mt.set_shader_parameter("blur_px",d[7]); mt.set_shader_parameter("bump",d[8])
 			mt.set_shader_parameter("panel_origin",Vector2(-119.991+120.0,-(200.857-200.0)))
-			if d[6]==1: floor_mats[s.name]=mt
-			else: ceil_mats[s.name]=mt
-			if d[6]==1: mt.set_shader_parameter("normal_tex",_tex(d[0]+"_n",true))
+			if d[6]==1: floor_mats["%s|%d"%[s.name,part]]=mt
+			else: ceil_mats["%s|%d"%[s.name,part]]=mt
+			if d[6]==1: mt.set_shader_parameter("normal_tex",_cached(d[0]+"_n",true))
 		var mi := MeshInstance3D.new(); mi.name=s.name; mi.mesh=m; mi.material_override=mt; mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if s.name=="kglasst":                              # 난간의 초록빛 유리: 비치는 재질
 			var gm := StandardMaterial3D.new(); gm.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; gm.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; gm.albedo_color=Color(0.50,0.70,0.66,0.30); mi.material_override=gm
-		mi.layers = L_FLOOR if s.name in FLOORS else (L_CEIL if s.name in CEILS else L_MAIN); add_child(mi)
-	for r in info.get("raised",[]):
+		mi.layers = (L_FLOOR if s.name in FLOORS else (L_CEIL if s.name in CEILS else L_MAIN)) << (PART_SHIFT*part); add_child(mi)
+	for r in inf.get("raised",[]):
 		if r.slope: continue
 		var pg := PackedVector2Array(); for v in r.poly: pg.append(Vector2(v[0],v[1]))
-		raised.append([float(r.z),pg])
+		(raised if part==0 else part_raised).append([float(r.z),pg])
 	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var sp := ConcavePolygonShape3D.new(); sp.backface_collision=true
-	sp.set_faces(cut.call(info.collision).to_vector3_array()); cs.shape=sp; body.add_child(cs); add_child(body)
+	sp.set_faces(cut.call(inf.collision).to_vector3_array()); cs.shape=sp; body.add_child(cs); add_child(body)
 static func make_env()->Environment:
 	var e := Environment.new(); e.background_mode=Environment.BG_COLOR; e.background_color=Color(0.9,0.95,1.0)
 	e.tonemap_mode=Environment.TONE_MAPPER_REINHARDT; e.tonemap_white=4.0; e.glow_enabled=true; e.glow_intensity=0.4; e.glow_bloom=0.03; e.glow_hdr_threshold=1.3
@@ -138,13 +155,16 @@ static func make_env()->Environment:
 func update_mirrors(cam:Camera3D)->void:
 	var fz := 0.0                                      # 카메라가 선 바닥 높이에서 반사하고, 다른 높이의 바닥은 주변 그림으로 반사
 	for r in raised: if Geometry2D.is_point_in_polygon(Vector2(cam.global_position.x,cam.global_position.z),r[1]): fz=r[0]
+	var part := 0                                      # 승강장은 콩코스 바로 아래라 눈높이로 구별
+	if cam.global_position.y<-0.6: for r in part_raised: if Geometry2D.is_point_in_polygon(Vector2(cam.global_position.x,cam.global_position.z),r[1]): fz=r[0]; part=1
+	for i in 2: mirrors[i][1].cull_mask = L_FLAG | ((L_MAIN | (L_CEIL if i==0 else L_FLOOR)) << (PART_SHIFT*part))
 	var ck := 0.6 if fz>0.5 and cam.global_position.z>93.0 else minf(fz,0.0)      # 어느 천장에 거울을 쓸지
 	if fz!=floor_z or ck!=ceil_key:
 		floor_z=fz; ceil_key=ck
-		for k in floor_mats: floor_mats[k].set_shader_parameter("planar",1 if is_equal_approx(LEVEL.get(k,0.0),fz) else 0)
-		for k in ceil_mats: ceil_mats[k].set_shader_parameter("planar",2 if is_equal_approx(CEIL_LEVEL.get(k,0.0),ck) else 0)
+		for k in floor_mats: floor_mats[k].set_shader_parameter("planar",1 if is_equal_approx(LEVEL.get(k.get_slice("|",0),0.0),fz) else 0)
+		for k in ceil_mats: ceil_mats[k].set_shader_parameter("planar",2 if is_equal_approx(CEIL_LEVEL.get(k.get_slice("|",0),0.0),ck) else 0)
 	for i in 2:
-		var h := floor_z if i==0 else (CEIL_LOW if floor_z<-2.0 else (CEIL_KEIO if ceil_key>0.5 else CEIL_H)); var c:Camera3D=mirrors[i][1]; var t := cam.global_transform
+		var h := floor_z if i==0 else (CEIL_B2 if part==1 else CEIL_LOW if floor_z<-2.0 else (CEIL_KEIO if ceil_key>0.5 else CEIL_H)); var c:Camera3D=mirrors[i][1]; var t := cam.global_transform
 		var f := func(v:Vector3): return Vector3(v.x,-v.y,v.z)
 		var o := t.origin; o.y=2.0*h-o.y
 		c.global_transform=Transform3D(Basis(-f.call(t.basis.x),f.call(t.basis.y),f.call(t.basis.z)),o)

@@ -6,15 +6,17 @@ class Builder:
     def __init__(s):
         s.v=defaultdict(list);s.n=defaultdict(list);s.uv=defaultdict(list);s.lm=defaultdict(list);s.f=defaultdict(list)
         s.cnt=defaultdict(int); s.charts=[]   # 차트: (x,y,w,h, P(h,w,3), N(h,w,3))
-        s.sy=0;s.shelf=[]; s.col=[]            # 충돌용 삼각형
+        s.part=0;s.sys=[0,0];s.shelves=[[],[]]; s.col=[]   # part: 어느 파일·라이트맵에 넣을지(0 기본, 1 게이오 승강장). col: 충돌용 삼각형
+    @property
+    def sy(s):return s.sys[0]
     def chart(s,P,N):
-        h,w=P.shape[:2]
-        ok=[r for r in s.shelf if r[1]>=h and r[2]+w+2<=ATLAS]          # 높이가 비슷한 줄에 먼저 넣고, 없으면 새 줄
+        h,w=P.shape[:2];sh=s.shelves[s.part];sy=s.sys[s.part]
+        ok=[r for r in sh if r[1]>=h and r[2]+w+2<=ATLAS]          # 높이가 비슷한 줄에 먼저 넣고, 없으면 새 줄
         r=min(ok,key=lambda r:r[1]-h) if ok else None
         q=h if h>260 else int(np.ceil(4*1.22**np.ceil(np.log(h/4)/np.log(1.22)))) if h>4 else 4      # 줄 높이를 몇 가지로 묶는다
-        if r is None or r[1]>q*1.05 and s.sy<ATLAS*.6:r=[s.sy,q,0];assert s.sy+q+2<=ATLAS,'라이트맵 아틀라스가 가득 참';s.shelf.append(r);s.sy+=q+2
+        if r is None or r[1]>q*1.05 and sy<ATLAS*.6:r=[sy,q,0];assert sy+q+2<=ATLAS,'라이트맵 아틀라스가 가득 참';sh.append(r);s.sys[s.part]+=q+2
         assert r,'라이트맵 아틀라스가 가득 참'
-        x,y=r[2],r[0];r[2]+=w+2;s.charts.append((x,y,w,h,P.astype('f4'),N.astype('f4'))); return x,y,w,h
+        x,y=r[2],r[0]+ATLAS*s.part;r[2]+=w+2;s.charts.append((x,y,w,h,P.astype('f4'),N.astype('f4'))); return x,y,w,h
     def plane_chart(s,o,du,dv,res):
         o,du,dv=map(np.asarray,(o,du,dv)); lu,lv=np.linalg.norm(du),np.linalg.norm(dv)
         w,h=max(2,int(round(lu/res))+1),max(2,int(round(lv/res))+1)
@@ -28,6 +30,7 @@ class Builder:
     def cuv(c,a,b):
         x,y,w,h=c; return np.stack([(x+.5+np.asarray(a)*(w-1))/ATLAS,(y+.5+np.asarray(b)*(h-1))/ATLAS],-1)
     def add(s,mat,V,N,UV,LM,F,collide=False):
+        mat=mat+'|1' if s.part else mat
         V=np.asarray(V,float);F=np.asarray(F,int)
         N=np.broadcast_to(np.asarray(N,float),V.shape)
         if LM is None: LM=np.full((len(V),2),-1.)

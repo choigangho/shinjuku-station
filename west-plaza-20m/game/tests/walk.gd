@@ -1,46 +1,43 @@
 extends SceneTree
 ## 자동 보행 검사: 1) 0.4m 격자로 캡슐이 설 수 있는 곳을 채워 막힌 구석이 없는지, 2) 실제로 경로를 걸어 목표에 닿는지, 3) 기둥·벽을 뚫지 못하는지
 const S := 0.4
-const X0 := -45.0; const X1 := 70.6; const Z0 := -101.2; const Z1 := 159.2   # 광장, JR 개찰구, 남쪽 오다큐 개찰구까지(Godot 좌표)
-const ROUTE := [Vector3(1.6,0,8.5),Vector3(12.0,0,-0.5),Vector3(20.0,0,0.0),Vector3(33.5,0,0.5),Vector3(39.5,0,8.0),Vector3(44.0,0,8.0),Vector3(44.0,0,14.0),Vector3(38.0,0,17.5),Vector3(35.8,0,26.0),Vector3(38.0,0,17.5),Vector3(45.5,0,20.3),Vector3(50.0,0,20.5),Vector3(53.0,0,8.0),Vector3(50.0,0,20.5),Vector3(45.5,0,20.3),Vector3(39.5,0,2.0),Vector3(38.5,0,-10.0),Vector3(33.0,0,-12.0),Vector3(30.10,0,-24.00),Vector3(30.10,0,-26.50),Vector3(30.80,0,-30.10),Vector3(31.30,0,-33.60),Vector3(31.10,0,-36.20),Vector3(34.60,0,-53.80),Vector3(35.70,0,-60.00),Vector3(33.70,0,-67.50),Vector3(33.70,0,-73.40),Vector3(39.80,0,-74.30),Vector3(40.05,0,-78.80),Vector3(38.00,0,-81.60),Vector3(37.50,0,-85.00),Vector3(38.00,0,-81.60),Vector3(40.05,0,-78.80),Vector3(39.80,0,-74.30),Vector3(33.70,0,-73.60),Vector3(26.10,0,-73.60),Vector3(25.80,0,-81.00),Vector3(25.20,0,-88.80),Vector3(36.00,0,-90.20),Vector3(45.00,0,-91.20),Vector3(56.00,0,-90.50),Vector3(58.50,0,-84.00),Vector3(55.50,0,-78.00),Vector3(48.00,0,-75.20),Vector3(41.50,0,-74.20),Vector3(33.70,0,-73.60),Vector3(26.10,0,-73.60),Vector3(25.80,0,-81.00),Vector3(23.00,0,-85.80),Vector3(14.50,0,-85.00),Vector3(3.00,0,-83.50),Vector3(14.50,0,-85.00),Vector3(23.00,0,-85.80),Vector3(25.80,0,-81.00),Vector3(26.10,0,-73.60),Vector3(26.70,0,-62.00),Vector3(24.40,0,-51.70),Vector3(21.80,0,-38.00),Vector3(27.80,0,-34.30),Vector3(27.40,0,-31.20),Vector3(27.00,0,-26.60),Vector3(28.00,0,-21.00),Vector3(33.0,0,-12.0),Vector3(33.0,0,-2.0),Vector3(26.0,0,2.5),Vector3(23.0,0,5.0),Vector3(23.0,0,13.0),Vector3(26.3,0,16.5),Vector3(25.7,0,21.8),Vector3(26.3,0,16.5),Vector3(22.3,0,14.5),Vector3(20.0,0,30.0),Vector3(18.0,0,50.0),Vector3(21.0,0,82.0),Vector3(20.0,0,95.0),Vector3(26.0,0,100.0),Vector3(35.0,0,100.0),Vector3(34.9,0,105.0),Vector3(30.0,0,110.0),Vector3(34.9,0,105.0),Vector3(35.0,0,100.0),Vector3(36.0,0,75.0),Vector3(30.0,0,51.0),Vector3(18.0,0,42.0),Vector3(10.4,0,30.0),Vector3(12.5,0,14.0),Vector3(12.0,0,-0.5),Vector3(6.8,0,-3.0),Vector3(6.5,0,-10.5),Vector3(6.8,0,-3.0),Vector3(1.0,0,3.2),Vector3(-13.00,0,10.00),Vector3(-13.00,0,22.00),Vector3(-9.50,0,28.00),Vector3(-16.00,0,50.00),Vector3(-16.00,0,56.40),Vector3(-14.50,0,61.50),Vector3(-13.00,0,75.00),Vector3(-12.60,0,90.00),Vector3(-12.55,0,94.60),Vector3(-10.00,0,97.40),Vector3(-21.00,0,98.50),Vector3(-20.40,0,102.10),Vector3(-18.50,0,121.60),Vector3(-18.90,0,127.00),Vector3(-18.70,0,132.50),Vector3(-18.00,0,146.20),Vector3(-6.50,0,146.20),Vector3(-9.60,0,138.30),Vector3(-7.60,0,135.50),Vector3(-4.00,0,132.50),Vector3(4.20,0,130.60),Vector3(13.00,0,129.70),Vector3(31.00,0,127.90),Vector3(49.00,0,126.10),Vector3(31.00,0,127.90),Vector3(13.00,0,129.70),Vector3(4.20,0,130.60),Vector3(-4.00,0,132.20),Vector3(-7.80,0,131.00),Vector3(-8.20,0,126.00),Vector3(1.00,0,123.50),Vector3(2.50,0,118.00),Vector3(0.80,0,100.00),Vector3(-1.50,0,97.50),Vector3(-0.20,0,100.00),Vector3(2.50,0,118.00),Vector3(1.00,0,123.50),Vector3(-8.20,0,125.00),Vector3(-17.00,0,124.00),Vector3(-20.00,0,124.80),Vector3(-29.50,0,123.20),Vector3(-33.30,0,121.50),Vector3(-33.50,0,116.00),Vector3(-34.20,0,106.00),Vector3(-30.50,0,101.50),Vector3(-30.00,0,103.00),Vector3(-21.00,0,98.50),Vector3(-10.00,0,97.40),Vector3(-12.55,0,94.60),Vector3(-12.60,0,90.00),Vector3(-20.00,0,90.50),Vector3(-29.00,0,93.00),Vector3(-21.00,0,91.50),Vector3(-21.50,0,78.00),Vector3(-21.50,0,71.00),Vector3(-26.50,0,70.00),Vector3(-25.50,0,65.50),Vector3(-28.30,0,63.70),Vector3(-30.50,0,63.30),Vector3(-39.30,0,67.10),Vector3(-42.20,0,66.50),Vector3(-42.00,0,59.00),Vector3(-33.00,0,60.40),Vector3(-26.50,0,60.50),Vector3(-22.90,0,59.60),Vector3(-21.50,0,62.80),Vector3(-13.00,0,61.50),Vector3(-10.60,0,63.30),Vector3(-4.00,0,57.00),Vector3(2.00,0,53.00),Vector3(2.00,0,47.00),Vector3(2.00,0,44.00),Vector3(2.40,0,39.60),Vector3(3.00,0,35.50),Vector3(-2.00,0,36.70),Vector3(-8.00,0,33.00),Vector3(-9.50,0,28.00),Vector3(-13.00,0,22.00),Vector3(-13.00,0,10.00),Vector3(-6.0,0,2.0),Vector3(-6.0,0,-3.5),Vector3(-1.0,0,-3.5),Vector3(5.0,0,-2.0),Vector3(3.0,0,-9.0),Vector3(0.45,0,-8.6),Vector3(1.0,0,-13.2)]
+const X0 := -45.0; const X1 := 70.6; const Z0 := -101.2; const Z1 := 166.0   # 광장, JR 개찰구, 남쪽 오다큐 개찰구까지(Godot 좌표)
+const ROUTE := [Vector3(1.6,0,8.5),Vector3(12.0,0,-0.5),Vector3(20.0,0,0.0),Vector3(33.5,0,0.5),Vector3(39.5,0,8.0),Vector3(44.0,0,8.0),Vector3(44.0,0,14.0),Vector3(38.0,0,17.5),Vector3(35.8,0,26.0),Vector3(38.0,0,17.5),Vector3(45.5,0,20.3),Vector3(50.0,0,20.5),Vector3(53.0,0,8.0),Vector3(50.0,0,20.5),Vector3(45.5,0,20.3),Vector3(39.5,0,2.0),Vector3(38.5,0,-10.0),Vector3(33.0,0,-12.0),Vector3(30.10,0,-24.00),Vector3(30.10,0,-26.50),Vector3(30.80,0,-30.10),Vector3(31.30,0,-33.60),Vector3(31.10,0,-36.20),Vector3(34.60,0,-53.80),Vector3(35.70,0,-60.00),Vector3(33.70,0,-67.50),Vector3(33.70,0,-73.40),Vector3(39.80,0,-74.30),Vector3(40.05,0,-78.80),Vector3(38.00,0,-81.60),Vector3(37.50,0,-85.00),Vector3(38.00,0,-81.60),Vector3(40.05,0,-78.80),Vector3(39.80,0,-74.30),Vector3(33.70,0,-73.60),Vector3(26.10,0,-73.60),Vector3(25.80,0,-81.00),Vector3(25.20,0,-88.80),Vector3(36.00,0,-90.20),Vector3(45.00,0,-91.20),Vector3(56.00,0,-90.50),Vector3(58.50,0,-84.00),Vector3(55.50,0,-78.00),Vector3(48.00,0,-75.20),Vector3(41.50,0,-74.20),Vector3(33.70,0,-73.60),Vector3(26.10,0,-73.60),Vector3(25.80,0,-81.00),Vector3(23.00,0,-85.80),Vector3(14.50,0,-85.00),Vector3(3.00,0,-83.50),Vector3(14.50,0,-85.00),Vector3(23.00,0,-85.80),Vector3(25.80,0,-81.00),Vector3(26.10,0,-73.60),Vector3(26.70,0,-62.00),Vector3(24.40,0,-51.70),Vector3(21.80,0,-38.00),Vector3(27.80,0,-34.30),Vector3(27.40,0,-31.20),Vector3(27.00,0,-26.60),Vector3(28.00,0,-21.00),Vector3(33.0,0,-12.0),Vector3(33.0,0,-2.0),Vector3(26.0,0,2.5),Vector3(23.0,0,5.0),Vector3(23.0,0,13.0),Vector3(26.3,0,16.5),Vector3(25.7,0,21.8),Vector3(26.3,0,16.5),Vector3(22.3,0,14.5),Vector3(20.0,0,30.0),Vector3(18.0,0,50.0),Vector3(21.0,0,82.0),Vector3(20.0,0,95.0),Vector3(26.0,0,100.0),Vector3(35.0,0,100.0),Vector3(34.9,0,105.0),Vector3(30.0,0,110.0),Vector3(34.9,0,105.0),Vector3(35.0,0,100.0),Vector3(36.0,0,75.0),Vector3(30.0,0,51.0),Vector3(18.0,0,42.0),Vector3(10.4,0,30.0),Vector3(12.5,0,14.0),Vector3(12.0,0,-0.5),Vector3(6.8,0,-3.0),Vector3(6.5,0,-10.5),Vector3(6.8,0,-3.0),Vector3(1.0,0,3.2),Vector3(-13.00,0,10.00),Vector3(-13.00,0,22.00),Vector3(-9.50,0,28.00),Vector3(-16.00,0,50.00),Vector3(-16.00,0,56.40),Vector3(-14.50,0,61.50),Vector3(-13.00,0,75.00),Vector3(-12.60,0,90.00),Vector3(-12.55,0,94.60),Vector3(-10.00,0,97.40),Vector3(-21.00,0,98.50),Vector3(-14.33,0,102.74),Vector3(-13.55,0,110.51),Vector3(-15.25,0,110.67),Vector3(-16.04,0,102.71),Vector3(-18.82,0,89.93),Vector3(-20.81,0,70.03),Vector3(-22.30,0,55.10),Vector3(-29.53,0,55.22),Vector3(-32.06,0,61.10),Vector3(-30.07,0,81.00),Vector3(-30.33,0,92.48),Vector3(-33.83,0,92.63),Vector3(-37.53,0,93.81),Vector3(-31.96,0,94.26),Vector3(-31.32,0,100.62),Vector3(-33.01,0,100.79),Vector3(-31.96,0,111.34),Vector3(-30.81,0,122.88),Vector3(-28.21,0,123.73),Vector3(-23.18,0,122.32),Vector3(-23.97,0,114.36),Vector3(-25.71,0,114.53),Vector3(-25.10,0,120.70),Vector3(-25.28,0,123.94),Vector3(-25.10,0,131.76),Vector3(-23.51,0,145.67),Vector3(-21.77,0,163.08),Vector3(-23.51,0,145.67),Vector3(-25.10,0,131.76),Vector3(-26.29,0,123.84),Vector3(-28.48,0,101.95),Vector3(-30.37,0,89.07),Vector3(-31.06,0,71.05),Vector3(-32.51,0,55.52),Vector3(-15.60,0,53.83),Vector3(-7.84,0,53.06),Vector3(-6.09,0,70.57),Vector3(-4.50,0,86.49),Vector3(-4.52,0,101.36),Vector3(-3.70,0,109.52),Vector3(-5.39,0,109.69),Vector3(-6.19,0,101.73),Vector3(-5.39,0,109.69),Vector3(-3.70,0,109.52),Vector3(-4.52,0,101.36),Vector3(-1.21,0,100.23),Vector3(0.97,0,122.12),Vector3(1.27,0,134.15),Vector3(1.87,0,144.14),Vector3(3.51,0,160.56),Vector3(1.87,0,144.14),Vector3(1.27,0,134.15),Vector3(-1.12,0,123.33),Vector3(-2.65,0,120.07),Vector3(-3.42,0,112.31),Vector3(-5.12,0,112.48),Vector3(-4.32,0,120.44),Vector3(-12.46,0,121.45),Vector3(-13.28,0,113.29),Vector3(-14.97,0,113.46),Vector3(-14.17,0,121.42),Vector3(-14.75,0,129.72),Vector3(-13.26,0,144.64),Vector3(-11.52,0,162.06),Vector3(-13.26,0,144.64),Vector3(-14.75,0,129.72),Vector3(-14.17,0,121.42),Vector3(-14.97,0,113.46),Vector3(-13.28,0,113.29),Vector3(-12.46,0,121.45),Vector3(-12.06,0,123.42),Vector3(-18.23,0,124.04),Vector3(-19.62,0,112.12),Vector3(-20.58,0,102.57),Vector3(-25.06,0,103.42),Vector3(-24.25,0,111.57),Vector3(-25.99,0,111.75),Vector3(-26.79,0,103.79),Vector3(-25.99,0,111.75),Vector3(-24.25,0,111.57),Vector3(-25.06,0,103.42),Vector3(-20.38,0,102.55),Vector3(-20.40,0,102.10),Vector3(-18.50,0,121.60),Vector3(-18.90,0,127.00),Vector3(-18.70,0,132.50),Vector3(-18.00,0,146.20),Vector3(-6.50,0,146.20),Vector3(-9.60,0,138.30),Vector3(-7.60,0,135.50),Vector3(-4.00,0,132.50),Vector3(4.20,0,130.60),Vector3(13.00,0,129.70),Vector3(31.00,0,127.90),Vector3(49.00,0,126.10),Vector3(31.00,0,127.90),Vector3(13.00,0,129.70),Vector3(4.20,0,130.60),Vector3(-4.00,0,132.20),Vector3(-7.80,0,131.00),Vector3(-8.20,0,126.00),Vector3(1.00,0,123.50),Vector3(2.50,0,118.00),Vector3(0.80,0,100.00),Vector3(-1.50,0,97.50),Vector3(-0.20,0,100.00),Vector3(2.50,0,118.00),Vector3(1.00,0,123.50),Vector3(-8.20,0,125.00),Vector3(-17.00,0,124.00),Vector3(-20.00,0,124.80),Vector3(-29.50,0,123.20),Vector3(-33.30,0,121.50),Vector3(-33.50,0,116.00),Vector3(-34.20,0,106.00),Vector3(-30.50,0,101.50),Vector3(-30.00,0,103.00),Vector3(-21.00,0,98.50),Vector3(-10.00,0,97.40),Vector3(-12.55,0,94.60),Vector3(-12.60,0,90.00),Vector3(-20.00,0,90.50),Vector3(-29.00,0,93.00),Vector3(-21.00,0,91.50),Vector3(-21.50,0,78.00),Vector3(-21.50,0,71.00),Vector3(-26.50,0,70.00),Vector3(-25.50,0,65.50),Vector3(-28.30,0,63.70),Vector3(-30.50,0,63.30),Vector3(-39.30,0,67.10),Vector3(-42.20,0,66.50),Vector3(-42.00,0,59.00),Vector3(-33.00,0,60.40),Vector3(-26.50,0,60.50),Vector3(-22.90,0,59.60),Vector3(-21.50,0,62.80),Vector3(-13.00,0,61.50),Vector3(-10.60,0,63.30),Vector3(-4.00,0,57.00),Vector3(2.00,0,53.00),Vector3(2.00,0,47.00),Vector3(2.00,0,44.00),Vector3(2.40,0,39.60),Vector3(3.00,0,35.50),Vector3(-2.00,0,36.70),Vector3(-8.00,0,33.00),Vector3(-9.50,0,28.00),Vector3(-13.00,0,22.00),Vector3(-13.00,0,10.00),Vector3(-6.0,0,2.0),Vector3(-6.0,0,-3.5),Vector3(-1.0,0,-3.5),Vector3(5.0,0,-2.0),Vector3(3.0,0,-9.0),Vector3(0.45,0,-8.6),Vector3(1.0,0,-13.2)]
 var fail := 0
 func check(ok:bool,msg:String)->void:
 	print(("PASS " if ok else "FAIL ")+msg); if not ok: fail+=1
 func _initialize()->void: run.call_deferred()
-func run()->void:
-	var w := PlazaWorld.new(); root.add_child(w); w.setup(Vector2i(64,64))
-	var p := PlazaPlayer.new(); p.auto=true; root.add_child(p); p.position=ROUTE[0]+Vector3(0,0.05,0)
-	for i in 5: await physics_frame
-	var sp := p.get_world_3d().direct_space_state; var sh := CapsuleShape3D.new(); sh.radius=0.25; sh.height=1.5
-	var q := PhysicsShapeQueryParameters3D.new(); q.shape=sh; q.exclude=[p.get_rid()]
+## 한 구역을 0.4m 격자로 채워 보기. 겹친 층은 구역마다 따로 부른다. 높이가 0.5m 넘게 차이 나는 이웃 칸은 이어진 것으로 보지 않는다
+func grid(nm:String,inf:Dictionary,from:Vector2,p:PlazaPlayer,sp:PhysicsDirectSpaceState3D,q:PhysicsShapeQueryParameters3D)->void:
 	var open := {}; var nofloor := 0
-	var ol := PackedVector2Array(); for v in w.info.outline: ol.append(Vector2(v[0],v[1]))
-	var rs := []; for r in w.info.get('raised',[]):
+	var ol := PackedVector2Array(); for v in inf.outline: ol.append(Vector2(v[0],v[1]))
+	var rs := []; for r in inf.get('raised',[]):
 		var pg := PackedVector2Array(); for v in r.poly: pg.append(Vector2(v[0],v[1]))
 		rs.append([float(r.z),r.slope,pg])
 	for i in int((X1-X0)/S)+1:
 		for j in int((Z1-Z0)/S)+1:
 			var c := Vector3(X0+i*S,1.02,Z0+j*S)
+			var fy := 0.0
 			for r in rs:                                          # 바닥이 높은 구역과 경사·계단: 그 자리의 바닥 높이에서 검사
 				if Geometry2D.is_point_in_polygon(Vector2(c.x,c.z),r[2]):
-					c.y=1.02+r[0]
+					c.y=1.02+r[0]; fy=r[0]
 					if r[1]:
-						var rq := PhysicsRayQueryParameters3D.create(Vector3(c.x,1.6,c.z),Vector3(c.x,-4.0,c.z)); rq.exclude=[p.get_rid()]; var hit := sp.intersect_ray(rq); c.y=(hit.position.y if hit else 0.0)+1.10
+						var rq := PhysicsRayQueryParameters3D.create(Vector3(c.x,1.6,c.z),Vector3(c.x,-5.0,c.z)); rq.exclude=[p.get_rid()]; var hit := sp.intersect_ray(rq); fy=hit.position.y if hit else 0.0; c.y=fy+1.10
 			q.transform=Transform3D(Basis(),c)
 			var inside := not Geometry2D.is_point_in_polygon(Vector2(c.x,c.z),ol)                                   # 속이 빈 기둥 안쪽은 제외
-			for k in w.info.columns: inside = inside or Vector2(k[0]-c.x,k[1]-c.z).length()<k[2]
-			for g in w.info.solids:                               # 실내지도의 벽 덩어리 속도 제외
+			for k in inf.columns: inside = inside or Vector2(k[0]-c.x,k[1]-c.z).length()<k[2]
+			for g in inf.solids:                               # 실내지도의 벽 덩어리 속도 제외
 				var pg := PackedVector2Array(); for v in g: pg.append(Vector2(v[0],v[1]))
 				inside = inside or Geometry2D.is_point_in_polygon(Vector2(c.x,c.z),pg)
 			if not inside and sp.intersect_shape(q,1).is_empty():
 				var r := PhysicsRayQueryParameters3D.create(c+Vector3(0.013,0,0.017),c+Vector3(0.013,-1.6,0.017)); r.exclude=[p.get_rid()]
 				if sp.intersect_ray(r).is_empty(): nofloor+=1; print('떨어진 바닥 ',c)
-				open[Vector2i(i,j)]=true
-	var st := Vector2i(roundi((1.0-X0)/S),roundi((3.2-Z0)/S)); var seen := {st:true}; var todo := [st]
+				open[Vector2i(i,j)]=fy
+	var st := Vector2i(roundi((from.x-X0)/S),roundi((from.y-Z0)/S)); var seen := {st:true}; var todo := [st]
 	while todo.size()>0:
 		var a:Vector2i=todo.pop_back()
 		for d in [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
-			if open.has(a+d) and not seen.has(a+d): seen[a+d]=true; todo.append(a+d)
+			if open.has(a+d) and not seen.has(a+d) and absf(open[a+d]-open[a])<0.5: seen[a+d]=true; todo.append(a+d)
 	var lost := []
 	for k in open: if not seen.has(k): lost.append([snappedf(X0+k.x*S,0.1),snappedf(Z0+k.y*S,0.1)])
 	var rest := {}; var tiny := 0; for k in open: if not seen.has(k): rest[k]=true
@@ -52,8 +49,16 @@ func run()->void:
 				if rest.has(a+d): rest.erase(a+d); td.append(a+d)
 		if n0<=2 or (n0==3 and lo.x==hi.x): tiny+=n0             # 개찰기 사이처럼 한 줄로만 지나는 틈 포함
 		print("떨어진 구석 %d칸 x %.1f~%.1f z %.1f~%.1f"%[n0,X0+lo.x*S,X0+hi.x*S,Z0+lo.y*S,Z0+hi.y*S])
-	check(nofloor==0,"바닥 없는 칸 %d / 설 수 있는 칸 %d"%[nofloor,open.size()])
-	check(seen.size()+tiny==open.size(),"이어진 칸 %d / %d (격자보다 좁은 틈 %d칸 제외)"%[seen.size(),open.size(),tiny])
+	check(nofloor==0,nm+" "+"바닥 없는 칸 %d / 설 수 있는 칸 %d"%[nofloor,open.size()])
+	check(seen.size()+tiny==open.size(),nm+" "+"이어진 칸 %d / %d (격자보다 좁은 틈 %d칸 제외)"%[seen.size(),open.size(),tiny])
+func run()->void:
+	var w := PlazaWorld.new(); root.add_child(w); w.setup(Vector2i(64,64))
+	var p := PlazaPlayer.new(); p.auto=true; root.add_child(p); p.position=ROUTE[0]+Vector3(0,0.05,0)
+	for i in 5: await physics_frame
+	var sp := p.get_world_3d().direct_space_state; var sh := CapsuleShape3D.new(); sh.radius=0.25; sh.height=1.5
+	var q := PhysicsShapeQueryParameters3D.new(); q.shape=sh; q.exclude=[p.get_rid()]
+	grid('위층',w.info,Vector2(1.0,3.2),p,sp,q)
+	for k in w.parts: grid('게이오 승강장',k,Vector2(-19.82,79.98),p,sp,q)
 	var steps := 0; var len := 0.0
 	for k in range(1,ROUTE.size()):
 		var g:Vector3=ROUTE[k]; var n := 0; var last := p.position
@@ -62,18 +67,20 @@ func run()->void:
 		steps+=n; check(n<1500,"지점 %d 도착 (%.1f, %.2f, %.1f) %.1f초"%[k,p.position.x,p.position.y,p.position.z,n/60.0])
 	check(p.position.y>1.2,"북쪽 계단을 올라감, 높이 %.2f m"%p.position.y); print("걸은 거리 %.1f m"%len)
 	var thru := 0; var tried := 0
-	for c in w.info.columns:                                   # 기둥마다 네 방향에서 밀어 보기
-		var o := Vector3(c[0],0,c[1])
-		var part := false; for k in 8: part = part or not Geometry2D.is_point_in_polygon(Vector2(o.x,o.z)+Vector2.from_angle(k*PI/4)*c[2],ol)   # 구역 끝에 걸친 기둥은 제외
-		if part: continue
-		o.y=c[3] if c.size()>3 else 0.0
-		if o.x<X0 or o.x>X1 or o.z<Z0 or o.z>Z1 or not Geometry2D.is_point_in_polygon(Vector2(o.x,o.z),ol): continue
-		for k in 4:
-			var d := Vector3(1,0,0).rotated(Vector3.UP,k*PI/2); p.position=o-d*(c[2]+0.8)+Vector3(0,0.05,0)
-			q.transform=Transform3D(Basis(),p.position+Vector3(0,0.97,0))
-			if not sp.intersect_shape(q,1).is_empty(): continue
-			p.velocity=Vector3.ZERO; p.auto_dir=d; tried+=1; var mn:=9.0
-			for i in 90: await physics_frame; mn=minf(mn,Vector2(p.position.x-o.x,p.position.z-o.z).length())
-			if mn<c[2]+0.15: thru+=1; print('뚫린 기둥 ',c,' ',k,' ',mn)
+	for inf in [w.info]+w.parts:
+		var ol := PackedVector2Array(); for v in inf.outline: ol.append(Vector2(v[0],v[1]))
+		for c in inf.columns:                                   # 기둥마다 네 방향에서 밀어 보기
+			var o := Vector3(c[0],0,c[1])
+			var part := false; for k in 8: part = part or not Geometry2D.is_point_in_polygon(Vector2(o.x,o.z)+Vector2.from_angle(k*PI/4)*c[2],ol)   # 구역 끝에 걸친 기둥은 제외
+			if part: continue
+			o.y=c[3] if c.size()>3 else 0.0
+			if o.x<X0 or o.x>X1 or o.z<Z0 or o.z>Z1 or not Geometry2D.is_point_in_polygon(Vector2(o.x,o.z),ol): continue
+			for k in 4:
+				var d := Vector3(1,0,0).rotated(Vector3.UP,k*PI/2); p.position=o-d*(c[2]+0.8)+Vector3(0,0.05,0)
+				q.transform=Transform3D(Basis(),p.position+Vector3(0,0.97,0))
+				if not sp.intersect_shape(q,1).is_empty(): continue
+				p.velocity=Vector3.ZERO; p.auto_dir=d; tried+=1; var mn:=9.0
+				for i in 90: await physics_frame; mn=minf(mn,Vector2(p.position.x-o.x,p.position.z-o.z).length())
+				if mn<c[2]+0.15: thru+=1; print('뚫린 기둥 ',c,' ',k,' ',mn)
 	check(thru==0 and tried>0,"기둥 뚫림 %d / %d회"%[thru,tried])
 	print("삼각형 ",w.tri_total," 실패 ",fail); quit(1 if fail else 0)

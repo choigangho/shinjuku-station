@@ -15,6 +15,8 @@ uniform float env_blur = 2.0;
 uniform int planar = 0;         // 1 바닥, 2 천장
 uniform float blur_px = 0.02;
 uniform float bump = 0.0;
+uniform float base_y = 0.0;     // 구역의 바닥 높이
+uniform vec3 env_o = vec3(-0.2,1.5,-0.8);   // 주변 그림을 찍은 자리
 uniform vec2 panel_origin = vec2(0.0);
 varying vec3 wp; varying vec3 wn; varying vec4 vc;
 void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; wn=NORMAL; vc=COLOR; }
@@ -50,8 +52,8 @@ void fragment(){
 		} else {
 			vec3 R=reflect(-V,N);
 			// 천장·바닥 높이로 시차 보정
-			float d = R.y>0.0 ? (2.9-wp.y)/max(R.y,1e-3) : wp.y/max(-R.y,1e-3);
-			d=min(d,9.0); vec3 q=wp+R*d-vec3(-0.2,1.5,-0.8);
+			float hh=clamp(wp.y-base_y,0.02,2.85); float d = R.y>0.0 ? (2.9-hh)/max(R.y,1e-3) : hh/max(-R.y,1e-3);
+			d=min(d,9.0); vec3 q=wp+R*d-env_o; if(base_y<-1.0) q=R;
 			q=normalize(q);
 			r=textureLod(env_tex,vec2(atan(q.x,-q.z)/TAU,0.5-asin(clamp(q.y,-1.0,1.0))/PI),env_blur).rgb;
 		}
