@@ -7,7 +7,7 @@ from embreex.mesh_construction import TriangleMesh
 A=4096;Q=float(sys.argv[1]) if len(sys.argv)>1 else 1.
 D=pickle.load(open(os.environ.get('WORK','/tmp/w')+'/scene.pkl','rb'));M=D['mesh'];names=list(M)
 c=lambda *a:np.array(a,'f4')
-ALB=dict(mfloor=c(.47,.455,.41),mapron=c(.24,.24,.245),mceil=c(.70,.67,.57),mceil2=c(.68,.65,.56),step=c(.2,.18,.15),seam=c(.45,.38,.3),floor=c(.17,.145,.115),floor2=c(.42,.39,.34),cobble=c(.40,.385,.36),odfloor=c(.48,.47,.45),jrfloor=c(.50,.49,.47),jrdark=c(.065,.07,.08),kapron=c(.17,.18,.19),kfloor=c(.36,.38,.40),pinkfloor=c(.45,.34,.26),terr=c(.17,.14,.10),asphalt=c(.05,.04,.032),ceil=c(.74,.68,.58),concrete=c(.40,.37,.32),white=c(.8,.79,.77),gloss=c(.8,.79,.77),green=c(.17,.28,.2),
+ALB=dict(jfloor2=c(.50,.48,.43),pfloor=c(.47,.455,.41),kceil2=c(.72,.72,.72),mfloor=c(.47,.455,.41),mapron=c(.24,.24,.245),mceil=c(.70,.67,.57),mceil2=c(.68,.65,.56),step=c(.2,.18,.15),seam=c(.45,.38,.3),floor=c(.17,.145,.115),floor2=c(.42,.39,.34),cobble=c(.40,.385,.36),odfloor=c(.48,.47,.45),jrfloor=c(.50,.49,.47),jrdark=c(.065,.07,.08),kapron=c(.17,.18,.19),kfloor=c(.36,.38,.40),pinkfloor=c(.45,.34,.26),terr=c(.17,.14,.10),asphalt=c(.05,.04,.032),ceil=c(.74,.68,.58),concrete=c(.40,.37,.32),white=c(.8,.79,.77),gloss=c(.8,.79,.77),green=c(.17,.28,.2),
  steel=c(.4,.4,.4),tactile=c(.6,.4,.06),wood=c(.24,.09,.035),walltile=c(.52,.47,.38),stone=c(.42,.38,.32),granite=c(.3,.27,.24),dark=c(.03,.03,.03),groove=c(.42,.36,.29),rubber=c(.06,.06,.06),
  shaft=c(.5,.42,.3),paint=c(.75,.72,.62),cone=c(.5,.62,.52),coneoff=c(.05,.05,.05),trim=c(.75,.75,.72),sign=c(.75,.73,.7),locker=c(.65,.64,.6),lockface=c(.68,.66,.63),door=c(.2,.2,.18),ad=c(.1,.1,.1),panel=c(.1,.1,.1),signlit=c(.1,.1,.1),lamp=c(0,0,0),tube=c(0,0,0),sky=c(0,0,0),shopglow=c(.1,.1,.1))
 EMI=dict(panel=c(8.5,8.7,10.2),ad=c(1.7,1.9,.95),signlit=c(2.6,2.7,3.0),tube=c(13,12.6,11.6),sky=c(14.,15.,17.5),shopglow=c(2.2,2.05,1.9),cone=c(.8,1.0,.8))
@@ -29,7 +29,7 @@ for x,y,w,h,_,_ in D['charts']:idx[y:y+h,x:x+w]=np.arange(k,k+w*h).reshape(h,w);
 vmap=np.zeros(len(V),'i4');vmap[vi]=nt+inv
 SC=None
 def init():
-    global SC;SC=rs.EmbreeScene();TriangleMesh(SC,V[F].astype('f4'))
+    global SC;SC=rs.EmbreeScene();q=V[F].astype('f4');q[np.isin(mid,[i for i,m in enumerate(names) if m=='kglasst'])]=-999.;TriangleMesh(SC,q)      # 투명한 유리는 빛을 막지 않는다
 def trace(o,d,E,em=None):
     em=emi if em is None else em
     r=SC.run(o.astype('f4'),d.astype('f4'),output=1);t=r['primID'];L=np.zeros((len(o),3),'f4');back=np.zeros(len(o),bool)

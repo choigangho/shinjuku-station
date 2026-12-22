@@ -46,7 +46,7 @@ def atlas():
     for i in range(12):
         cx,cy=x+100+(i%3)*160,y+160+(i//3)*150;d.ellipse([cx-58,cy-34,cx+58,cy+40],fill=(236,236,232),outline=(180,180,176),width=3);d.pieslice([cx-48,cy-26,cx+48,cy+32],20,220,fill=(120,58,24));d.pieslice([cx-48,cy-26,cx+48,cy+32],220,380,fill=(250,246,232));text(d,(cx,cy+60),f'{450+i*30}円',26,(150,30,30),'mm')
     x,y,w,h=bg('big',(250,250,250));land(d,im,(x+20,y+20,620,h-40),0);d.rectangle([x+660,y+20,x+w-20,y+h-20],fill=(206,24,70));bold(d,(x+870,y+180),'沿線さんぽ',66,'white','mm',3);bold(d,(x+870,y+290),'秋の山へ',72,'white','mm',3);text(d,(x+870,y+390),'ハイキング案内 配布中',34,'white','mm')
-    x,y,w,h=bg('up',(236,238,236));arrow(d,x+90,y+85,54,-60,K);bold(d,(x+190,y+62),'地上出口・京王百貨店方面',66,K,'lm',2);text(d,(x+194,y+132),'Ground Level / Department Store',38,K)
+    x,y,w,h=bg('up',(236,238,236));arrow(d,x+90,y+85,54,-60,K);bold(d,(x+190,y+62),'地上出口・百貨店方面',66,K,'lm',2);text(d,(x+194,y+132),'Ground Level / Department Store',38,K)
     x,y,w,h=bg('wifi',(244,244,244));d.rounded_rectangle([x+8,y+8,x+w-8,y+h-8],30,outline=(70,80,120),width=8)
     for r_ in(130,90,50):d.arc([x+180-r_,y+180-r_,x+180+r_,y+180+r_],215,325,fill=RED,width=22)
     d.ellipse([x+164,y+176,x+196,y+208],fill=RED)

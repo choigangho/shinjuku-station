@@ -27,7 +27,15 @@ TEXT = {'.py', '.md', '.json', '.gd', '.gdshader', '.godot', '.csv', '.tscn', '.
 
 
 def pixels(b):
-    """PNG에서 출처 메타데이터(caBX)를 뺀 부분. 공유 폴더가 복사할 때마다 이것만 새로 써서 같은 그림이 바뀐 것처럼 보인다."""
+    """그림 파일에서 출처 메타데이터(PNG의 caBX, JPEG의 APP11)를 뺀 부분. 공유 폴더가 복사할 때마다 이것만 새로 써서 같은 그림이 바뀐 것처럼 보인다."""
+    if b[:2] == b'\xff\xd8':
+        out, i = [], 2
+        while b[i + 1] != 0xDA:   # SOS부터는 그림 자료
+            n = int.from_bytes(b[i + 2:i + 4], 'big') + 2
+            if b[i + 1] != 0xEB:
+                out.append(b[i:i + n])
+            i += n
+        return b''.join(out) + b[i:]
     out, i = [], 8
     while i < len(b):
         n = int.from_bytes(b[i:i + 4], 'big') + 12
@@ -42,7 +50,7 @@ def copy(src, zone):
     files = sorted({f for pat in ZONES[zone] for f in src.glob(pat) if f.is_file()})
     if not files:
         sys.exit(f'복사할 파일이 없음: {src}')
-    old = {f.relative_to(dst): f.read_bytes() for f in dst.rglob('*.png')}
+    old = {f.relative_to(dst): f.read_bytes() for f in dst.rglob('*') if f.suffix in ('.png', '.jpg')}
     if dst.exists():
         shutil.rmtree(dst)
     for f in files:

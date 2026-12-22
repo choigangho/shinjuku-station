@@ -1,13 +1,14 @@
 # 게이오 서쪽 출구: 계단 4단, 기둥 홀, 개찰구, 개찰구 안쪽(승강장으로 내려가는 구멍까지)
 # 자리는 실내지도(확인)와 사진 두 곳의 방위 계산, 가게 안쪽과 구멍 아래는 추정
 x2=lambda a,b:a[0]*b[1]-a[1]*b[0]
-RAISED=[(KZ,False,np.array(q.exterior.coords)) for q in polys(KFLOOR)]+[(0.,True,np.array(q.exterior.coords)[:-1]) for q in(STA,STB,RAMP)]
+RAISED=[(KZ,False,np.array(q.exterior.coords)) for q in polys(KFLOOR)]+[(0.,True,np.array(q.exterior.coords)[:-1]) for q in(STA,STB,RAMP)]+[(PZ,False,np.array(PASS.exterior.coords)),(0.,True,np.array(PST.exterior.coords)[:-1])]
 KCOLS=[];WU=unary_union(WELLS);t0_=(np.array([-139.0,131.3])-KO1)@KS                       # 낮은 천장과 높은 천장의 경계
+APR2=unary_union([kr(-22,24,-24.2,-29.6),kr(-22,3.2,-24.2,-31.5)]).intersection(PAIDK).difference(LOWZ.intersection(kr(-22,-10,-10,-28)));JFL=Polygon([(-131.6,71.0),(-110,73.4),(-112,50),(-121.2,50),(-122.0,60.9),(-126.4,61.6),(-130.6,64.6),(-131.6,66)]).intersection(PAIDK).difference(APR2)      # 개찰구 줄의 짙은 바닥, JR 쪽의 무늬 바닥
 ked=lambda u0,u1,t0,t1:Polygon([KO1+KE*u0+KS*t0,KO1+KE*u1+KS*t0,KO1+KE*u1+KS*t1,KO1+KE*u0+KS*t1])
 LOWK=ked(-40,40,-40,t0_);b_=KFLOOR.buffer(.2).bounds
-fk=Flat(KZ,True,b_,.12);APR=Polygon([KO2+KE*u-KS*t for u,t in((-9.6,2.3),(12.,2.3),(12.,6.0),(-9.6,6.0))]).intersection(PAIDK);fk.put('kfloor',KFLOOR.difference(WU).difference(APR),3.6,True);fk.put('kapron',APR,3.6,True)
-ck=Flat(KC1,False,(-152,130,-108,161),.14);kc2=Flat(KC2,False,(b_[0],86,-118,134),.14)
-low_=unary_union([KFLOOR,STA,STB,CANOPY]).intersection(LOWK);ck.put('kceil',low_,2.4);hi_=KFLOOR.difference(LOWK);kc2.put('kceil',hi_,2.4)
+fk=Flat(KZ,True,b_,.12);APR=Polygon([KO2+KE*u-KS*t for u,t in((-9.6,2.3),(12.,2.3),(12.,6.0),(-9.6,6.0))]).intersection(PAIDK);fk.put('kfloor',KFLOOR.difference(WU).difference(APR).difference(APR2).difference(JFL),3.6,True);fk.put('kapron',APR2,3.6,True);fk.put('jfloor2',JFL,4.8,True);fk.put('kapron',APR,3.6,True)
+ck=Flat(KC1,False,(-152,130,-108,161),.14);kc2=Flat(KC2,False,(b_[0],b_[1],-112.5,134),.14)
+low_=unary_union([KFLOOR,STA,STB,CANOPY]).intersection(LOWK);ck.put('kceil',low_,2.4);hi_=KFLOOR.difference(LOWK).difference(LOWZ);kc2.put('kceil',hi_,2.4)
 def kline(P0_,d,reg):
     L=LineString([P0_-d*80,P0_+d*80]).intersection(reg)
     return [np.array(q.coords) for q in getattr(L,'geoms',[L]) if q.geom_type=='LineString' and q.length>.4]
@@ -38,10 +39,10 @@ def bwalls(g):
         for r in [q.exterior]+list(q.interiors):
             c=np.array(r.coords)
             for a,b in zip(c,c[1:]):yield a,b
-KM_=[]
+MOUTH=LineString([PO-PN*3.2,PO+PN*3.2]).buffer(.3)
 for a,b in bwalls(NEWR):
     m=(a+b)/2;M_=Point(m);L=np.hypot(*(b-a))
-    if L<.03 or OLDW.distance(M_)<.05 or ROADL.distance(M_)<.35 or STW.distance(M_)<.12:continue
+    if L<.03 or OLDW.distance(M_)<.05 or MOUTH.distance(M_)<.1 or ROADL.distance(M_)<.35 or STW.distance(M_)<.12:continue
     ink=KREG.buffer(.1).contains(M_) and not RAMP.buffer(.12).contains(M_)
     mat='panelw' if ink else('walltile' if a[0]<-140 else 'white')
     k_=max(1,int(L/8))
@@ -148,7 +149,7 @@ F.quad('at5lit',(-L/2+.4,-.16,z+2.10),(L-.9,0,0),(0,.12,.86),uv=A5['fare'],sub=(
 PP._C['keio_ticket']={k.replace('prop_print3','prop_print3'):v for k,v in PP.load('odq_ticket_pink').items()}
 for k in range(9):x=-L/2+1.0+k*1.12;PP.place(B,('odq_ticket_pink','odq_ticket_white')[k%4==3],*F.p((x,-.012,0))[:2],PP.facing(*-KE),KZ);p=F.p((x,-.6,z+2.05));LAMPS.append((*p[:3],2)) if k%2==0 else 0
 # ---------- 개찰구: 붉은 띠, 개찰기, 안내소
-PP._C['kgate']={k.replace('prop_salmon','kgate').replace('prop_blue','prop_grey'):v for k,v in PP.load('odq_gate').items()};PP._C['kgate_end']={k.replace('prop_salmon','kgate').replace('prop_blue','prop_grey'):v for k,v in PP.load('odq_gate_end').items()}
+PP._C['kgate']={k.replace('prop_salmon','kgate').replace('prop_blue','mbase'):v for k,v in PP.load('odq_gate').items()};PP._C['kgate_end']={k.replace('prop_salmon','kgate').replace('prop_blue','mbase'):v for k,v in PP.load('odq_gate_end').items()}
 def kgates(a,b,uv,n):
     a,b=np.array(a),np.array(b);F,L=fascia('kred',a,b,KZ+3.4,KC2,KS,.12);fascia('kred',a,b,KZ+3.4,KC2,-KS,.12,th=.34);F.box('kred',-L/2,L/2,0,.34,KZ+3.38,KZ+3.40,'z');w=min(L-.3,8.0)
     F.quad('at5lit',(-w/2,-.012,KZ+3.48),(w,0,0),(0,0,.78),uv=uv,sub=(12,2));G2=PR.Fr(B,(a+b)/2-KS*.342,-KS,0);G2.quad('at5lit',(-w/2,-.012,KZ+3.48),(w,0,0),(0,0,.78),uv=uv,sub=(12,2))
@@ -167,30 +168,10 @@ def kglass(a,b,z0=KZ,h=1.12):
     a,b=np.array(a),np.array(b);L=np.hypot(*(b-a));d=(b-a)/L;m=np.array([-d[1],d[0]])*.04
     B.box('stone',(*(a+b)/2,z0),d*L/2,m*1.6,.10);B.tube('steel',[[*a,z0+h],[*b,z0+h]],.025,10);B.col.append(np.array([[[*a,z0],[*b,z0],[*b,z0+1.6]],[[*a,z0],[*b,z0+1.6],[*a,z0+1.6]]]));B.tube('green',[[*a,z0+h-.12],[*b,z0+h-.12]],.007,6)
     for t in np.linspace(0,L,max(2,int(L/1.5)+1)):B.box('steel',(*(a+d*t),z0),d*.022,m*.6,h)
-for W_,sg,nm in zip(WELLS,(1,-1),('n3','n12')):
-    c=np.array(W_.exterior.coords)[:4];nw,ne,se,sw=c                      # 북서, 북동, 남동, 남서
-    x0,x1=(ne-KE*2.35,ne) if sg>0 else (nw,nw+KE*2.35)                   # 붉은 기둥 쪽에 붙은 계단 입구(사진)
-    F=PR.Fr(B,(x0+x1)/2,-KS,KZ);w=np.hypot(*(x1-x0))/2                    # F: y가 남쪽
-    for i in range(20):F.quad('step',(-w,i*.31,-(i+1)*.16),(2*w,0,0),(0,.31,0),res=.16,uvm=1.2);F.quad('nose',(-w,i*.31-.02,-(i)*.16+.003),(2*w,0,0),(0,.05,0))
-    B.col.append(np.array([[F.p((-w,.05,0)),F.p((w,.05,0)),F.p((w,.05,2))],[F.p((-w,.05,0)),F.p((w,.05,2)),F.p((-w,.05,2))]]))
-    for x in(-w+.05,w-.05):F.tube('steel',[(x,-.2,.86),(x,0,.86),(x,6.2,-3.2+.86)],.021);F.tube('steel',[(x,-.2,.62),(x,0,.62),(x,6.2,-3.2+.62)],.017);[F.tube('steel',[(x,t,-3.2*t/6.2),(x,t,-3.2*t/6.2+.86)],.016) for t in(0,1.55,3.1)]
-    EXTRA.append(c);kglass(sw,se)
-    o_=(nw,x0) if sg>0 else (x1,ne);kglass(*o_);kglass(sw,nw) if sg>0 else kglass(ne,se);kglass(ne,se) if sg>0 else kglass(sw,nw)
-    q=Polygon(c);r=orient(q);cc_=np.array(r.exterior.coords)
-    for a,b in zip(cc_,cc_[1:]):B.quad('panelw',(*b,-3.4),(*(a-b),0),(0,0,KZ+3.4),.16,2.)
-    B.quad('kfloor',(*sw,-2.75),(*(se-sw),0),(*(nw-sw),0),.18,3.6)
-    o=(nw+ne)/2+KS*1.3;L=np.hypot(*(ne-nw));F=PR.Fr(B,o,-KS,KZ);F.quad('panelw',(-L/2,0,2.05),(L,0,0),(0,-.55,KC2-KZ-2.05),res=.12);F.box('panelw',-L/2,L/2,.01,.3,2.05,KC2-KZ,'Yz',res=.16)       # 앞으로 기운 벽
-    sl_=lambda x,z,w,h,k,m='at5lit':F.quad(m,(x,-.55*(z-2.05)/(KC2-KZ-2.05)-.012,z),(w,0,0),(0,-.55*h/(KC2-KZ-2.05),h),uv=A5[k],sub=(3,2))
-    i=-sg;sl_(-i*2.6-.85,2.4,1.7,1.2,nm,'at5');[sl_(i*.3-1.35,2.55+.27*q_,2.7,.24,'led') for q_ in range(4)];sl_(i*2.9-.25,2.9,.52,.52,'clock')
-    for x in(-L/2+.4,-L/6,L/6,L/2-.4):F.box('plaster',x-.22,x+.22,.05,.4,-3.3,2.1,'xXyY')
-    for t in(.35,1.6,2.85):                                              # 유리 난간 앞 화분
-        p=(o_[0] if sg>0 else o_[1])+KE*sg*(t+.6)-KS*.45;B.box('wooddk',(*p,KZ),KE*.42,KS*.20*-1,.42,None,1.,True)
-        for a_ in range(60):v=R.normal(0,1,3);v/=np.linalg.norm(v);g=np.array([*p,KZ+.72])+v*np.array([.36,.20,.30])*R.uniform(.5,1);s_=.10;u_=np.cross(v,R.normal(0,1,3));u_/=np.linalg.norm(u_);w_=np.cross(v,u_);V=np.array([g-u_*s_-w_*s_*.4,g+u_*s_-w_*s_*.4,g+u_*s_*.2+w_*s_]);B.addfix('leaf',V,np.tile(v,(3,1)),V[:,:2],[[0,1,2]])
-    p=(x0+x1)/2-KS*2.0;B.quad('at5',(*(p+KE*.85-KS*.2),KZ+.004),(*(-KE*1.7),0),(*(KS*.40),0),uv=A5['stop'])
-    for x,y,k in(((nw+ne)/2)[0],((nw+ne)/2)[1],2),(((se+sw)/2)[0],((se+sw)/2)[1],2):[LAMPS.append((x+KE[0]*q_,y+KE[1]*q_,KZ-.5,6)) for q_ in(-2.4,0.,2.4)]
-# 개찰구 안 벽: 동쪽 끝의 산 그림, 서쪽 안내
-F,L=fascia('panelw',(-122.95,106.5),(-121.4,91.),KZ,KC2,-KE,.14,th=.02);F.quad('at5lit',(-L/2+.6,-.012,z+1.9),(7.2,0,0),(0,0,1.06),uv=A5['wall'],sub=(12,2));F.quad('at5lit',(-L/2+7.9,-.012,z+1.9),(7.0,0,0),(0,0,1.06),uv=A5['wall'],sub=(12,2));F.box('doorg',-3.2,-1.6,-.03,0,z,z+1.85,'xXyZ')
-F,L=fascia('panelw',(-155.9,99.4),(-155.05,87.6),KZ,KC2,KE,.14,th=.02);F.quad('at5lit',(-2.6,-.012,z+1.9),(5.2,0,0),(0,0,.80),uv=A5['wall'],sub=(9,2))
+    k=max(1,round(L/1.5));g_=np.array([-d[1],d[0]])*.006
+    for i in range(k):
+        p,q=a+d*(L*i/k+.03),a+d*(L*(i+1)/k-.03);[B.quad('kglasst',(*(x_+g_*s_),z0+.10),(*(y_-x_),0),(0,0,h-.18)) for x_,y_,s_ in((p,q,-1),(q,p,1))]
+# (구멍과 안쪽 벽은 kpaid.py)
 F=PR.Fr(B,(-148.6,102.3),KS,KZ)
 # ---------- 점자블록(게이오 쪽): 위치는 실내지도, 개찰구 안은 사진
 def ktac(a,b,w=1):

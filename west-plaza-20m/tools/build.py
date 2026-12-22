@@ -11,6 +11,7 @@ from tex3 import A3
 from tex4 import A4
 from tex5 import A5
 from tex6 import A6
+from tex7 import A7
 import kit as PR
 import importlib.util as _iu
 _sp=_iu.spec_from_file_location('placed',os.path.join(os.path.dirname(os.path.abspath(__file__)),'../props/props.py'));PP=_iu.module_from_spec(_sp);_sp.loader.exec_module(PP)
@@ -55,13 +56,14 @@ SOUTH=Polygon([(bl(Y0+.02),Y0+.02),(bl(160.),160.),(-119.45,159.1),(-111.35,157.
 WORLD0=unary_union([box(X0,Y0,X1,Y1),SOUTH]);cb=CORE.bounds
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kzones.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mzones.py')).read())
-WORLD=unary_union([WORLD0.difference(MCUT),PLS,KREG,MREG]).buffer(.03,join_style=2).buffer(-.03,join_style=2)
+WORLD=unary_union([WORLD0.difference(MCUT),PLS,KREG,MREG,QREG]).buffer(.03,join_style=2).buffer(-.03,join_style=2)
 solid=[];stairs=[]
 for c,ps in sp:
     P=Polygon(ps[0]).buffer(0)
     if not P.intersects(WORLD) or c in('B029','B005'):continue
     if any(P.centroid.distance(Point(k))<1.5 for k in KSKIP):continue
-    P=P.intersection(WORLD)
+    P=P.intersection(WORLD).difference(unary_union([SREG,QREG]).buffer(.05))
+    if P.is_empty:continue
     if c!='B021' and P.area<.4:continue
     if c=='B021':stairs.append((P,ps[0]))
     else:solid+=[(q,c) for q in polys(P)]
@@ -335,6 +337,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hall.py')).re
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'south.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'keio.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'metro.py')).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kpaid.py')).read())
 # ---------- 매달린 큰 안내판(사진: 서쪽), 모니터 상자, 상점 띠
 p0,p1=np.array([-126.15,196.55]),np.array([-125.75,204.95]);mid=(p0+p1)/2;half=(p1-p0)/2
 board(mid,half,.47,2.385,2,'big',.14,'signlit')

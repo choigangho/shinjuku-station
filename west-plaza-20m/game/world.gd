@@ -13,6 +13,9 @@ const MAT := {
 	"odfloor":["odfloor",Color(0.80,0.80,0.80),0.0,0.8,0.04,2,1,0.07,0.04],
 	"kfloor":["kfloor",Color(0.72,0.73,0.74),0.0,0.9,0.045,2,1,0.06,0.03],
 	"kapron":["kfloor",Color(0.36,0.37,0.38),0.0,0.9,0.045,2,1,0.06,0.03],
+	"jfloor2":["jfloor2",Color(0.80,0.80,0.79),0.0,0.9,0.045,2,1,0.06,0.03],
+	"pfloor":["mfloor",Color(0.76,0.76,0.75),0.0,0.8,0.04,2,1,0.07,0.05],
+	"kceil2":["kceil",Color(0.92,0.93,0.93),0.0,1.0,0.05,2,2,0.05,0.0],
 	"mfloor":["mfloor",Color(0.80,0.80,0.79),0.0,0.8,0.04,2,1,0.07,0.05],
 	"mapron":["kfloor",Color(0.44,0.44,0.445),0.0,0.6,0.04,2,1,0.09,0.03],
 	"mceil":["mceil",Color(0.84,0.83,0.80),0.0,1.0,0.07,2,2,0.05,0.0],
@@ -56,11 +59,13 @@ const MAT := {
 	"sky":["",Color(0.95,0.96,1.10),8.0],
 	"shopglow":["atlas",Color(1.0,0.97,0.92),1.0],
 }
-const FLOORS := ["floor","floor2","asphalt","cobble","odfloor","jrfloor","jrdark","pinkfloor","terr","kfloor","kapron","mfloor","mapron"]
-const LEVEL := {"kfloor":0.60,"kapron":0.60,"mfloor":-2.10,"mapron":-2.10}      # 바닥 높이(없으면 0)
-const CEIL_LEVEL := {"mceil":-2.10,"mceil2":-2.10}                                # 이 바닥에 서 있을 때만 거울처럼 비치는 천장
+const FLOORS := ["floor","floor2","asphalt","cobble","odfloor","jrfloor","jrdark","pinkfloor","terr","kfloor","kapron","mfloor","mapron","jfloor2","pfloor"]
+const LEVEL := {"kfloor":0.60,"kapron":0.60,"mfloor":-2.10,"mapron":-2.10,"jfloor2":0.60,"pfloor":-2.40}      # 바닥 높이(없으면 0)
+const CEIL_LEVEL := {"mceil":-2.10,"mceil2":-2.10,"kceil2":0.60}                                # 이 바닥에 서 있을 때만 거울처럼 비치는 천장
 const CEIL_LOW := 0.63
-const CEILS := ["ceil","mceil","mceil2","seam","groove","dark","cone","coneoff","trim","lamp","shaft"]
+const CEIL_KEIO := 3.10    # 게이오 개찰구 안쪽의 낮은 천장
+var ceil_key := 99.0
+const CEILS := ["ceil","mceil","mceil2","kceil2","seam","groove","dark","cone","coneoff","trim","lamp","shaft"]
 var info := {}
 var mirrors := []
 var raised := []          # 바닥이 높은 구역(게이오 쪽): [높이, 외곽]
@@ -117,6 +122,8 @@ func setup(size:Vector2i,exposure:=1.28)->void:
 			else: ceil_mats[s.name]=mt
 			if d[6]==1: mt.set_shader_parameter("normal_tex",_tex(d[0]+"_n",true))
 		var mi := MeshInstance3D.new(); mi.name=s.name; mi.mesh=m; mi.material_override=mt; mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if s.name=="kglasst":                              # 난간의 초록빛 유리: 비치는 재질
+			var gm := StandardMaterial3D.new(); gm.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; gm.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; gm.albedo_color=Color(0.50,0.70,0.66,0.30); mi.material_override=gm
 		mi.layers = L_FLOOR if s.name in FLOORS else (L_CEIL if s.name in CEILS else L_MAIN); add_child(mi)
 	for r in info.get("raised",[]):
 		if r.slope: continue
@@ -131,12 +138,13 @@ static func make_env()->Environment:
 func update_mirrors(cam:Camera3D)->void:
 	var fz := 0.0                                      # 카메라가 선 바닥 높이에서 반사하고, 다른 높이의 바닥은 주변 그림으로 반사
 	for r in raised: if Geometry2D.is_point_in_polygon(Vector2(cam.global_position.x,cam.global_position.z),r[1]): fz=r[0]
-	if fz!=floor_z:
-		floor_z=fz
+	var ck := 0.6 if fz>0.5 and cam.global_position.z>93.0 else minf(fz,0.0)      # 어느 천장에 거울을 쓸지
+	if fz!=floor_z or ck!=ceil_key:
+		floor_z=fz; ceil_key=ck
 		for k in floor_mats: floor_mats[k].set_shader_parameter("planar",1 if is_equal_approx(LEVEL.get(k,0.0),fz) else 0)
-		for k in ceil_mats: ceil_mats[k].set_shader_parameter("planar",2 if is_equal_approx(CEIL_LEVEL.get(k,0.0),minf(fz,0.0)) else 0)
+		for k in ceil_mats: ceil_mats[k].set_shader_parameter("planar",2 if is_equal_approx(CEIL_LEVEL.get(k,0.0),ck) else 0)
 	for i in 2:
-		var h := floor_z if i==0 else (CEIL_LOW if floor_z<-2.0 else CEIL_H); var c:Camera3D=mirrors[i][1]; var t := cam.global_transform
+		var h := floor_z if i==0 else (CEIL_LOW if floor_z<-2.0 else (CEIL_KEIO if ceil_key>0.5 else CEIL_H)); var c:Camera3D=mirrors[i][1]; var t := cam.global_transform
 		var f := func(v:Vector3): return Vector3(v.x,-v.y,v.z)
 		var o := t.origin; o.y=2.0*h-o.y
 		c.global_transform=Transform3D(Basis(-f.call(t.basis.x),f.call(t.basis.y),f.call(t.basis.z)),o)
