@@ -1,65 +1,68 @@
 # 신주쿠역
 
-도쿄 신주쿠역 지하를 컴퓨터 안에 다시 만들어, 직접 걸어 다니는 작품입니다. 지금은 서쪽 지하부터 한 구역씩 만들고 있습니다.
+<img src="docs/readme/hero.jpg" alt="JR 서쪽 개찰구 앞, 열차 전광판 아래" width="100%">
 
-바꾸고 싶은 화면을 누르면 그것을 만든 자리로 바로 갑니다. 글자처럼 다른 곳에서 바꾸는 것은 화면 아래에 따로 적었습니다.
+도쿄 신주쿠역 지하를 컴퓨터 안에 다시 만들어, 직접 걸어 다니는 작품입니다. 사진이 아니라 모두 새로 만든 화면입니다.
 
-## 걸어 다닐 수 있는 곳
+## 광장에서 개찰구까지 걸어 보기
 
-<table>
-<tr>
-<td width="50%" valign="top">
-<a href="west-plaza-20m/tools/build.py#L167" title="def adcol("><img src="docs/readme/plaza.jpg" alt="서쪽 지하광장" width="100%"></a><br>
-<b>서쪽 지하광장</b><br>
-바꾸기: <a href="west-plaza-20m/tools/build.py#L167" title="def adcol(">초록 광고 기둥</a> · <a href="west-plaza-20m/tools/build.py#L186" title="def whitecol(">흰 기둥</a> · <a href="west-plaza-20m/tools/tex.py#L88" title="'夏の街歩き'">기둥 광고 글자</a>
-</td>
-<td width="50%" valign="top">
-<a href="west-plaza-20m/tools/dress.py#L5" title="# 북동쪽 가게"><img src="docs/readme/store.jpg" alt="광장 옆 가게" width="100%"></a><br>
-<b>광장 옆 가게</b><br>
-바꾸기: <a href="west-plaza-20m/tools/dress.py#L5" title="# 북동쪽 가게">물건 놓는 자리</a> · <a href="west-plaza-20m/tools/tex2.py#L33" title="bg('store'">간판 글자</a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<a href="west-plaza-20m/tools/hall.py#L114" title="# 매표소: 창구 방"><img src="docs/readme/office.jpg" alt="매표소 앞 홀" width="100%"></a><br>
-<b>매표소 앞 홀</b><br>
-바꾸기: <a href="west-plaza-20m/tools/hall.py#L114" title="# 매표소: 창구 방">매표소</a> · <a href="west-plaza-20m/tools/tex2.py#L37" title="bg('ticket'">매표소 간판 글자</a> · <a href="west-plaza-20m/tools/tex3.py#L11" title="def cobble(">바닥 무늬</a>
-</td>
-<td width="50%" valign="top">
-<a href="west-plaza-20m/tools/hall.py#L78" title="def leds("><img src="docs/readme/hall.jpg" alt="열차 전광판 아래" width="100%"></a><br>
-<b>열차 전광판 아래</b><br>
-바꾸기: <a href="west-plaza-20m/tools/hall.py#L78" title="def leds(">전광판 거는 자리</a> · <a href="west-plaza-20m/tools/tex3.py#L37" title="'山の湯めぐり'">벽 광고 글자</a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<a href="west-plaza-20m/tools/hall.py#L175" title="# 개찰기 줄"><img src="docs/readme/jr_gate.jpg" alt="JR 서쪽 개찰구" width="100%"></a><br>
-<b>JR 서쪽 개찰구</b><br>
+<img src="docs/readme/walk.webp" alt="서쪽 지하광장에서 JR 서쪽 개찰구까지 걸어가는 화면" width="100%">
+
+## 지금 걸을 수 있는 곳
+
+<img src="docs/readme/map.png" alt="다섯 곳의 위치를 표시한 지도" width="100%">
+
+<sub>일본 국토교통성 실내지도를 가공해 그렸습니다.</sub>
+
+[1. 서쪽 지하광장](#1-서쪽-지하광장) · [2. 매표소와 전광판](#2-매표소와-전광판) · [3. JR 서쪽 개찰구](#3-jr-서쪽-개찰구) · [4. 백화점 입구](#4-백화점-입구) · [5. 오다큐 개찰구](#5-오다큐-개찰구)
+
+화면을 누르면 그곳을 만든 코드로 갑니다. 간판 글자처럼 따로 바꿀 것은 화면 아래에 적었습니다.
+
+### 1. 서쪽 지하광장
+
+<a href="west-plaza-20m/tools/build.py#L167" title="def adcol("><img src="docs/readme/plaza.jpg" alt="서쪽 지하광장" width="100%"></a>
+
+빛나는 광고 기둥과 갈색 천장이 이어지는 넓은 광장입니다.
+
+바꾸기: <a href="west-plaza-20m/tools/build.py#L167" title="def adcol(">초록 광고 기둥</a> · <a href="west-plaza-20m/tools/build.py#L186" title="def whitecol(">흰 기둥</a> · <a href="west-plaza-20m/tools/tex.py#L88" title="'夏の街歩き'">기둥 광고 글자</a> · <a href="west-plaza-20m/tools/dress.py#L5" title="# 북동쪽 가게">옆 가게의 물건</a> · <a href="west-plaza-20m/tools/tex2.py#L33" title="bg('store'">옆 가게의 간판</a>
+
+### 2. 매표소와 전광판
+
+<a href="west-plaza-20m/tools/hall.py#L114" title="# 매표소: 창구 방"><img src="docs/readme/office.jpg" alt="매표소와 전광판" width="100%"></a>
+
+둥근 무늬 바닥을 지나면 매표소가 있고, 안쪽에 열차 전광판이 걸려 있습니다.
+
+바꾸기: <a href="west-plaza-20m/tools/hall.py#L114" title="# 매표소: 창구 방">매표소</a> · <a href="west-plaza-20m/tools/tex2.py#L37" title="bg('ticket'">매표소 간판 글자</a> · <a href="west-plaza-20m/tools/hall.py#L78" title="def leds(">전광판 거는 자리</a> · <a href="west-plaza-20m/tools/tex3.py#L37" title="'山の湯めぐり'">벽 광고 글자</a> · <a href="west-plaza-20m/tools/tex3.py#L11" title="def cobble(">바닥 무늬</a>
+
+### 3. JR 서쪽 개찰구
+
+<a href="west-plaza-20m/tools/hall.py#L175" title="# 개찰기 줄"><img src="docs/readme/jr_gate.jpg" alt="JR 서쪽 개찰구" width="100%"></a>
+
+초록 개찰기가 한 줄로 늘어서 있고, 뒤쪽 계단은 승강장으로 이어집니다.
+
 바꾸기: <a href="west-plaza-20m/tools/hall.py#L175" title="# 개찰기 줄">개찰기 줄</a> · <a href="west-plaza-20m/tools/tex3.py#L60" title="bg('jrw'">초록 기둥 표지 글자</a>
-</td>
-<td width="50%" valign="top">
-<a href="west-plaza-20m/tools/south.py#L25" title="# 정면 돌벽과 상호"><img src="docs/readme/dept.jpg" alt="백화점 입구" width="100%"></a><br>
-<b>백화점 입구</b><br>
+
+### 4. 백화점 입구
+
+<a href="west-plaza-20m/tools/south.py#L25" title="# 정면 돌벽과 상호"><img src="docs/readme/dept.jpg" alt="백화점 입구" width="100%"></a>
+
+계단은 1층으로, 붉은 벽 통로는 오다큐 개찰구로 이어집니다.
+
 바꾸기: <a href="west-plaza-20m/tools/south.py#L25" title="# 정면 돌벽과 상호">입구 벽</a> · <a href="west-plaza-20m/tools/south.py#L32" title="# 통로 안">통로</a> · <a href="west-plaza-20m/tools/tex4.py#L49" title="bg('logo'">백화점 이름</a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<a href="west-plaza-20m/tools/south.py#L70" title="# 서쪽 벽: 발매기"><img src="docs/readme/odq_counter.jpg" alt="오다큐 발매기 앞" width="100%"></a><br>
-<b>오다큐 발매기 앞</b><br>
-바꾸기: <a href="west-plaza-20m/tools/south.py#L70" title="# 서쪽 벽: 발매기">발매기 자리</a> · <a href="west-plaza-20m/tools/tex4.py#L43" title="bg('tick'">간판 글자</a> · <a href="west-plaza-20m/tools/tex4.py#L10" title="def odfloor(">바닥 무늬</a>
-</td>
-<td width="50%" valign="top">
-<a href="west-plaza-20m/tools/south.py#L97" title="def gates("><img src="docs/readme/odq_entrance.jpg" alt="오다큐 개찰구" width="100%"></a><br>
-<b>오다큐 개찰구</b><br>
-바꾸기: <a href="west-plaza-20m/tools/south.py#L97" title="def gates(">개찰구 줄</a> · <a href="west-plaza-20m/tools/tex4.py#L42" title="bg('gate'">위쪽 간판 글자</a>
-</td>
-</tr>
-</table>
 
-## 역 안의 물건
+### 5. 오다큐 개찰구
 
-모두 85가지입니다. 그중 자주 보이는 것을 모았습니다.
+<a href="west-plaza-20m/tools/south.py#L97" title="def gates("><img src="docs/readme/odq_entrance.jpg" alt="오다큐 개찰구" width="100%"></a>
+
+어두운 기둥 사이로 개찰구가 두 줄 있고, 옆에는 발매기가 있습니다.
+
+바꾸기: <a href="west-plaza-20m/tools/south.py#L97" title="def gates(">개찰구 줄</a> · <a href="west-plaza-20m/tools/tex4.py#L42" title="bg('gate'">위쪽 간판 글자</a> · <a href="west-plaza-20m/tools/south.py#L70" title="# 서쪽 벽: 발매기">발매기 자리</a> · <a href="west-plaza-20m/tools/tex4.py#L43" title="bg('tick'">발매기 간판 글자</a> · <a href="west-plaza-20m/tools/tex4.py#L10" title="def odfloor(">바닥 무늬</a>
+
+## 역 안의 물건 85가지
+
+<details>
+<summary><b>개찰기, 발매기, 로커, 매점 등 펼쳐 보기</b></summary>
+<br>
 
 <table>
 <tr>
@@ -148,11 +151,13 @@
 </tr>
 </table>
 
-코드를 몰라도 괜찮습니다. Claude에게 화면 아래의 이름을 넣어 말하면 됩니다.
+</details>
+
+## 바꾸고 싶을 때
+
+코드를 몰라도 괜찮습니다. Claude에게 바꾸고 싶은 것을 말하면 됩니다. 물건은 화면 아래의 이름을 넣으면 더 정확합니다.
 
 > 개찰기(gate) 문짝을 노란색으로 바꿔 줘.
-
-## 더 알고 싶다면
 
 <details>
 <summary><b>직접 걸어 보기</b></summary>
