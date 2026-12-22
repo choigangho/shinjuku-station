@@ -1,11 +1,11 @@
 """작업 폴더의 완성본을 저장소로 복사하고, 공개하면 안 되는 것이 섞였는지 검사한다.
 
-  python3 tools/snapshot.py <shinjuku-build 폴더> props     복사 후 검사
+  python3 tools/snapshot.py <shinjuku-build 폴더> <구역>    복사 후 검사 (구역: props, west-plaza-20m)
   python3 tools/snapshot.py --check                         검사만
 
 작업 폴더는 읽기만 한다. 검사에 걸리면 종료 코드 1.
 """
-import re, shutil, subprocess, sys
+import gzip, re, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -14,7 +14,11 @@ ZONES = {
     'props': ['README.md', 'props.py', 'props.json', 'prop_mats.json', 'npz/*.npz', 'tex/*.png', 'tex/*.json',
               'tools/*.py', 'preview/project.godot', 'preview/scene.json', 'preview/shot.gd',
               'preview/surface.gdshader', 'preview*.jpg'],
+    'west-plaza-20m': ['README.md', 'tools/*.py', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
+                       'game/project.godot', 'game/*.tscn', 'game/*.gd', 'game/*.uid', 'game/*.gdshader',
+                       'game/data/*.json', 'game/data/plaza.bin', 'game/tex/*.png', 'game/tests/walk.gd'],
 }
+PACK = {'plaza.bin'}   # GitHub 한도(100MB)를 넘어 .gz로 줄여 넣는 파일. 게임은 .gz를 그대로 읽는다.
 MAX_MB = 50
 BAD_NAME = re.compile(r'(^|/)SV_|compare|private|streetview|\.(pdf|zip|tiff?|shp|dbf|laz|mp4|pyc)$', re.I)
 # 스트리트뷰 사진 번호, 비공개 폴더 경로, 개인 이메일
@@ -32,7 +36,10 @@ def copy(src, zone):
     for f in files:
         to = dst / f.relative_to(src)
         to.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(f, to)
+        if f.name in PACK:
+            to.with_name(to.name + '.gz').write_bytes(gzip.compress(f.read_bytes(), 9, mtime=0))
+        else:
+            shutil.copyfile(f, to)
     print(f'{zone}: {len(files)}개 복사')
 
 

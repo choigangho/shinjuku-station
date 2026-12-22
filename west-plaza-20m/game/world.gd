@@ -1,0 +1,118 @@
+class_name PlazaWorld
+extends Node3D
+## plaza.bin을 메시·충돌·재질로 바꾸고, 바닥과 천장의 평면 반사 카메라를 관리한다.
+const CEIL_H := 2.9
+const L_MAIN := 1        # 레이어 1: 일반
+const L_FLOOR := 2       # 레이어 2: 바닥(바닥 반사에서 제외)
+const L_CEIL := 4        # 레이어 3: 천장 위쪽(천장 반사에서 제외)
+const L_FLAG := 1 << 9   # 반사 카메라 표시
+# 이름: [텍스처, 색조, 발광, 광택, f0, 환경 흐림, 평면반사(1 바닥 2 천장), 흐림폭, 요철]
+const MAT := {
+	"floor":["floor",Color(0.37,0.365,0.37),0.0,1.0,0.06,2,1,0.26,0.05],
+	"floor2":["floor2",Color(0.66,0.66,0.66),0.0,0.65,0.035,2,1,0.075,0.04],
+	"odfloor":["odfloor",Color(0.80,0.80,0.80),0.0,0.8,0.04,2,1,0.07,0.04],
+	"cobble":["cobble",Color(0.72,0.735,0.77),0.0,0.8,0.04,2,1,0.10,0.10],
+	"jrfloor":["jrfloor",Color(0.80,0.80,0.80),0.0,1.0,0.045,2,1,0.05,0.02],
+	"jrdark":["jrdark",Color(0.85,0.85,0.88),0.0,1.0,0.045,2,1,0.05,0.02],
+	"pinkfloor":["pinkfloor",Color(0.82,0.82,0.82),0.0,0.8,0.04,2,1,0.08,0.04],
+	"terr":["terr",Color(0.80,0.80,0.80),0.0,0.5,0.035,2,1,0.10,0.04],
+	"asphalt":["asphalt",Color(0.36,0.33,0.29),0.0,0.4,0.03,2,1,0.09,0.08],
+	"ceil":["ceil",Color(1.22,1.22,1.24),0.0,1.0,0.10,2,2,0.17,0.0],
+	"concrete":["concrete",Color(0.80,0.78,0.74),0.0,0.12,0.04,5],
+	"white":["white",Color(1,1,1),0.0,0.25,0.04,4],
+	"gloss":["white",Color(0.84,0.85,0.90),0.0,0.7,0.045,3.0],
+	"green":["green",Color(1,1,1),0.0,0.8,0.05,2.2],
+	"steel":["steel",Color(0.8,0.8,0.82),0.0,0.8,0.42,3.2],
+	"tactile":["tactile",Color(0.42,0.42,0.52),0.0,0.5,0.04,4],
+	"wood":["wood",Color(1,1,1),0.0,0.8,0.05,2.5],
+	"walltile":["walltile",Color(1.35,1.38,1.42),0.0,0.35,0.04,4],
+	"stone":["floor",Color(0.95,0.93,0.9),0.0,0.4,0.04,4],
+	"step":["floor",Color(0.62,0.61,0.59),0.0,0.4,0.04,4],
+	"granite":["floor",Color(0.72,0.7,0.68),0.0,0.6,0.04,3],
+	"dark":["",Color(0.03,0.03,0.03)],
+	"groove":["",Color(0.42,0.36,0.29)],
+	"seam":["",Color(0.72,0.60,0.46)],
+	"rubber":["",Color(0.06,0.06,0.06),0.0,0.4,0.04,4],
+	"shaft":["walltile",Color(1.1,1.05,0.95)],
+	"paint":["",Color(0.75,0.72,0.62)],
+	"cone":["",Color(0.38,0.54,0.42),0.6,0.5,0.06,3],
+	"coneoff":["",Color(0.05,0.05,0.05),0.0,0.5,0.05,3],
+	"trim":["",Color(0.75,0.75,0.72),0.0,0.5,0.05,3],
+	"sign":["atlas",Color(0.9,0.9,0.9),0.0,0.4,0.04,4],
+	"locker":["steel",Color(1.1,1.09,1.05),0.0,0.4,0.05,4],
+	"lockface":["atlas",Color(1,1,1),0.0,0.5,0.05,3],
+	"door":["steel",Color(0.42,0.43,0.38),0.0,0.5,0.06,4],
+	"ad":["atlas",Color(1,1,1),1.5,0.8,0.04,1.0],
+	"panel":["",Color(1.0,0.985,1.06),3.0,0.5,0.04,2],
+	"signlit":["atlas",Color(1,1,1.04),0.85,0.6,0.04,2],
+	"lamp":["",Color(1.0,0.95,0.84),14.0],
+	"tube":["",Color(1.0,0.97,0.9),9.0],
+	"sky":["",Color(0.95,0.96,1.10),8.0],
+	"shopglow":["atlas",Color(1.0,0.97,0.92),1.0],
+}
+const FLOORS := ["floor","floor2","asphalt","cobble","odfloor","jrfloor","jrdark","pinkfloor","terr"]
+const CEILS := ["ceil","seam","groove","dark","cone","coneoff","trim","lamp","shaft"]
+var info := {}
+var mirrors := []
+var tri_total := 0
+func _tex(n:String,data:=false)->Texture2D:
+	var im := Image.load_from_file(ProjectSettings.globalize_path("res://tex/%s.png"%n))
+	im.generate_mipmaps(data)
+	return ImageTexture.create_from_image(im)
+func setup(size:Vector2i,exposure:=1.28)->void:
+	info = JSON.parse_string(FileAccess.get_file_as_string("res://data/plaza.json"))
+	var b := FileAccess.get_file_as_bytes("res://data/plaza.bin") if FileAccess.file_exists("res://data/plaza.bin") \
+		else FileAccess.get_file_as_bytes("res://data/plaza.bin.gz").decompress_dynamic(-1,FileAccess.COMPRESSION_GZIP)   # 저장소에는 줄인 파일만 있음
+	var cut := func(a): return b.slice(int(a[0]),int(a[0])+int(a[1]))
+	var himg := func(d): return ImageTexture.create_from_image(Image.create_from_data(int(d.w),int(d.h),false,Image.FORMAT_RGBAH,cut.call(d.d)))
+	var lm:Texture2D = himg.call(info.lightmap)
+	var ei := Image.create_from_data(int(info.env.w),int(info.env.h),false,Image.FORMAT_RGBAH,cut.call(info.env.d)); ei.generate_mipmaps()
+	var env := ImageTexture.create_from_image(ei)
+	for i in 2:
+		var vp := SubViewport.new(); vp.size=size/2; vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS; vp.msaa_3d=Viewport.MSAA_DISABLED
+		vp.world_3d=get_viewport().find_world_3d(); add_child(vp)
+		var c := Camera3D.new(); vp.add_child(c)
+		c.cull_mask = L_FLAG | L_MAIN | (L_CEIL if i==0 else L_FLOOR)
+		var e := Environment.new(); e.background_mode=Environment.BG_COLOR; e.background_color=Color.BLACK; e.tonemap_mode=Environment.TONE_MAPPER_LINEAR; c.environment=e
+		mirrors.append([vp,c])
+	var sh := load("res://surface.gdshader"); var cache := {}
+	var white := ImageTexture.create_from_image(Image.create_from_data(1,1,false,Image.FORMAT_RGB8,PackedByteArray([255,255,255])))
+	var mats := MAT.duplicate()
+	var extra:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/mats.json"))
+	for k in extra:
+		var x:Dictionary=extra[k]; mats[k]=[x.tex,Color(x.tint[0],x.tint[1],x.tint[2]),x.emission,x.gloss,x.f0,x.env_blur]
+	for s in info.surfaces:
+		var a := []; a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX]=cut.call(s.v).to_vector3_array(); a[Mesh.ARRAY_NORMAL]=cut.call(s.nm).to_vector3_array()
+		a[Mesh.ARRAY_TEX_UV]=cut.call(s.uv).to_vector2_array(); a[Mesh.ARRAY_TEX_UV2]=cut.call(s.uv2).to_vector2_array()
+		var cb:PackedByteArray=cut.call(s.c); var cc:=PackedColorArray(); cc.resize(int(s.n))
+		for k in int(s.n): cc[k]=Color8(cb[k*4],cb[k*4+1],cb[k*4+2])
+		a[Mesh.ARRAY_COLOR]=cc; a[Mesh.ARRAY_INDEX]=cut.call(s.i).to_int32_array(); tri_total+=a[Mesh.ARRAY_INDEX].size()/3
+		var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+		var d:Array=mats[s.name]; var mt := ShaderMaterial.new(); mt.shader=sh
+		if d[0]!="" and not cache.has(d[0]): cache[d[0]]=_tex(d[0])
+		mt.set_shader_parameter("albedo_tex",cache[d[0]] if d[0]!="" else white)
+		mt.set_shader_parameter("lightmap",lm); mt.set_shader_parameter("env_tex",env); mt.set_shader_parameter("exposure",exposure)
+		mt.set_shader_parameter("tint",Vector3(d[1].r,d[1].g,d[1].b))
+		if d.size()>2: mt.set_shader_parameter("emission",d[2])
+		if d.size()>3:
+			mt.set_shader_parameter("gloss",d[3]); mt.set_shader_parameter("f0",d[4]); mt.set_shader_parameter("env_blur",float(d[5]))
+		if d.size()>6:
+			mt.set_shader_parameter("planar",d[6]); mt.set_shader_parameter("mirror_tex",mirrors[d[6]-1][0].get_texture()); mt.set_shader_parameter("blur_px",d[7]); mt.set_shader_parameter("bump",d[8])
+			mt.set_shader_parameter("panel_origin",Vector2(-119.991+120.0,-(200.857-200.0)))
+			if d[6]==1: mt.set_shader_parameter("normal_tex",_tex(d[0]+"_n",true))
+		var mi := MeshInstance3D.new(); mi.name=s.name; mi.mesh=m; mi.material_override=mt; mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.layers = L_FLOOR if s.name in FLOORS else (L_CEIL if s.name in CEILS else L_MAIN); add_child(mi)
+	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var sp := ConcavePolygonShape3D.new(); sp.backface_collision=true
+	sp.set_faces(cut.call(info.collision).to_vector3_array()); cs.shape=sp; body.add_child(cs); add_child(body)
+static func make_env()->Environment:
+	var e := Environment.new(); e.background_mode=Environment.BG_COLOR; e.background_color=Color(0.9,0.95,1.0)
+	e.tonemap_mode=Environment.TONE_MAPPER_REINHARDT; e.tonemap_white=4.0; e.glow_enabled=true; e.glow_intensity=0.4; e.glow_bloom=0.03; e.glow_hdr_threshold=1.3
+	return e
+func update_mirrors(cam:Camera3D)->void:
+	for i in 2:
+		var h := 0.0 if i==0 else CEIL_H; var c:Camera3D=mirrors[i][1]; var t := cam.global_transform
+		var f := func(v:Vector3): return Vector3(v.x,-v.y,v.z)
+		var o := t.origin; o.y=2.0*h-o.y
+		c.global_transform=Transform3D(Basis(-f.call(t.basis.x),f.call(t.basis.y),f.call(t.basis.z)),o)
+		c.fov=cam.fov; c.keep_aspect=cam.keep_aspect; c.near=cam.near; c.far=cam.far

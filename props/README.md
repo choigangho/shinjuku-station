@@ -9,7 +9,7 @@ Python으로만 만든다. 이 폴더는 소품 스레드가 고치고, `west-pl
 - 원점: 바닥 소품은 바닥면 중심, 벽걸이는 뒷면 중심(z=0이 바닥), 천장 설비는 부착면 중심(광장은 z=2.90으로 놓기). 예외로 `train_board_1~5`는 z=0이 판의 아래 끝이라 걸 높이를 z로 준다.
 
 ## 다시 만들기
-`pip install numpy scipy pillow mapbox_earcut embreex`, IPA Pゴシック 글꼴 필요. 차례로 `tools/tex.py`, `tools/tex2.py`, `tools/tex3.py`, `tools/make.py`, `tools/mats.py`. 미리보기는 `tools/preview.py 장면.json` 뒤 Godot 4.8로 `preview/shot.gd`.
+`pip install numpy scipy pillow mapbox_earcut embreex`, IPA Pゴシック 글꼴 필요. 차례로 `tools/tex.py`, `tools/tex2.py`, `tools/tex3.py`, `tools/make.py`, `tools/mats.py`. 미리보기는 `python3 tools/preview.py preview/scene.json`(결과는 `preview/data/`) 뒤 `godot --path preview --rendering-method gl_compatibility -s res://shot.gd -- 그림을_저장할_폴더의_절대경로`. 저장할 폴더는 미리 만들어 둔다.
 
 ## 치수 근거
 | 소품 | 값 | 근거 |
