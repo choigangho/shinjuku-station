@@ -26,11 +26,23 @@ BAD_TEXT = re.compile(r'SV_[\w-]{10,}|private-compare|shinjuku-source/|[\w.+-]+@
 TEXT = {'.py', '.md', '.json', '.gd', '.gdshader', '.godot', '.csv', '.tscn', '.txt'}
 
 
+def pixels(b):
+    """PNG에서 출처 메타데이터(caBX)를 뺀 부분. 공유 폴더가 복사할 때마다 이것만 새로 써서 같은 그림이 바뀐 것처럼 보인다."""
+    out, i = [], 8
+    while i < len(b):
+        n = int.from_bytes(b[i:i + 4], 'big') + 12
+        if b[i + 4:i + 8] != b'caBX':
+            out.append(b[i:i + n])
+        i += n
+    return b''.join(out)
+
+
 def copy(src, zone):
     src, dst = Path(src) / zone, ROOT / zone
     files = sorted({f for pat in ZONES[zone] for f in src.glob(pat) if f.is_file()})
     if not files:
         sys.exit(f'복사할 파일이 없음: {src}')
+    old = {f.relative_to(dst): f.read_bytes() for f in dst.rglob('*.png')}
     if dst.exists():
         shutil.rmtree(dst)
     for f in files:
@@ -38,6 +50,8 @@ def copy(src, zone):
         to.parent.mkdir(parents=True, exist_ok=True)
         if f.name in PACK:
             to.with_name(to.name + '.gz').write_bytes(gzip.compress(f.read_bytes(), 9, mtime=0))
+        elif (o := old.get(f.relative_to(src))) and pixels(o) == pixels(f.read_bytes()):
+            to.write_bytes(o)   # 그림이 같으면 저장소의 파일을 그대로 둔다
         else:
             shutil.copyfile(f, to)
     print(f'{zone}: {len(files)}개 복사')

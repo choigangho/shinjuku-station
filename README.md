@@ -42,11 +42,11 @@
 
 ### 1. 서쪽 지하광장
 
-<a href="west-plaza-20m/tools/build.py#L167" title="def adcol("><img src="docs/readme/plaza.jpg" alt="서쪽 지하광장" width="100%"></a>
+<a href="west-plaza-20m/tools/build.py#L173" title="def adcol("><img src="docs/readme/plaza.jpg" alt="서쪽 지하광장" width="100%"></a>
 
 빛나는 광고 기둥과 갈색 천장이 이어지는 넓은 광장입니다.
 
-바꾸기: <a href="west-plaza-20m/tools/build.py#L167" title="def adcol(">초록 광고 기둥</a> · <a href="west-plaza-20m/tools/build.py#L186" title="def whitecol(">흰 기둥</a> · <a href="west-plaza-20m/tools/tex.py#L88" title="'夏の街歩き'">기둥 광고 글자</a> · <a href="west-plaza-20m/tools/dress.py#L5" title="# 북동쪽 가게">옆 가게의 물건</a> · <a href="west-plaza-20m/tools/tex2.py#L33" title="bg('store'">옆 가게의 간판</a>
+바꾸기: <a href="west-plaza-20m/tools/build.py#L173" title="def adcol(">초록 광고 기둥</a> · <a href="west-plaza-20m/tools/build.py#L192" title="def whitecol(">흰 기둥</a> · <a href="west-plaza-20m/tools/tex.py#L88" title="'夏の街歩き'">기둥 광고 글자</a> · <a href="west-plaza-20m/tools/dress.py#L5" title="# 북동쪽 가게">옆 가게의 물건</a> · <a href="west-plaza-20m/tools/tex2.py#L33" title="bg('store'">옆 가게의 간판</a>
 
 ### 2. 매표소와 전광판
 
@@ -230,6 +230,7 @@ shinjuku-station
 - [x] 서쪽 지하광장
 - [x] JR 서쪽 개찰구
 - [x] 오다큐 백화점 입구와 서쪽 지하 개찰구
+- [x] 광장 남쪽과 게이오 서쪽 출구 (위의 그림과 지도에는 아직 없음)
 - [ ] 나머지 지하 구역
 
 잘못된 곳이나 제안은 [Issues](https://github.com/choigangho/shinjuku-station/issues)에 남겨 주세요. 고칠 때 지키는 규칙은 [AGENTS.md](AGENTS.md)에 있습니다.

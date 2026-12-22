@@ -1,8 +1,8 @@
 extends SceneTree
 ## 자동 보행 검사: 1) 0.4m 격자로 캡슐이 설 수 있는 곳을 채워 막힌 구석이 없는지, 2) 실제로 경로를 걸어 목표에 닿는지, 3) 기둥·벽을 뚫지 못하는지
 const S := 0.4
-const X0 := -13.0; const X1 := 63.0; const Z0 := -30.0; const Z1 := 117.0   # 광장, JR 개찰구, 남쪽 오다큐 개찰구까지(Godot 좌표)
-const ROUTE := [Vector3(1.6,0,8.5),Vector3(12.0,0,-0.5),Vector3(20.0,0,0.0),Vector3(33.5,0,0.5),Vector3(39.5,0,8.0),Vector3(44.0,0,8.0),Vector3(44.0,0,14.0),Vector3(38.0,0,17.5),Vector3(35.8,0,26.0),Vector3(38.0,0,17.5),Vector3(45.5,0,20.3),Vector3(50.0,0,20.5),Vector3(53.0,0,8.0),Vector3(50.0,0,20.5),Vector3(45.5,0,20.3),Vector3(39.5,0,2.0),Vector3(38.5,0,-10.0),Vector3(33.0,0,-12.0),Vector3(33.0,0,-2.0),Vector3(26.0,0,2.5),Vector3(23.0,0,5.0),Vector3(23.0,0,13.0),Vector3(26.3,0,16.5),Vector3(25.7,0,21.8),Vector3(26.3,0,16.5),Vector3(22.3,0,14.5),Vector3(20.0,0,30.0),Vector3(18.0,0,50.0),Vector3(21.0,0,82.0),Vector3(20.0,0,95.0),Vector3(26.0,0,100.0),Vector3(35.0,0,100.0),Vector3(34.9,0,105.0),Vector3(30.0,0,110.0),Vector3(34.9,0,105.0),Vector3(35.0,0,100.0),Vector3(36.0,0,75.0),Vector3(30.0,0,51.0),Vector3(18.0,0,42.0),Vector3(10.4,0,30.0),Vector3(12.5,0,14.0),Vector3(12.0,0,-0.5),Vector3(6.8,0,-3.0),Vector3(6.5,0,-10.5),Vector3(6.8,0,-3.0),Vector3(1.0,0,3.2),Vector3(-6.0,0,2.0),Vector3(-6.0,0,-3.5),Vector3(-1.0,0,-3.5),Vector3(5.0,0,-2.0),Vector3(3.0,0,-9.0),Vector3(0.45,0,-8.6),Vector3(1.0,0,-13.2)]
+const X0 := -45.0; const X1 := 63.0; const Z0 := -30.0; const Z1 := 117.0   # 광장, JR 개찰구, 남쪽 오다큐 개찰구까지(Godot 좌표)
+const ROUTE := [Vector3(1.6,0,8.5),Vector3(12.0,0,-0.5),Vector3(20.0,0,0.0),Vector3(33.5,0,0.5),Vector3(39.5,0,8.0),Vector3(44.0,0,8.0),Vector3(44.0,0,14.0),Vector3(38.0,0,17.5),Vector3(35.8,0,26.0),Vector3(38.0,0,17.5),Vector3(45.5,0,20.3),Vector3(50.0,0,20.5),Vector3(53.0,0,8.0),Vector3(50.0,0,20.5),Vector3(45.5,0,20.3),Vector3(39.5,0,2.0),Vector3(38.5,0,-10.0),Vector3(33.0,0,-12.0),Vector3(33.0,0,-2.0),Vector3(26.0,0,2.5),Vector3(23.0,0,5.0),Vector3(23.0,0,13.0),Vector3(26.3,0,16.5),Vector3(25.7,0,21.8),Vector3(26.3,0,16.5),Vector3(22.3,0,14.5),Vector3(20.0,0,30.0),Vector3(18.0,0,50.0),Vector3(21.0,0,82.0),Vector3(20.0,0,95.0),Vector3(26.0,0,100.0),Vector3(35.0,0,100.0),Vector3(34.9,0,105.0),Vector3(30.0,0,110.0),Vector3(34.9,0,105.0),Vector3(35.0,0,100.0),Vector3(36.0,0,75.0),Vector3(30.0,0,51.0),Vector3(18.0,0,42.0),Vector3(10.4,0,30.0),Vector3(12.5,0,14.0),Vector3(12.0,0,-0.5),Vector3(6.8,0,-3.0),Vector3(6.5,0,-10.5),Vector3(6.8,0,-3.0),Vector3(1.0,0,3.2),Vector3(-13.00,0,10.00),Vector3(-13.00,0,22.00),Vector3(-9.50,0,28.00),Vector3(-16.00,0,50.00),Vector3(-16.00,0,56.40),Vector3(-14.50,0,61.50),Vector3(-13.00,0,75.00),Vector3(-12.60,0,90.00),Vector3(-12.55,0,94.60),Vector3(-10.00,0,97.40),Vector3(-21.00,0,98.50),Vector3(-30.00,0,103.00),Vector3(-21.00,0,98.50),Vector3(-10.00,0,97.40),Vector3(-12.55,0,94.60),Vector3(-12.60,0,90.00),Vector3(-20.00,0,90.50),Vector3(-29.00,0,93.00),Vector3(-21.00,0,91.50),Vector3(-21.50,0,78.00),Vector3(-21.50,0,71.00),Vector3(-26.50,0,70.00),Vector3(-25.50,0,65.50),Vector3(-28.30,0,63.70),Vector3(-30.50,0,63.30),Vector3(-39.30,0,67.10),Vector3(-42.20,0,66.50),Vector3(-42.00,0,59.00),Vector3(-33.00,0,60.40),Vector3(-26.50,0,60.50),Vector3(-22.90,0,59.60),Vector3(-21.50,0,62.80),Vector3(-13.00,0,61.50),Vector3(-10.60,0,63.30),Vector3(-4.00,0,57.00),Vector3(2.00,0,53.00),Vector3(2.00,0,47.00),Vector3(2.00,0,44.00),Vector3(2.40,0,39.60),Vector3(3.00,0,35.50),Vector3(-2.00,0,36.70),Vector3(-8.00,0,33.00),Vector3(-9.50,0,28.00),Vector3(-13.00,0,22.00),Vector3(-13.00,0,10.00),Vector3(-6.0,0,2.0),Vector3(-6.0,0,-3.5),Vector3(-1.0,0,-3.5),Vector3(5.0,0,-2.0),Vector3(3.0,0,-9.0),Vector3(0.45,0,-8.6),Vector3(1.0,0,-13.2)]
 var fail := 0
 func check(ok:bool,msg:String)->void:
 	print(("PASS " if ok else "FAIL ")+msg); if not ok: fail+=1
@@ -15,9 +15,18 @@ func run()->void:
 	var q := PhysicsShapeQueryParameters3D.new(); q.shape=sh; q.exclude=[p.get_rid()]
 	var open := {}; var nofloor := 0
 	var ol := PackedVector2Array(); for v in w.info.outline: ol.append(Vector2(v[0],v[1]))
+	var rs := []; for r in w.info.get('raised',[]):
+		var pg := PackedVector2Array(); for v in r.poly: pg.append(Vector2(v[0],v[1]))
+		rs.append([float(r.z),r.slope,pg])
 	for i in int((X1-X0)/S)+1:
 		for j in int((Z1-Z0)/S)+1:
-			var c := Vector3(X0+i*S,1.02,Z0+j*S); q.transform=Transform3D(Basis(),c)
+			var c := Vector3(X0+i*S,1.02,Z0+j*S)
+			for r in rs:                                          # 바닥이 높은 구역과 경사·계단: 그 자리의 바닥 높이에서 검사
+				if Geometry2D.is_point_in_polygon(Vector2(c.x,c.z),r[2]):
+					c.y=1.02+r[0]
+					if r[1]:
+						var rq := PhysicsRayQueryParameters3D.create(Vector3(c.x,1.6,c.z),Vector3(c.x,-0.5,c.z)); rq.exclude=[p.get_rid()]; var hit := sp.intersect_ray(rq); c.y=(hit.position.y if hit else 0.0)+1.10
+			q.transform=Transform3D(Basis(),c)
 			var inside := not Geometry2D.is_point_in_polygon(Vector2(c.x,c.z),ol)                                   # 속이 빈 기둥 안쪽은 제외
 			for k in w.info.columns: inside = inside or Vector2(k[0]-c.x,k[1]-c.z).length()<k[2]
 			for g in w.info.solids:                               # 실내지도의 벽 덩어리 속도 제외
@@ -57,6 +66,7 @@ func run()->void:
 		var o := Vector3(c[0],0,c[1])
 		var part := false; for k in 8: part = part or not Geometry2D.is_point_in_polygon(Vector2(o.x,o.z)+Vector2.from_angle(k*PI/4)*c[2],ol)   # 구역 끝에 걸친 기둥은 제외
 		if part: continue
+		o.y=c[3] if c.size()>3 else 0.0
 		if o.x<X0 or o.x>X1 or o.z<Z0 or o.z>Z1 or not Geometry2D.is_point_in_polygon(Vector2(o.x,o.z),ol): continue
 		for k in 4:
 			var d := Vector3(1,0,0).rotated(Vector3.UP,k*PI/2); p.position=o-d*(c[2]+0.8)+Vector3(0,0.05,0)

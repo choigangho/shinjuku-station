@@ -11,6 +11,8 @@ const MAT := {
 	"floor":["floor",Color(0.37,0.365,0.37),0.0,1.0,0.06,2,1,0.26,0.05],
 	"floor2":["floor2",Color(0.66,0.66,0.66),0.0,0.65,0.035,2,1,0.075,0.04],
 	"odfloor":["odfloor",Color(0.80,0.80,0.80),0.0,0.8,0.04,2,1,0.07,0.04],
+	"kfloor":["kfloor",Color(0.72,0.73,0.74),0.0,0.9,0.045,2,1,0.06,0.03],
+	"kapron":["kfloor",Color(0.36,0.37,0.38),0.0,0.9,0.045,2,1,0.06,0.03],
 	"cobble":["cobble",Color(0.72,0.735,0.77),0.0,0.8,0.04,2,1,0.10,0.10],
 	"jrfloor":["jrfloor",Color(0.80,0.80,0.80),0.0,1.0,0.045,2,1,0.05,0.02],
 	"jrdark":["jrdark",Color(0.85,0.85,0.88),0.0,1.0,0.045,2,1,0.05,0.02],
@@ -50,10 +52,13 @@ const MAT := {
 	"sky":["",Color(0.95,0.96,1.10),8.0],
 	"shopglow":["atlas",Color(1.0,0.97,0.92),1.0],
 }
-const FLOORS := ["floor","floor2","asphalt","cobble","odfloor","jrfloor","jrdark","pinkfloor","terr"]
+const FLOORS := ["floor","floor2","asphalt","cobble","odfloor","jrfloor","jrdark","pinkfloor","terr","kfloor","kapron"]
 const CEILS := ["ceil","seam","groove","dark","cone","coneoff","trim","lamp","shaft"]
 var info := {}
 var mirrors := []
+var raised := []          # 바닥이 높은 구역(게이오 쪽): [높이, 외곽]
+var floor_mats := {}
+var floor_z := 0.0
 var tri_total := 0
 func _tex(n:String,data:=false)->Texture2D:
 	var im := Image.load_from_file(ProjectSettings.globalize_path("res://tex/%s.png"%n))
@@ -100,9 +105,14 @@ func setup(size:Vector2i,exposure:=1.28)->void:
 		if d.size()>6:
 			mt.set_shader_parameter("planar",d[6]); mt.set_shader_parameter("mirror_tex",mirrors[d[6]-1][0].get_texture()); mt.set_shader_parameter("blur_px",d[7]); mt.set_shader_parameter("bump",d[8])
 			mt.set_shader_parameter("panel_origin",Vector2(-119.991+120.0,-(200.857-200.0)))
+			if d[6]==1: floor_mats[s.name]=mt
 			if d[6]==1: mt.set_shader_parameter("normal_tex",_tex(d[0]+"_n",true))
 		var mi := MeshInstance3D.new(); mi.name=s.name; mi.mesh=m; mi.material_override=mt; mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.layers = L_FLOOR if s.name in FLOORS else (L_CEIL if s.name in CEILS else L_MAIN); add_child(mi)
+	for r in info.get("raised",[]):
+		if r.slope: continue
+		var pg := PackedVector2Array(); for v in r.poly: pg.append(Vector2(v[0],v[1]))
+		raised.append([float(r.z),pg])
 	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var sp := ConcavePolygonShape3D.new(); sp.backface_collision=true
 	sp.set_faces(cut.call(info.collision).to_vector3_array()); cs.shape=sp; body.add_child(cs); add_child(body)
 static func make_env()->Environment:
@@ -110,8 +120,13 @@ static func make_env()->Environment:
 	e.tonemap_mode=Environment.TONE_MAPPER_REINHARDT; e.tonemap_white=4.0; e.glow_enabled=true; e.glow_intensity=0.4; e.glow_bloom=0.03; e.glow_hdr_threshold=1.3
 	return e
 func update_mirrors(cam:Camera3D)->void:
+	var fz := 0.0                                      # 카메라가 선 바닥 높이에서 반사하고, 다른 높이의 바닥은 주변 그림으로 반사
+	for r in raised: if Geometry2D.is_point_in_polygon(Vector2(cam.global_position.x,cam.global_position.z),r[1]): fz=r[0]
+	if fz!=floor_z or floor_z==0.0 and floor_mats.has("kfloor") and int(floor_mats["kfloor"].get_shader_parameter("planar"))==1:
+		floor_z=fz
+		for k in floor_mats: floor_mats[k].set_shader_parameter("planar",1 if (k in ["kfloor","kapron"])==(fz>0.0) else 0)
 	for i in 2:
-		var h := 0.0 if i==0 else CEIL_H; var c:Camera3D=mirrors[i][1]; var t := cam.global_transform
+		var h := floor_z if i==0 else CEIL_H; var c:Camera3D=mirrors[i][1]; var t := cam.global_transform
 		var f := func(v:Vector3): return Vector3(v.x,-v.y,v.z)
 		var o := t.origin; o.y=2.0*h-o.y
 		c.global_transform=Transform3D(Basis(-f.call(t.basis.x),f.call(t.basis.y),f.call(t.basis.z)),o)

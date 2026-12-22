@@ -7,11 +7,11 @@ from embreex.mesh_construction import TriangleMesh
 A=4096;Q=float(sys.argv[1]) if len(sys.argv)>1 else 1.
 D=pickle.load(open(os.environ.get('WORK','/tmp/w')+'/scene.pkl','rb'));M=D['mesh'];names=list(M)
 c=lambda *a:np.array(a,'f4')
-ALB=dict(step=c(.2,.18,.15),seam=c(.45,.38,.3),floor=c(.17,.145,.115),floor2=c(.42,.39,.34),cobble=c(.40,.385,.36),odfloor=c(.48,.47,.45),jrfloor=c(.50,.49,.47),jrdark=c(.065,.07,.08),pinkfloor=c(.45,.34,.26),terr=c(.17,.14,.10),asphalt=c(.05,.04,.032),ceil=c(.74,.68,.58),concrete=c(.40,.37,.32),white=c(.8,.79,.77),gloss=c(.8,.79,.77),green=c(.17,.28,.2),
+ALB=dict(step=c(.2,.18,.15),seam=c(.45,.38,.3),floor=c(.17,.145,.115),floor2=c(.42,.39,.34),cobble=c(.40,.385,.36),odfloor=c(.48,.47,.45),jrfloor=c(.50,.49,.47),jrdark=c(.065,.07,.08),kapron=c(.17,.18,.19),kfloor=c(.36,.38,.40),pinkfloor=c(.45,.34,.26),terr=c(.17,.14,.10),asphalt=c(.05,.04,.032),ceil=c(.74,.68,.58),concrete=c(.40,.37,.32),white=c(.8,.79,.77),gloss=c(.8,.79,.77),green=c(.17,.28,.2),
  steel=c(.4,.4,.4),tactile=c(.6,.4,.06),wood=c(.24,.09,.035),walltile=c(.52,.47,.38),stone=c(.42,.38,.32),granite=c(.3,.27,.24),dark=c(.03,.03,.03),groove=c(.42,.36,.29),rubber=c(.06,.06,.06),
  shaft=c(.5,.42,.3),paint=c(.75,.72,.62),cone=c(.5,.62,.52),coneoff=c(.05,.05,.05),trim=c(.75,.75,.72),sign=c(.75,.73,.7),locker=c(.65,.64,.6),lockface=c(.68,.66,.63),door=c(.2,.2,.18),ad=c(.1,.1,.1),panel=c(.1,.1,.1),signlit=c(.1,.1,.1),lamp=c(0,0,0),tube=c(0,0,0),sky=c(0,0,0),shopglow=c(.1,.1,.1))
 EMI=dict(panel=c(8.5,8.7,10.2),ad=c(1.7,1.9,.95),signlit=c(2.6,2.7,3.0),tube=c(13,12.6,11.6),sky=c(14.,15.,17.5),shopglow=c(2.2,2.05,1.9),cone=c(.8,1.0,.8))
-LAMP=c(12.6,11.5,9.6);LAMPW=c(13.4,13.4,14.6);TUBE={1:c(3.9,3.82,3.6),2:c(.7,.69,.65),3:c(9.8,9.55,9.0),5:c(6.4,6.35,6.25),4:c(14.,14.,13.8)}   # 다운라이트(동쪽은 누렇고 서쪽은 희게: 사진의 색 차이로 추정), 형광등 반 개, 진열장 등
+LAMP=c(12.6,11.5,9.6);LAMPW=c(13.4,13.4,14.6);TUBE={1:c(3.9,3.82,3.6),2:c(.7,.69,.65),3:c(9.8,9.55,9.0),5:c(6.4,6.35,6.25),6:c(10.6,10.6,10.5),4:c(14.,14.,13.8)}   # 다운라이트(동쪽은 누렇고 서쪽은 희게: 사진의 색 차이로 추정), 형광등 반 개, 진열장 등
 for k,m in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../game/data/mats.json'))).items():
     ALB[k]=c(*m['albedo'])
     if max(m['emit'])>0:EMI[k]=c(*m['emit'])
@@ -56,7 +56,7 @@ def direct(a):
     x0,y0=p[:,:2].min(0)-14;x1,y1=p[:,:2].max(0)+14;ns0=6
     for l in D['lamps']:
         if not(x0<l[0]<x1 and y0<l[1]<y1):continue
-        kd=l[3];ns=ns0 if kd==0 else 2;q=np.where((np.hypot(p[:,0]-l[0],p[:,1]-l[1])<(8,14,4,14,12,12)[kd])&(p[:,2]<(2.86,9,9,9,9,9)[kd]))[0]
+        kd=l[3];ns=ns0 if kd==0 else 2;q=np.where((np.hypot(p[:,0]-l[0],p[:,1]-l[1])<(8,14,4,14,12,12,13)[kd])&(p[:,2]<(2.86,9,9,9,9,9,9)[kd]))[0]
         if not len(q):continue
         for i in range(ns):
             a=2*np.pi*(i/ns+R.random(len(q)));r=.12*np.sqrt((i+.5)/ns);lp=np.c_[l[0]+r*np.cos(a),l[1]+r*np.sin(a),np.full(len(q),l[2]-.006)]
