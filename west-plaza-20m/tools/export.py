@@ -4,7 +4,7 @@ O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../game/data/')
 D=pickle.load(open(os.environ.get('WORK','/tmp/w')+'/scene.pkl','rb'));K=pickle.load(open(os.environ.get('WORK','/tmp/w')+'/bake.pkl','rb'));M=D['mesh']
 g=lambda v:np.stack([v[...,0]+120,v[...,2],-(v[...,1]-200)],-1).astype('<f4')
 gn=lambda v:np.stack([v[...,0],v[...,2],-v[...,1]],-1).astype('<f4')
-buf=bytearray();man={'surfaces':[],'lamps':[[a+120,z,-(b-200)] for a,b,z,_ in D['lamps']],'columns':[[x+120,-(y-200),r] for x,y,r in D['cols']],'solids':[[[float(x)+120,-(float(y)-200)] for x,y in q] for q in D['solids']],'outline':[[float(x)+120,-(float(y)-200)] for x,y in D['outline']],'tris':D['tri']}
+buf=bytearray();man={'surfaces':[],'lamps':[[a+120,z,-(b-200)] for a,b,z,_ in D['lamps']],'columns':[[c[0]+120,-(c[1]-200),c[2],c[3] if len(c)>3 else 0.] for c in D['cols']],'raised':[dict(z=z,slope=s,poly=[[float(x)+120,-(float(y)-200)] for x,y in q]) for z,s,q in D['raised']],'solids':[[[float(x)+120,-(float(y)-200)] for x,y in q] for q in D['solids']],'outline':[[float(x)+120,-(float(y)-200)] for x,y in D['outline']],'tris':D['tri']}
 def put(a):
     o=len(buf);buf.extend(a.tobytes());return [o,a.nbytes]
 o=0;H=K['lm'].shape[0]

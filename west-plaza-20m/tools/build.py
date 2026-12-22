@@ -9,6 +9,7 @@ from tex import SIGN
 from tex2 import A2
 from tex3 import A3
 from tex4 import A4
+from tex5 import A5
 import kit as PR
 import importlib.util as _iu
 _sp=_iu.spec_from_file_location('placed',os.path.join(os.path.dirname(os.path.abspath(__file__)),'../props/props.py'));PP=_iu.module_from_spec(_sp);_sp.loader.exec_module(PP)
@@ -46,27 +47,31 @@ class Flat:
             assert -1e-3<a.min() and a.max()<1.001 and -1e-3<b.min() and b.max()<1.001,('라이트맵 밖',mat,p.bounds,s.b)
             if not s.up:b=1-b
             V=np.c_[v,np.full(len(v),s.z)]
-            B.addfix(mat,V,np.broadcast_to([0,0,1. if s.up else -1.],V.shape),np.c_[(v[:,1]-CAM[1]-.39)/(5*.665),(v[:,0]-CAM[0]-.05)/(6*.52)] if mat=='floor' else hallv(v)/uvm if mat in HM else (np.c_[v[:,1]/uvm,v[:,0]/uvm] if s.up else np.c_[v[:,0]/uvm,-v[:,1]/uvm])@np.array([[.9987,-.0506],[.0506,.9987]]),f,B.cuv(s.ch,a,b),collide)
+            B.addfix(mat,V,np.broadcast_to([0,0,1. if s.up else -1.],V.shape),np.c_[(v[:,1]-CAM[1]-.39)/(5*.665),(v[:,0]-CAM[0]-.05)/(6*.52)] if mat=='floor' else hallv(v)/uvm if mat in HM else kv(v)/uvm if mat in KM else (np.c_[v[:,1]/uvm,v[:,0]/uvm] if s.up else np.c_[v[:,0]/uvm,-v[:,1]/uvm])@np.array([[.9987,-.0506],[.0506,.9987]]),f,B.cuv(s.ch,a,b),collide)
 sp=load('Space');fx=[p[0] for _,p in load('Fixture')];tw=[p[0] for _,p in load('TWSILine')]
 YS=84.                                    # 남쪽 끝(오다큐 서쪽 지하 개찰구 안쪽)
-SOUTH=Polygon([(bl(Y0+.02),Y0+.02),(bl(160.),160.),(-111.5,157.3),(-111.4,159.),(-107.1,157.8),(-104.9,137.8),(-108.4,137.4),(-108.2,134.1),(-107.,134.2),(-102.0,YS),(-79.0,YS),(-81.1,107.5),(-86.2,150.),(-87.,152.8),(-86.,158.),(-84.5,157.6),(-84.6,161.2),(-85.3,161.5),(-84.,Y0+.02)])   # 확인: 실내지도 외곽, 남쪽 끝만 자름
-WORLD=unary_union([box(X0,Y0,X1,Y1),SOUTH]);cb=CORE.bounds
+SOUTH=Polygon([(bl(Y0+.02),Y0+.02),(bl(160.),160.),(-119.45,159.1),(-111.35,157.42),(-111.4,159.),(-107.1,157.8),(-104.9,137.8),(-108.4,137.4),(-108.2,134.1),(-107.,134.2),(-102.0,YS),(-79.0,YS),(-81.1,107.5),(-86.2,150.),(-87.,152.8),(-86.,158.),(-84.5,157.6),(-84.6,161.2),(-85.3,161.5),(-84.,Y0+.02)])   # 확인: 실내지도 외곽, 남쪽 끝만 자름
+WORLD0=unary_union([box(X0,Y0,X1,Y1),SOUTH]);cb=CORE.bounds
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kzones.py')).read())
+WORLD=unary_union([WORLD0,PLS,KREG]).buffer(.03,join_style=2).buffer(-.03,join_style=2)
 solid=[];stairs=[]
 for c,ps in sp:
     P=Polygon(ps[0]).buffer(0)
     if not P.intersects(WORLD) or c in('B029','B005'):continue
+    if any(P.centroid.distance(Point(k))<1.5 for k in KSKIP):continue
     P=P.intersection(WORLD)
+    if c!='B021' and P.area<.4:continue
     if c=='B021':stairs.append((P,ps[0]))
     else:solid+=[(q,c) for q in polys(P)]
 walk=unary_union([Polygon(p[0],p[1:]).buffer(0) for c,p in sp if c in('B029','B005','B001','B003')]+[q for q,_ in solid]+[p for p,_ in stairs])
 # ---------- 바닥
-plaza=Polygon([(X0,Y0),(bl(Y0),Y0),(bl(Y1),Y1),(X0,Y1)]);hall=WORLD.difference(plaza)
+plaza0=Polygon([(X0,Y0),(bl(Y0),Y0),(bl(Y1),Y1),(X0,Y1)]);hall=WORLD0.difference(plaza0);plaza=unary_union([plaza0,PLS]).buffer(.01,join_style=2).buffer(-.01,join_style=2)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'zones.py')).read())
 void=hall.difference(walk.buffer(.06)).buffer(-.15,join_style=2).buffer(.15,join_style=2);solid+=[(q_,'void') for q in polys(void) for q_ in polys(q.difference(ESB).difference(PAID))]
 if os.environ.get('DBG'):print([(c,[round(v,1) for v in q.bounds],round(q.area,1)) for q,c in solid if q.bounds[1]<125])
 cross=Polygon([(-152,186.6),(-129,190.6),(-116.5,190.35),(bl(190.2),190.2),(bl(195.1),195.1),(-115.74,196.0),(-118.14,196.34),(-119.48,195.85),(-120.69,195.6),(-122.4,195.29),(-131,194.2),(-152,191.9)]) # 차가 건너는 아스팔트(경계는 사진으로 추정)
-fc=Flat(0,True,cb,.06);fo=Flat(0,True,(X0,Y0,X1,Y1),.14);fs=Flat(0,True,(-120.5,YS-.1,-78,Y0),.14)
-for F,reg in((fc,CORE),(fo,box(X0,Y0,X1,Y1).difference(CORE)),(fs,SOUTH.intersection(box(-200,0,0,Y0)))):
+fc=Flat(0,True,cb,.06);fo=Flat(0,True,(X0,Y0,X1,Y1),.14);fs=Flat(0,True,(-120.5,YS-.1,-78,Y0),.14);fp=Flat(0,True,PLB,.14)
+for F,reg in((fc,CORE),(fo,box(X0,Y0,X1,Y1).difference(CORE)),(fs,SOUTH.intersection(box(-200,0,0,Y0))),(fp,PLS)):
     F.put('floor',plaza.difference(cross).intersection(reg),2.4,True)
     F.put('asphalt',cross.intersection(reg),2.,True)
     for mt,g_,um in HALLF:F.put(mt,g_.intersection(reg),um,True)
@@ -99,7 +104,7 @@ def stair(P,ring,lit):
     c=ring[:4];e=[np.hypot(*(c[(i+1)%4]-c[i])) for i in range(4)]
     k=0 if e[0]<e[1] else 1
     s1=(c[k],c[(k+1)%4]);s2=(c[(k+2)%4],c[(k+3)%4])
-    ctr=np.array([-124.5,199.]);m1,m2=np.mean(s1,0),np.mean(s2,0)
+    ctr=np.array([-124.5,199.]) if P.centroid.x>-140 else np.array([-170.,130.]);m1,m2=np.mean(s1,0),np.mean(s2,0)
     if np.hypot(*(m2-ctr))<np.hypot(*(m1-ctr)):s1,s2,m1,m2=s2,s1,m2,m1
     d=(m2-m1);L=np.hypot(*d);d/=L;w=np.array([-d[1],d[0]]);W=np.hypot(*(s1[1]-s1[0]))/2-.12;n=int(L/.3);r=.158
     for i in range(n):
@@ -145,6 +150,7 @@ for P,ring in stairs:
         q=stair(P,ring,True)
         if ct.y>205:N=q
         else:S=q
+    elif ct.x<-148:stair(P,ring,True)
     else:solid.append((P,'B021'))
 # 북쪽 계단 양옆 로커 안내판, 로커
 def board(c,ax,h,z,face,uv,th=.06,mat='sign',back='white'):
@@ -197,11 +203,11 @@ def whitecol(x,y,r,hi):
 cols=[]
 for p in fx:
     P=Polygon(p)
-    if not P.intersects(WORLD) or P.centroid.x>-90:continue
+    if not P.intersects(WORLD) or P.centroid.x>-90 or KREG.buffer(.6).contains(P.centroid) or P.bounds[2]-P.bounds[0]>3.:continue
     x,y=P.centroid.coords[0];b=P.bounds;rr=(b[2]-b[0])/2;hi=CORE.buffer(3).contains(Point(x,y))
     if np.hypot(x+117.06,y-195.42)<.3:x,y=-117.4,196.4      # 사진의 바닥점과 이음매 높이로 계산. 실내지도와 약 1m 다름
     if any(q.contains(Point(x,y)) for q,_ in solid):continue
-    if len(p)>10 and rr<.8:adcol(x,y,.90,hi);r=.92
+    if (len(p)>10 and rr<.8) or np.hypot(x+142.,y-151.18)<.4:adcol(x,y,.90,hi);r=.92
     else:r=max(.75,rr) if len(p)<10 else rr;whitecol(x,y,r,hi)
     cols.append((x,y,r));t=np.linspace(0,2*np.pi,17)
     for a,c in zip(t,t[1:]):
@@ -240,6 +246,7 @@ for q in polys(sol):
     for s,c in solid:
         if s.contains(cen):mat=WALLM.get(c,'panelw')
     if 164<cen.y<184 and -111<cen.x<-87.4:mat='odstone'
+    if cen.y<166 and cen.x<-120:mat='concrete'
     isl=q.bounds[0]>-123 and q.bounds[2]<-118 and q.bounds[3]<185
     if isl:mat='locker'
     if isl:continue
@@ -247,20 +254,21 @@ for q in polys(sol):
     wallring(q.exterior.coords,mat,0,top)
     for r in q.interiors:wallring(r.coords,mat,0,top)
     if top<2:v,f=tri(q);B.addfix('stone',np.c_[v,np.full(len(v),top)],np.tile([0,0,1.],(len(v),1)),v,f)
-wallring([(bl(Y0),Y0),(X0,Y0)],'white');wallring([(X1,Y0),(-84.1,Y0)],'white',0,ZV)
+wallring([(X1,Y0),(-84.1,Y0)],'white',0,ZV)
 for a_,b_ in zip(list(SOUTH.exterior.coords),list(SOUTH.exterior.coords)[1:]):    # 남쪽 구역의 바깥벽
     a_,b_=np.array(a_),np.array(b_)
     if max(a_[1],b_[1])>Y0-.5 and abs(a_[1]-b_[1])<1:continue
+    if max(a_[0],b_[0])<-111.2 and min(a_[1],b_[1])>157.3:continue                # 광장과 게이오 쪽으로 트인 곳
     wallring([b_,a_] if SOUTH.exterior.is_ccw else [a_,b_],'panelw',0,ZS+.1)
 wallring([(X0,Y1),(bl(Y1),Y1)],'white');wallring([(bl(Y1),Y1),(X1,Y1)],'white',0,ZV)
 wallring([(X1,Y1),(X1,Y0)],'white',0,ZV)
 # 건물선의 기둥과 인방(사진: 콘크리트 각주)
 ud=np.array([.1816,1])/np.hypot(.1816,1);un=np.array([ud[1],-ud[0]])
-for y in(172,183.2,195.0,205.3,216,226):                     # 195.0은 사진으로 옮김(실내지도 194.0)
+for y in(160.4,167.6,172,183.2,195.0,205.3,216,226):                     # 195.0은 사진으로 옮김(실내지도 194.0)
     c=np.array([bl(y)+(.35 if y!=195. else .10),y])
     if y==195.:PIER=c
     if y!=216:B.box('concrete',(*c,0),un*.42,ud*.42,ZV,.05,2.,True)
-a=np.array([bl(Y0),Y0]);b=np.array([bl(Y1),Y1]);n=6
+a=np.array([bl(158.9),158.9]);b=np.array([bl(Y1),Y1]);n=7
 for i in range(n):
     p=a+(b-a)*(n-i)/n;q=a+(b-a)*(n-i-1)/n                  # 광장 쪽을 보는 면
     B.quad('concrete',(*(q+un*.0),2.72),(*(p-q),0),(0,0,H-2.72),.12,2.) if 0 else None
@@ -277,8 +285,11 @@ for i in range(n):
 # (계산: 사진의 판 교점 23개와 기둥의 도면 높이를 함께 맞춤. 판 크기 오차 약 0.015m)
 CX,CY=CAM;PX,PY=.75,.75;LX,LY=.134-1.125,.172+1.125;GA=0.
 rot=lambda p:np.c_[CX+np.asarray(p)[:,0]*np.cos(GA)-np.asarray(p)[:,1]*np.sin(GA),CY+np.asarray(p)[:,0]*np.sin(GA)+np.asarray(p)[:,1]*np.cos(GA)]
-hole=unary_union(holes);ceil_reg=plaza.difference(hole)
-cc=Flat(H,False,cb,.06);cw=Flat(H,False,(X0,Y0,X1,Y1),.14)
+hole=unary_union(holes);ceil_reg=plaza.difference(hole).difference(CANOPY)
+cc=Flat(H,False,cb,.06);cw=Flat(H,False,(X0,Y0,X1,Y1),.14);cp=Flat(H,False,PLB,.14);OLDB=box(X0,Y0,X1,Y1)
+def cput(Q,hi):
+    if hi:cc.put('ceil',Q,4.6);return
+    cw.put('ceil',Q.intersection(OLDB),4.6);cp.put('ceil',Q.difference(OLDB),4.6)
 def cone(x,y,on,hi,k=1.22):
     sg=48 if hi else 16
     B.lathe('trim',x,y,[(.218*k+.014,H-.0),(.218*k+.018,H-.008),(.218*k+.004,H-.012),(.214*k,H+.002)],sg)
@@ -288,7 +299,7 @@ def cone(x,y,on,hi,k=1.22):
     t=np.linspace(0,2*np.pi,sg+1)[:-1];V=np.c_[x+rr*np.cos(t),y+rr*np.sin(t),np.full(sg,zz)];V=np.r_[V,[[x,y,zz]]]
     B.addfix('lamp' if on else 'coneoff',V,np.tile([0,0,-1.],(sg+1,1)),np.zeros((sg+1,2)),[[i,(i+1)%sg,sg] for i in range(sg)])
 circ=lambda x,y,sg,k:Polygon([(x+.218*k*np.cos(t),y+.218*k*np.sin(t)) for t in np.linspace(0,2*np.pi,sg+1)[:-1]])
-ni0,ni1=int((X0-CX)/PX)-4,int((X1-CX)/PX)+4;nj0,nj1=int((Y0-CY)/PY)-4,int((Y1-CY)/PY)+4
+ni0,ni1=int((PLB[0]-CX)/PX)-4,int((X1-CX)/PX)+4;nj0,nj1=int((PLB[1]-CY)/PY)-4,int((Y1-CY)/PY)+4
 colU=unary_union([Point(x,y).buffer(r-.05,8) for x,y,r in cols]+[sol.buffer(-.02)])
 dk=0
 for i in range(ni0,ni1):
@@ -304,10 +315,10 @@ for i in range(ni0,ni1):
             if lamp:cone(x,y,lit_,hi)
             else:cone(x,y,False,hi,.76)
             if lit_:LAMPS.append((x,y,H-.01,0))
-        (cc if hi and CORE.contains(P) else cw).put('ceil',Q,4.6)
+        cput(Q,hi and CORE.contains(P))
         if full and hi:                                       # 판 사이 홈을 실제로 파기
             for k in range(4):B.quad('groove',(*c[k],H),(*(c[(k+1)%4]-c[k]),0),(0,0,.005))
-v,f=tri(ceil_reg.difference(unary_union([Point(x,y).buffer(.26,6) for x,y,_,_ in LAMPS])) if 0 else polys(ceil_reg)[0]);B.addfix('dark',np.c_[v,np.full(len(v),H+.2)],np.tile([0,0,-1.],(len(v),1)),v,f)
+for q_ in polys(ceil_reg):v,f=tri(q_);B.addfix('dark',np.c_[v,np.full(len(v),H+.2)],np.tile([0,0,-1.],(len(v),1)),v,f)
 v2=[];
 # 홈 바닥(어두운 판)은 조명 구멍 사이에만 얇게
 for ax in(0,1):
@@ -320,6 +331,7 @@ for ax in(0,1):
             B.quad('seam',(*(p+k),zz),(*(q-p),0),(*(-2*k),0),sub=(max(1,int(l.length/.5)),1))
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hall.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'south.py')).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'keio.py')).read())
 # ---------- 매달린 큰 안내판(사진: 서쪽), 모니터 상자, 상점 띠
 p0,p1=np.array([-126.15,196.55]),np.array([-125.75,204.95]);mid=(p0+p1)/2;half=(p1-p0)/2
 board(mid,half,.47,2.385,2,'big',.14,'signlit')
@@ -327,9 +339,9 @@ for t in(-.8,0,.8):B.box('steel',(*(mid+half*t),2.85),(.015,0),(0,.015),.05)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'dress.py')).read())
 # ---------- 서쪽 차도 가장자리: 난간말뚝과 바깥 하늘
 for y in np.arange(170,235,1.7):PP.place(B,'bollard',-152.4,y)
-B.quad('sky',(-178,Y0-4,-.5),(0,76,0),(0,0,14))
-B.quad('sky',(-178,Y0,9),(0,68,0),(26,0,0))
-for y0 in(Y0,Y1):facing('concrete',(-178,y0),(-152,y0),0,3.4,(0,1 if y0==Y0 else -1),.3)
+B.quad('sky',(-178,150,-.5),(0,90,0),(0,0,14))
+B.quad('sky',(-178,150,9),(0,86,0),(27.5,0,0))
+facing('concrete',(-178,Y1),(-152,Y1),0,3.4,(0,-1),.3)
 facing('concrete',(X0,Y0),(X0,Y1),H,4.4,(-1,0),.3)
 B.col.append(np.array([[[-153.2,Y0,0],[-153.2,Y1,0],[-153.2,Y1,3]],[[-153.2,Y0,0],[-153.2,Y1,3],[-153.2,Y0,3]]]))
 def room(o,f,w,a,b):
@@ -340,4 +352,4 @@ M=B.done();ntri=0;core=0
 for m,g in M.items():
     c=g['v'][g['f']].mean(1);k=((c[:,0]>cb[0])&(c[:,0]<cb[2])&(c[:,1]>cb[1])&(c[:,1]<cb[3])).sum();ntri+=len(g['f']);core+=k
 print('삼각형',ntri,'핵심 구간',core,'정점',sum(len(g['v']) for g in M.values()),'차트',len(B.charts),'아틀라스 사용',(B.sy+B.sh)/4096,'조명',len(LAMPS),'텍셀',sum(c[2]*c[3] for c in B.charts))
-pickle.dump(dict(mesh=M,charts=B.charts,lamps=LAMPS,col=np.concatenate(B.col),cols=cols,solids=[np.array(q.exterior.coords) for q in polys(sol) if not(q.bounds[0]>-123 and q.bounds[2]<-118 and q.bounds[3]<185)]+STAFF+EXTRA+[np.array(esr(.2,7.4,1.75).exterior.coords),np.array(Polygon([SM-SF2*a+np.array([SF2[1],-SF2[0]])*b for a,b in((2.6,-1.9),(2.6,1.9),(5.4,1.9),(5.4,-1.9))]).exterior.coords)],outline=np.array(WORLD.exterior.coords),tri=(ntri,int(core))),open(os.environ.get('WORK','/tmp/w')+'/scene.pkl','wb'))
+pickle.dump(dict(mesh=M,charts=B.charts,lamps=LAMPS,col=np.concatenate(B.col),cols=cols+KCOLS,raised=RAISED,solids=[np.array(q.exterior.coords) for q in polys(sol) if not(q.bounds[0]>-123 and q.bounds[2]<-118 and q.bounds[3]<185)]+STAFF+EXTRA+[np.array(r.coords) for r in WORLD.interiors]+[np.array(esr(.2,7.4,1.75).exterior.coords),np.array(Polygon([SM-SF2*a+np.array([SF2[1],-SF2[0]])*b for a,b in((2.6,-1.9),(2.6,1.9),(5.4,1.9),(5.4,-1.9))]).exterior.coords)],outline=np.array(WORLD.exterior.coords),tri=(ntri,int(core))),open(os.environ.get('WORK','/tmp/w')+'/scene.pkl','wb'))
