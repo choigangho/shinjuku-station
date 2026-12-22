@@ -10,15 +10,16 @@ from tex2 import A2
 from tex3 import A3
 from tex4 import A4
 from tex5 import A5
+from tex6 import A6
 import kit as PR
 import importlib.util as _iu
 _sp=_iu.spec_from_file_location('placed',os.path.join(os.path.dirname(os.path.abspath(__file__)),'../props/props.py'));PP=_iu.module_from_spec(_sp);_sp.loader.exec_module(PP)
 from shapely.geometry.polygon import orient
 SHP=sys.argv[1]
 T=Transformer.from_crs(4326,6677,always_xy=True);ox,oy=T.transform(139.7006,35.6896)
-def load(k):
+def load(k,lv='B1'):
     out=[]
-    for q in shapefile.Reader(f'{SHP}/ShinjukuTerminal_B1_{k}',encoding='utf-8').iterShapeRecords():
+    for q in shapefile.Reader(f'{SHP}/ShinjukuTerminal_{lv}_{k}',encoding='utf-8').iterShapeRecords():
         g=q.shape
         if not g.points:continue
         p=np.array([(a-ox,b-oy) for a,b in(T.transform(*p[:2]) for p in g.points)])
@@ -47,13 +48,14 @@ class Flat:
             assert -1e-3<a.min() and a.max()<1.001 and -1e-3<b.min() and b.max()<1.001,('라이트맵 밖',mat,p.bounds,s.b)
             if not s.up:b=1-b
             V=np.c_[v,np.full(len(v),s.z)]
-            B.addfix(mat,V,np.broadcast_to([0,0,1. if s.up else -1.],V.shape),np.c_[(v[:,1]-CAM[1]-.39)/(5*.665),(v[:,0]-CAM[0]-.05)/(6*.52)] if mat=='floor' else hallv(v)/uvm if mat in HM else kv(v)/uvm if mat in KM else (np.c_[v[:,1]/uvm,v[:,0]/uvm] if s.up else np.c_[v[:,0]/uvm,-v[:,1]/uvm])@np.array([[.9987,-.0506],[.0506,.9987]]),f,B.cuv(s.ch,a,b),collide)
+            B.addfix(mat,V,np.broadcast_to([0,0,1. if s.up else -1.],V.shape),np.c_[(v[:,1]-CAM[1]-.39)/(5*.665),(v[:,0]-CAM[0]-.05)/(6*.52)] if mat=='floor' else mv(v,mat)/uvm if mat in MM else hallv(v)/uvm if mat in HM else kv(v)/uvm if mat in KM else (np.c_[v[:,1]/uvm,v[:,0]/uvm] if s.up else np.c_[v[:,0]/uvm,-v[:,1]/uvm])@np.array([[.9987,-.0506],[.0506,.9987]]),f,B.cuv(s.ch,a,b),collide)
 sp=load('Space');fx=[p[0] for _,p in load('Fixture')];tw=[p[0] for _,p in load('TWSILine')]
 YS=84.                                    # 남쪽 끝(오다큐 서쪽 지하 개찰구 안쪽)
 SOUTH=Polygon([(bl(Y0+.02),Y0+.02),(bl(160.),160.),(-119.45,159.1),(-111.35,157.42),(-111.4,159.),(-107.1,157.8),(-104.9,137.8),(-108.4,137.4),(-108.2,134.1),(-107.,134.2),(-102.0,YS),(-79.0,YS),(-81.1,107.5),(-86.2,150.),(-87.,152.8),(-86.,158.),(-84.5,157.6),(-84.6,161.2),(-85.3,161.5),(-84.,Y0+.02)])   # 확인: 실내지도 외곽, 남쪽 끝만 자름
 WORLD0=unary_union([box(X0,Y0,X1,Y1),SOUTH]);cb=CORE.bounds
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kzones.py')).read())
-WORLD=unary_union([WORLD0,PLS,KREG]).buffer(.03,join_style=2).buffer(-.03,join_style=2)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mzones.py')).read())
+WORLD=unary_union([WORLD0.difference(MCUT),PLS,KREG,MREG]).buffer(.03,join_style=2).buffer(-.03,join_style=2)
 solid=[];stairs=[]
 for c,ps in sp:
     P=Polygon(ps[0]).buffer(0)
@@ -65,7 +67,7 @@ for c,ps in sp:
     else:solid+=[(q,c) for q in polys(P)]
 walk=unary_union([Polygon(p[0],p[1:]).buffer(0) for c,p in sp if c in('B029','B005','B001','B003')]+[q for q,_ in solid]+[p for p,_ in stairs])
 # ---------- 바닥
-plaza0=Polygon([(X0,Y0),(bl(Y0),Y0),(bl(Y1),Y1),(X0,Y1)]);hall=WORLD0.difference(plaza0);plaza=unary_union([plaza0,PLS]).buffer(.01,join_style=2).buffer(-.01,join_style=2)
+plaza0=Polygon([(X0,Y0),(bl(Y0),Y0),(bl(Y1),Y1),(X0,Y1)]);hall=WORLD0.difference(plaza0).difference(MCUT);plaza=unary_union([plaza0,PLS]).buffer(.01,join_style=2).buffer(-.01,join_style=2)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'zones.py')).read())
 void=hall.difference(walk.buffer(.06)).buffer(-.15,join_style=2).buffer(.15,join_style=2);solid+=[(q_,'void') for q in polys(void) for q_ in polys(q.difference(ESB).difference(PAID))]
 if os.environ.get('DBG'):print([(c,[round(v,1) for v in q.bounds],round(q.area,1)) for q,c in solid if q.bounds[1]<125])
@@ -260,7 +262,7 @@ for a_,b_ in zip(list(SOUTH.exterior.coords),list(SOUTH.exterior.coords)[1:]):  
     if max(a_[1],b_[1])>Y0-.5 and abs(a_[1]-b_[1])<1:continue
     if max(a_[0],b_[0])<-111.2 and min(a_[1],b_[1])>157.3:continue                # 광장과 게이오 쪽으로 트인 곳
     wallring([b_,a_] if SOUTH.exterior.is_ccw else [a_,b_],'panelw',0,ZS+.1)
-wallring([(X0,Y1),(bl(Y1),Y1)],'white');wallring([(bl(Y1),Y1),(X1,Y1)],'white',0,ZV)
+wallring([(X0,Y1),(bl(Y1),Y1)],'white');
 wallring([(X1,Y1),(X1,Y0)],'white',0,ZV)
 # 건물선의 기둥과 인방(사진: 콘크리트 각주)
 ud=np.array([.1816,1])/np.hypot(.1816,1);un=np.array([ud[1],-ud[0]])
@@ -332,6 +334,7 @@ for ax in(0,1):
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hall.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'south.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'keio.py')).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'metro.py')).read())
 # ---------- 매달린 큰 안내판(사진: 서쪽), 모니터 상자, 상점 띠
 p0,p1=np.array([-126.15,196.55]),np.array([-125.75,204.95]);mid=(p0+p1)/2;half=(p1-p0)/2
 board(mid,half,.47,2.385,2,'big',.14,'signlit')
@@ -351,5 +354,5 @@ STAFF=[room(TK,TF,6.7,-.2,1.7),room(K,SF,1.7,-.05,1.85),np.array([(-63.3,180.),(
 M=B.done();ntri=0;core=0
 for m,g in M.items():
     c=g['v'][g['f']].mean(1);k=((c[:,0]>cb[0])&(c[:,0]<cb[2])&(c[:,1]>cb[1])&(c[:,1]<cb[3])).sum();ntri+=len(g['f']);core+=k
-print('삼각형',ntri,'핵심 구간',core,'정점',sum(len(g['v']) for g in M.values()),'차트',len(B.charts),'아틀라스 사용',(B.sy+B.sh)/4096,'조명',len(LAMPS),'텍셀',sum(c[2]*c[3] for c in B.charts))
+print('삼각형',ntri,'핵심 구간',core,'정점',sum(len(g['v']) for g in M.values()),'차트',len(B.charts),'아틀라스 사용',B.sy/4096,'조명',len(LAMPS),'텍셀',sum(c[2]*c[3] for c in B.charts))
 pickle.dump(dict(mesh=M,charts=B.charts,lamps=LAMPS,col=np.concatenate(B.col),cols=cols+KCOLS,raised=RAISED,solids=[np.array(q.exterior.coords) for q in polys(sol) if not(q.bounds[0]>-123 and q.bounds[2]<-118 and q.bounds[3]<185)]+STAFF+EXTRA+[np.array(r.coords) for r in WORLD.interiors]+[np.array(esr(.2,7.4,1.75).exterior.coords),np.array(Polygon([SM-SF2*a+np.array([SF2[1],-SF2[0]])*b for a,b in((2.6,-1.9),(2.6,1.9),(5.4,1.9),(5.4,-1.9))]).exterior.coords)],outline=np.array(WORLD.exterior.coords),tri=(ntri,int(core))),open(os.environ.get('WORK','/tmp/w')+'/scene.pkl','wb'))

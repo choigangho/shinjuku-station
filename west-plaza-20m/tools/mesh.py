@@ -6,12 +6,15 @@ class Builder:
     def __init__(s):
         s.v=defaultdict(list);s.n=defaultdict(list);s.uv=defaultdict(list);s.lm=defaultdict(list);s.f=defaultdict(list)
         s.cnt=defaultdict(int); s.charts=[]   # 차트: (x,y,w,h, P(h,w,3), N(h,w,3))
-        s.sx=s.sy=s.sh=0; s.col=[]            # 충돌용 삼각형
+        s.sy=0;s.shelf=[]; s.col=[]            # 충돌용 삼각형
     def chart(s,P,N):
         h,w=P.shape[:2]
-        if s.sx+w+2>ATLAS: s.sx=0;s.sy+=s.sh+2;s.sh=0
-        assert s.sy+h+2<=ATLAS,'라이트맵 아틀라스가 가득 참'
-        x,y=s.sx,s.sy; s.sx+=w+2; s.sh=max(s.sh,h); s.charts.append((x,y,w,h,P.astype('f4'),N.astype('f4'))); return x,y,w,h
+        ok=[r for r in s.shelf if r[1]>=h and r[2]+w+2<=ATLAS]          # 높이가 비슷한 줄에 먼저 넣고, 없으면 새 줄
+        r=min(ok,key=lambda r:r[1]-h) if ok else None
+        q=h if h>260 else int(np.ceil(4*1.22**np.ceil(np.log(h/4)/np.log(1.22)))) if h>4 else 4      # 줄 높이를 몇 가지로 묶는다
+        if r is None or r[1]>q*1.05 and s.sy<ATLAS*.6:r=[s.sy,q,0];assert s.sy+q+2<=ATLAS,'라이트맵 아틀라스가 가득 참';s.shelf.append(r);s.sy+=q+2
+        assert r,'라이트맵 아틀라스가 가득 참'
+        x,y=r[2],r[0];r[2]+=w+2;s.charts.append((x,y,w,h,P.astype('f4'),N.astype('f4'))); return x,y,w,h
     def plane_chart(s,o,du,dv,res):
         o,du,dv=map(np.asarray,(o,du,dv)); lu,lv=np.linalg.norm(du),np.linalg.norm(dv)
         w,h=max(2,int(round(lu/res))+1),max(2,int(round(lv/res))+1)
