@@ -18,7 +18,7 @@ ZONES = {
                        'game/project.godot', 'game/*.tscn', 'game/*.gd', 'game/*.uid', 'game/*.gdshader',
                        'game/data/*.json', 'game/data/*.bin', 'game/tex/*.png', 'game/tests/walk.gd'],
 }
-PACK = {'plaza.bin', 'keio_b2.bin'}   # GitHub 한도(100MB)를 넘어 .gz로 줄여 넣는 파일. 게임은 .gz를 그대로 읽는다.
+PACK = {'plaza.bin', 'keio_b2.bin', 'jr_north.bin'}   # GitHub 한도(100MB)를 넘어 .gz로 줄여 넣는 파일. 게임은 .gz를 그대로 읽는다.
 MAX_MB = 50
 BAD_NAME = re.compile(r'(^|/)SV_|compare|private|streetview|\.(pdf|zip|tiff?|shp|dbf|laz|mp4|pyc)$', re.I)
 # 스트리트뷰 사진 번호, 비공개 폴더 경로, 개인 이메일

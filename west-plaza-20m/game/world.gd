@@ -25,6 +25,7 @@ const MAT := {
 	"mceil2":["mceil2",Color(0.82,0.81,0.79),0.0,1.0,0.07,2,2,0.05,0.0],
 	"cobble":["cobble",Color(0.72,0.735,0.77),0.0,0.8,0.04,2,1,0.10,0.10],
 	"jrfloor":["jrfloor",Color(0.80,0.80,0.80),0.0,1.0,0.045,2,1,0.05,0.02],
+	"j9gray":["jrfloor",Color(0.52,0.54,0.555),0.0,1.0,0.045,2,1,0.05,0.02],
 	"jrdark":["jrdark",Color(0.85,0.85,0.88),0.0,1.0,0.045,2,1,0.05,0.02],
 	"pinkfloor":["pinkfloor",Color(0.82,0.82,0.82),0.0,0.8,0.04,2,1,0.08,0.04],
 	"terr":["terr",Color(0.80,0.80,0.80),0.0,0.5,0.035,2,1,0.10,0.04],
@@ -62,13 +63,15 @@ const MAT := {
 	"sky":["",Color(0.95,0.96,1.10),8.0],
 	"shopglow":["atlas",Color(1.0,0.97,0.92),1.0],
 }
-const FLOORS := ["floor","floor2","asphalt","cobble","odfloor","jrfloor","jrdark","pinkfloor","terr","kfloor","kapron","mfloor","mapron","jfloor2","pfloor","bfloor","bhall"]
+const FLOORS := ["floor","floor2","asphalt","cobble","odfloor","jrfloor","jrdark","pinkfloor","terr","kfloor","kapron","mfloor","mapron","jfloor2","pfloor","bfloor","bhall","j9gray"]
 const LEVEL := {"kfloor":0.60,"kapron":0.60,"mfloor":-2.10,"mapron":-2.10,"jfloor2":0.60,"pfloor":-2.40,"bfloor":-3.88,"bhall":-3.88}      # 바닥 높이(없으면 0)
 const CEIL_LEVEL := {"mceil":-2.10,"mceil2":-2.10,"kceil2":0.60,"bceil":-3.88}                                # 이 바닥에 서 있을 때만 거울처럼 비치는 천장
 const CEIL_LOW := 0.63
 const CEIL_B2 := -0.58     # 게이오 승강장 천장
-const PART_SHIFT := 3      # 둘째 파일의 모형은 레이어 4~6을 써서, 아래층 거울에 위층이 가리지 않게 한다
+const PART_SHIFT := 3      # 둘째 파일의 모형은 레이어 4~6(셋째는 7~9)을 써서, 아래층 거울에 위층이 가리지 않게 한다
 const CEIL_KEIO := 3.10    # 게이오 개찰구 안쪽의 낮은 천장
+const PART_Y := [0.0,-3.88,0.0]                                                # 구역마다의 바닥 높이와 주변 그림을 본 자리
+const PART_O := [Vector3(-0.2,1.5,-0.8),Vector3(-14.0,-2.2,91.5),Vector3(126.0,1.6,6.0)]
 var ceil_key := 99.0
 const CEILS := ["ceil","mceil","mceil2","kceil2","bceil","seam","groove","dark","cone","coneoff","trim","lamp","shaft"]
 var info := {}
@@ -127,7 +130,7 @@ func _load(inf:Dictionary,b:PackedByteArray,part:int,exposure:float)->void:
 		var d:Array=mats[s.name]; var mt := ShaderMaterial.new(); mt.shader=sh
 		if d[0]!="" and not cache.has(d[0]): cache[d[0]]=_tex(d[0])
 		mt.set_shader_parameter("albedo_tex",cache[d[0]] if d[0]!="" else white)
-		mt.set_shader_parameter("lightmap",lm); mt.set_shader_parameter("env_tex",env_tex); mt.set_shader_parameter("exposure",exposure); mt.set_shader_parameter("base_y",-3.88 if part==1 else 0.0); mt.set_shader_parameter("env_o",Vector3(-14.0,-2.2,91.5) if part==1 else Vector3(-0.2,1.5,-0.8))
+		mt.set_shader_parameter("lightmap",lm); mt.set_shader_parameter("env_tex",env_tex); mt.set_shader_parameter("exposure",exposure); mt.set_shader_parameter("base_y",PART_Y[part]); mt.set_shader_parameter("env_o",PART_O[part])
 		mt.set_shader_parameter("tint",Vector3(d[1].r,d[1].g,d[1].b))
 		if d.size()>2: mt.set_shader_parameter("emission",d[2])
 		if d.size()>3:
@@ -145,7 +148,7 @@ func _load(inf:Dictionary,b:PackedByteArray,part:int,exposure:float)->void:
 	for r in inf.get("raised",[]):
 		if r.slope: continue
 		var pg := PackedVector2Array(); for v in r.poly: pg.append(Vector2(v[0],v[1]))
-		(raised if part==0 else part_raised).append([float(r.z),pg])
+		(part_raised if part==1 else raised).append([float(r.z),pg])
 	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var sp := ConcavePolygonShape3D.new(); sp.backface_collision=true
 	sp.set_faces(cut.call(inf.collision).to_vector3_array()); cs.shape=sp; body.add_child(cs); add_child(body)
 static func make_env()->Environment:
@@ -157,7 +160,9 @@ func update_mirrors(cam:Camera3D)->void:
 	for r in raised: if Geometry2D.is_point_in_polygon(Vector2(cam.global_position.x,cam.global_position.z),r[1]): fz=r[0]
 	var part := 0                                      # 승강장은 콩코스 바로 아래라 눈높이로 구별
 	if cam.global_position.y<-0.6: for r in part_raised: if Geometry2D.is_point_in_polygon(Vector2(cam.global_position.x,cam.global_position.z),r[1]): fz=r[0]; part=1
-	for i in 2: mirrors[i][1].cull_mask = L_FLAG | ((L_MAIN | (L_CEIL if i==0 else L_FLOOR)) << (PART_SHIFT*part))
+	for i in 2:
+		var lay:int = L_MAIN | (L_CEIL if i==0 else L_FLOOR)
+		mirrors[i][1].cull_mask = L_FLAG | (lay<<PART_SHIFT if part==1 else lay|(lay<<(PART_SHIFT*2)))     # 같은 높이의 구역은 함께 비친다
 	var ck := 0.6 if fz>0.5 and cam.global_position.z>93.0 else minf(fz,0.0)      # 어느 천장에 거울을 쓸지
 	if fz!=floor_z or ck!=ceil_key:
 		floor_z=fz; ceil_key=ck

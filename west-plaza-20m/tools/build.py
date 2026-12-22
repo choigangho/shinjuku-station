@@ -265,7 +265,7 @@ for a_,b_ in zip(list(SOUTH.exterior.coords),list(SOUTH.exterior.coords)[1:]):  
     if max(a_[0],b_[0])<-111.2 and min(a_[1],b_[1])>157.3:continue                # 광장과 게이오 쪽으로 트인 곳
     wallring([b_,a_] if SOUTH.exterior.is_ccw else [a_,b_],'panelw',0,ZS+.1)
 wallring([(X0,Y1),(bl(Y1),Y1)],'white');
-wallring([(X1,Y1),(X1,Y0)],'white',0,ZV)
+wallring([(X1,Y1),(X1,204.6)],'white',0,ZV);wallring([(X1,188.5),(X1,Y0)],'white',0,ZV)      # 그 사이는 JR 북쪽 통로(jrn.py)로 이어진다
 # 건물선의 기둥과 인방(사진: 콘크리트 각주)
 ud=np.array([.1816,1])/np.hypot(.1816,1);un=np.array([ud[1],-ud[0]])
 for y in(160.4,167.6,172,183.2,195.0,205.3,216,226):                     # 195.0은 사진으로 옮김(실내지도 194.0)
@@ -340,7 +340,9 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'metro.py')).r
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kpaid.py')).read())
 LAMPS0=len(LAMPS);COL0=B.col;KC0=KCOLS;B.part=1;B.col=[];KCOLS=[]          # 여기부터 둘째 파일(keio_b2)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kplat.py')).read())
-COL1=B.col;KC1_=KCOLS;B.part=0;B.col=COL0;KCOLS=KC0
+COL1=B.col;KC1_=KCOLS;B.part=2;B.col=[];KCOLS=[]                             # 셋째 파일(jr_north)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'jrn.py')).read())
+COL2=B.col;KC2_=KCOLS;B.part=0;B.col=COL0;KCOLS=KC0
 # ---------- 매달린 큰 안내판(사진: 서쪽), 모니터 상자, 상점 띠
 p0,p1=np.array([-126.15,196.55]),np.array([-125.75,204.95]);mid=(p0+p1)/2;half=(p1-p0)/2
 board(mid,half,.47,2.385,2,'big',.14,'signlit')
@@ -361,4 +363,4 @@ M=B.done();ntri=0;core=0
 for m,g in M.items():
     c=g['v'][g['f']].mean(1);k=((c[:,0]>cb[0])&(c[:,0]<cb[2])&(c[:,1]>cb[1])&(c[:,1]<cb[3])).sum();ntri+=len(g['f']);core+=k
 print('삼각형',ntri,'핵심 구간',core,'정점',sum(len(g['v']) for g in M.values()),'차트',len(B.charts),'아틀라스 사용',B.sys[0]/4096,B.sys[1]/4096,'조명',len(LAMPS),'텍셀',sum(c[2]*c[3] for c in B.charts))
-pickle.dump(dict(mesh=M,charts=B.charts,lamps=LAMPS,col=np.concatenate(B.col),cols=cols+KCOLS,raised=RAISED,solids=[np.array(q.exterior.coords) for q in polys(sol) if not(q.bounds[0]>-123 and q.bounds[2]<-118 and q.bounds[3]<185)]+STAFF+EXTRA+[np.array(r.coords) for r in WORLD.interiors]+[np.array(esr(.2,7.4,1.75).exterior.coords),np.array(Polygon([SM-SF2*a+np.array([SF2[1],-SF2[0]])*b for a,b in((2.6,-1.9),(2.6,1.9),(5.4,1.9),(5.4,-1.9))]).exterior.coords)],outline=np.array(WORLD.exterior.coords),tri=(ntri,int(core)),part1=dict(col=np.concatenate(COL1),cols=KC1_,raised=RAISED2,solids=SOLID2,outline=OUT2)),open(os.environ.get('WORK','/tmp/w')+'/scene.pkl','wb'))
+pickle.dump(dict(mesh=M,charts=B.charts,lamps=LAMPS,col=np.concatenate(B.col),cols=cols+KCOLS,raised=RAISED,solids=[np.array(q.exterior.coords) for q in polys(sol) if not(q.bounds[0]>-123 and q.bounds[2]<-118 and q.bounds[3]<185)]+STAFF+EXTRA+[np.array(r.coords) for r in WORLD.interiors]+[np.array(esr(.2,7.4,1.75).exterior.coords),np.array(Polygon([SM-SF2*a+np.array([SF2[1],-SF2[0]])*b for a,b in((2.6,-1.9),(2.6,1.9),(5.4,1.9),(5.4,-1.9))]).exterior.coords)],outline=np.array(WORLD.exterior.coords),tri=(ntri,int(core)),zones=[dict(col=np.concatenate(COL1),cols=KC1_,raised=RAISED2,solids=SOLID2,outline=OUT2),dict(col=np.concatenate(COL2),cols=KC2_,raised=[],solids=SOLID3,outline=OUT3)]),open(os.environ.get('WORK','/tmp/w')+'/scene.pkl','wb'))

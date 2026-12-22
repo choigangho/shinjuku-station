@@ -6,7 +6,7 @@ class Builder:
     def __init__(s):
         s.v=defaultdict(list);s.n=defaultdict(list);s.uv=defaultdict(list);s.lm=defaultdict(list);s.f=defaultdict(list)
         s.cnt=defaultdict(int); s.charts=[]   # 차트: (x,y,w,h, P(h,w,3), N(h,w,3))
-        s.part=0;s.sys=[0,0];s.shelves=[[],[]]; s.col=[]   # part: 어느 파일·라이트맵에 넣을지(0 기본, 1 게이오 승강장). col: 충돌용 삼각형
+        s.part=0;s.sys=[0,0,0];s.shelves=[[],[],[]]; s.col=[]   # part: 어느 파일·라이트맵에 넣을지(0 기본, 1 게이오 승강장, 2 JR 북쪽 통로). col: 충돌용 삼각형
     @property
     def sy(s):return s.sys[0]
     def chart(s,P,N):
@@ -30,7 +30,7 @@ class Builder:
     def cuv(c,a,b):
         x,y,w,h=c; return np.stack([(x+.5+np.asarray(a)*(w-1))/ATLAS,(y+.5+np.asarray(b)*(h-1))/ATLAS],-1)
     def add(s,mat,V,N,UV,LM,F,collide=False):
-        mat=mat+'|1' if s.part else mat
+        mat=f'{mat}|{s.part}' if s.part else mat
         V=np.asarray(V,float);F=np.asarray(F,int)
         N=np.broadcast_to(np.asarray(N,float),V.shape)
         if LM is None: LM=np.full((len(V),2),-1.)

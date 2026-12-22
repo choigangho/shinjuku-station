@@ -9,7 +9,7 @@ var auto_dir := Vector3.ZERO
 var bob := 0.0
 func _init()->void:
 	var c := CollisionShape3D.new(); var s := CapsuleShape3D.new(); s.radius=R; s.height=1.7; c.shape=s; c.position.y=0.86; add_child(c)
-	cam.position.y=EYE; cam.fov=62; cam.near=0.05; cam.far=150; cam.cull_mask=63; add_child(cam); floor_max_angle=deg_to_rad(46); floor_snap_length=0.35
+	cam.position.y=EYE; cam.fov=62; cam.near=0.05; cam.far=150; cam.cull_mask=511; add_child(cam); floor_max_angle=deg_to_rad(46); floor_snap_length=0.35
 func _unhandled_input(e:InputEvent)->void:
 	if auto: return
 	if e is InputEventMouseButton and e.pressed: Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
