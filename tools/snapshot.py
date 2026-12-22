@@ -1,0 +1,63 @@
+"""작업 폴더의 완성본을 저장소로 복사하고, 공개하면 안 되는 것이 섞였는지 검사한다.
+
+  python3 tools/snapshot.py <shinjuku-build 폴더> props     복사 후 검사
+  python3 tools/snapshot.py --check                         검사만
+
+작업 폴더는 읽기만 한다. 검사에 걸리면 종료 코드 1.
+"""
+import re, shutil, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+# 구역마다 올릴 파일. 여기에 없는 파일은 복사하지 않는다.
+ZONES = {
+    'props': ['README.md', 'props.py', 'props.json', 'prop_mats.json', 'npz/*.npz', 'tex/*.png', 'tex/*.json',
+              'tools/*.py', 'preview/project.godot', 'preview/scene.json', 'preview/shot.gd',
+              'preview/surface.gdshader', 'preview*.jpg'],
+}
+MAX_MB = 50
+BAD_NAME = re.compile(r'(^|/)SV_|compare|private|streetview|\.(pdf|zip|tiff?|shp|dbf|laz|mp4|pyc)$', re.I)
+# 스트리트뷰 사진 번호, 비공개 폴더 경로, 개인 이메일
+BAD_TEXT = re.compile(r'SV_[\w-]{10,}|private-compare|shinjuku-source/|[\w.+-]+@(?!users\.noreply\.github\.com|anthropic\.com)[\w-]+\.(?:com|net|kr|jp)\b')
+TEXT = {'.py', '.md', '.json', '.gd', '.gdshader', '.godot', '.csv', '.tscn', '.txt'}
+
+
+def copy(src, zone):
+    src, dst = Path(src) / zone, ROOT / zone
+    files = sorted({f for pat in ZONES[zone] for f in src.glob(pat) if f.is_file()})
+    if not files:
+        sys.exit(f'복사할 파일이 없음: {src}')
+    if dst.exists():
+        shutil.rmtree(dst)
+    for f in files:
+        to = dst / f.relative_to(src)
+        to.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, to)
+    print(f'{zone}: {len(files)}개 복사')
+
+
+def check():
+    out = subprocess.run(['git', 'ls-files', '-z', '-co', '--exclude-standard'], cwd=ROOT, capture_output=True, check=True).stdout
+    bad = []
+    names = [n for n in out.decode().split('\0') if n and (ROOT / n).is_file()]
+    for n in names:
+        f = ROOT / n
+        if BAD_NAME.search(n):
+            bad.append(f'{n}: 올리지 않는 종류의 파일')
+        if f.stat().st_size > MAX_MB * 1e6:
+            bad.append(f'{n}: {MAX_MB}MB 초과')
+        if f.suffix in TEXT and n != 'tools/snapshot.py':
+            for i, line in enumerate(f.read_text(encoding='utf-8').splitlines(), 1):
+                if m := BAD_TEXT.search(line):
+                    bad.append(f'{n}:{i}: {m.group()[:40]}')
+    print('\n'.join(bad) or f'검사 통과: {len(names)}개')
+    return bool(bad)
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if len(a) == 2 and a[1] in ZONES:
+        copy(*a)
+    elif a != ['--check']:
+        sys.exit(__doc__)
+    sys.exit(check())
