@@ -342,6 +342,7 @@ LAMPS0=len(LAMPS);COL0=B.col;KC0=KCOLS;B.part=1;B.col=[];KCOLS=[]          # 여
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kplat.py')).read())
 COL1=B.col;KC1_=KCOLS;B.part=2;B.col=[];KCOLS=[]                             # 셋째 파일(jr_north)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'jrn.py')).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'jrc.py')).read())       # 같은 파일에 중앙 통로를 잇는다
 COL2=B.col;KC2_=KCOLS;B.part=0;B.col=COL0;KCOLS=KC0
 # ---------- 매달린 큰 안내판(사진: 서쪽), 모니터 상자, 상점 띠
 p0,p1=np.array([-126.15,196.55]),np.array([-125.75,204.95]);mid=(p0+p1)/2;half=(p1-p0)/2

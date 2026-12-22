@@ -80,12 +80,13 @@ def smooth(E,K,sig):
         E[o:o+w*h]=np.where(W>.05,f,fb).reshape(-1,3);o+=w*h
     return E
 if __name__=='__main__':
-    t0=time.time();n=len(P);st=30000;R=[(i,min(i+st,n)) for i in range(0,n,st)];print('점',n,'정점조명',n-nt,flush=True)
+    t0=time.time();n=len(P);st=30000;R=[(i,min(i+st,n)) for i in range(0,n,st)];BX=os.environ.get('BAKE_BOX');BX=BX and [float(v) for v in BX.split(',')]     # 시험용: BAKE_BOX=x0,x1,y0,y1 이면 그 안만 계산(나머지는 검게)
+    if BX:R=[(a,z) for a,z in R if ((P[a:z,0]>BX[0])&(P[a:z,0]<BX[1])&(P[a:z,1]>BX[2])&(P[a:z,1]<BX[3])).any()];print('점',n,'정점조명',n-nt,flush=True)
     Dr=np.zeros((n,3),'f4')
     for lo,S in par(direct,R):Dr[lo:lo+len(S)]=S
     print('직접광',time.time()-t0,flush=True)
     E=None;Dd=Dr
-    for b,ns in enumerate([24,32,48,int(200*Q)]):
+    for b,ns in enumerate([12,16,24,int(200*Q)] if BX else [24,32,48,int(200*Q)]):
         GE=E;I=np.zeros((n,3),'f4');K=np.zeros(n,'f4')
         for lo,S,k in par(gather,[(a,z,ns,i+1000*b,None) for i,(a,z) in enumerate(R)]):I[lo:lo+len(S)]=S;K[lo:lo+len(S)]=k
         I=smooth(I,K,2.2 if b==3 else 3.);Dd=smooth(Dr,K,.6);E=Dd+I;print('반사',b,time.time()-t0,E[:nt].mean(0),flush=True)

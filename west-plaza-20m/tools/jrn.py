@@ -55,15 +55,15 @@ DK=uz([g.intersection(jb(80,92.0,-20.6,-3)) for g in IN_]+[g.intersection(jb(93.
 flat(FREE.difference(GRAY).difference(DK),0,True,'jrfloor',4.8,.12,True);flat(GRAY,0,True,'j9gray',4.8,.12,True);flat(DK,0,True,'jrdark',4.8,.14,True)
 for g,h,mt,um in ZN:flat(g.intersection(FREE),h,False,mt,um,.15)
 # ---------- 벽: 걷는 곳의 둘레를 따라 세운다
-WM=dict(booth='jclad',clad13='jclad',kiosk='shutterw',shops='panelw',store='wooddk',lit='white',room='panelw')
-MOUTH=unary_union([jb(12.1,16.5,-.5,.2),jb(11.95,15.55,-18.8,-18.4)]+[jb(c0+.05,c1-.05,-27.5,-27.1) for c0,c1 in(C10,C12)])
+edge_mat='panelw';WM=dict(booth='jclad',clad13='jclad',kiosk='shutterw',shops='panelw',store='wooddk',lit='white',room='panelw')
+MOUTH=unary_union([jb(64,90.3,-46.1,-45.9),jb(12.1,16.5,-.5,.2),jb(11.95,15.55,-18.8,-18.4)]+[jb(c0+.05,c1-.05,-27.5,-27.1) for c0,c1 in(C10,C12)])
 def edge(a,b,ins):
     a,b=np.array(a),np.array(b);L=np.hypot(*(b-a))
     if L<.02:return
     m=(a+b)/2;t=(b-a)/L
     if a[0]<X1+.05 and b[0]<X1+.05:return                                          # 서쪽 개찰구 쪽으로 트인 곳
     if MOUTH.contains(Point(m)):return                                             # 계단 입구(막는 벽은 up에서)
-    k=[n for n,g in MASS.items() if g.distance(Point(m))<.03];k=k[0] if k else '';mat=WM.get(k,'panelw');n=max(1,int(np.ceil(L/11)))
+    k=[n for n,g in MASS.items() if g.distance(Point(m))<.03];k=k[0] if k else '';mat=WM.get(k,edge_mat);n=max(1,int(np.ceil(L/11)))
     if k in('count','store','mach'):solidq(a,b,0,2.6);return
     for i in range(n):
         p,q=a+(b-a)*i/n,a+(b-a)*(i+1)/n;h=hz((p+q)/2+ins*.05);B.quad(mat,(*q,0),(*(p-q),0),(0,0,h),.12,2. if mat!='shutterw' else 1.92,collide=True);z=.12
@@ -317,7 +317,7 @@ for k,(nm,n) in enumerate((('vending_white',-20.4),('vending_red',-21.7))):pl9(n
 for k,nm in enumerate(('vending_white','vending_red')):pl9(nm,84.1+k*1.15,-21.6,'y')
 jw(84.7,-17.4,'Y',0,.8,2.1,1.5,'a2','at9lit');jw(83.4,-19.5,'x',0,.85,2.4,1.4,'red','at9lit')
 [J.box('white',a-.03,a+.03,-21.66,-21.6,.1,2.75,'xXy') for a in(71.1,73.4,75.6)]
-for a,k in((72.3,'a1'),(76.8,'a4'),(67.6,'a5'),(82.,'red'),(87.,'a2')):jw(a,-46,'Y',0,.75,3.6,1.55,k,'at9lit',sub=(5,3))
+for a,k in((72.3,'a1'),(76.4,'a4'),(67.6,'a5')):jw(a,-50,'Y',0,.75,3.6,1.55,k,'at9lit',sub=(5,3))
 J.box('jlock',79.9,82.3,-28.41,-28.38,.12,2.1,'Y',res=.12);jw(81.1,-28.4,'Y',0,1.45,.75,.5,'adj','at9',th=.06);jw(79.9,-30,'x',0,.95,2.2,1.2,'map');jw(82.3,-30,'X',0,.95,2.2,1.3,'frostp' if 0 else 'a2')
 J.box('steel',84.3,84.34,-41.4,-38.9,.95,2.25,'XyYzZ');J.box('white',84.34,84.345,-41.33,-38.97,1.02,2.18,'X',res=.1);J.box('jlock',84.0,84.31,-38.75,-38.29,.12,2.0,'XY',res=.1);jw(82.2,-38.3,'Y',0,.95,2.4,1.2,'a5')
 # 남쪽 통로 동쪽의 가게들: 붉은 가게, 덧문
