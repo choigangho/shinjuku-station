@@ -181,14 +181,16 @@ for c0,c1 in(C10,C12):
     for n in np.arange(-26.6 if c0==43.6 else -19.4,-15.6,1.9):J.box('white',c0,c1,n-.10,n+.10,3.98,4.22,'yYz',res=.10)
 tubes(91.2,3.,2.5,1.24,'n',1)
 # ---------- 승강장으로 오르는 계단(위쪽은 추정). 아래에서 보이지 않는 벽으로 막음
-def up(c0,c1,n0,s,k1,k2,ld=1.5,yel=False,h1=4.6,mat='panelw',wn=None,opn=False):
-    """n0에서 s(+1 북, -1 남)로 오르는 계단: k1단, 참, k2단"""
+def up(c0,c1,n0,s,k1,k2,ld=1.5,yel=False,h1=4.6,mat='panelw',wn=None,opn=False,cap=None):
+    """n0에서 s(+1 북, -1 남)로 오르는 계단: k1단, 참, k2단. cap을 주면 참까지만 만들고 그 높이에서 덮음(위에 선로가 있는 막힌 계단이 선로 위로 솟지 않게)"""
+    if cap:k2=0
     f=np.array(J.ey[:2])*-s;F=PR.Fr(B,J.p(((c0+c1)/2,n0,0))[:2],f,0.);w=(c1-c0)/2;y=0.;z=0.;r,t=.16,.31
     for i in range(k1+k2):
         F.quad('step',(-w,y,z),(2*w,0,0),(0,0,r),res=.12,uvm=1.2);z+=r;dy=ld if i==k1-1 and k2 else t;F.quad('step',(-w,y,z),(2*w,0,0),(0,dy,0),res=.14,uvm=1.2)
         F.quad('yellowm' if yel else 'rubber',(-w+.02,y-.004,z+.003),(2*w-.04,0,0),(0,.05,0),sub=(5,1));F.quad('yellowm' if yel else 'rubber',(-w+.02,y-.005,z-.045),(2*w-.04,0,0),(0,0,.045),sub=(5,1)) if yel else None
         y+=dy
-    Y_=y;zt=z+2.6
+    if cap:F.quad('step',(-w,y,z),(2*w,0,0),(0,ld-t,0),res=.14,uvm=1.2);y+=ld-t
+    Y_=y;zt=cap or z+2.6
     for sg in(-1,1):
         if yel:
             for i in range(int(Y_/1.24)):
@@ -203,13 +205,13 @@ def up(c0,c1,n0,s,k1,k2,ld=1.5,yel=False,h1=4.6,mat='panelw',wn=None,opn=False):
         for sg in(-1,1):solidq(F.p((sg*w,0,0))[:2],F.p((sg*w,Y_,0))[:2],0,zt)
         LAMPS.extend([(*F.p((x_,Y_+.8,z+2.2)),3) for x_ in(-.7,.7)])
         for sg in(-1,1):F.quad(mat,(sg*w,Y_ if sg<0 else Y_+.2,z-.3),(0,.2 if sg<0 else -.2,0),(0,0,3.0),res=.18)          # 옆 구역 벽과 만나는 실틈을 가림
-    else:F.quad('jcave',(-w,Y_,z),(2*w,0,0),(0,0,2.6),sub=(4,3))
+    else:F.quad('shutterw' if cap else 'jcave',(-w,Y_,z),(2*w,0,0),(0,0,zt-z),sub=(4,3),**(dict(uvm=1.) if cap else {}))
     yc=np.array([0,Y_]);H0=hz(F.p((0,-.1,0))[:2])
-    V0=[F.p((w,0,H0)),F.p((-w,0,H0)),F.p((-w,Y_,zt)),F.p((w,Y_,zt))];face('jdeck',V0,4,8,np.array([0,0,-1.]));solidq(F.p((-w,.02,0))[:2],F.p((w,.02,0))[:2],0,2.4) if not opn else None
+    yc_=min(Y_,max(.3,(zt-H0)/r*t)) if cap else Y_;V0=[F.p((w,0,H0)),F.p((-w,0,H0)),F.p((-w,yc_,zt)),F.p((w,yc_,zt))];F.quad('jdeck',(-w,Y_,zt),(2*w,0,0),(0,yc_-Y_,0),res=.18) if cap and yc_<Y_ else None;face('jdeck',V0,4,8,np.array([0,0,-1.]));solidq(F.p((-w,.02,0))[:2],F.p((w,.02,0))[:2],0,2.4) if not opn else None
     for q in((.2,.45,.7,.93) if yel else (.25,.6,.92)):
-        y_=Y_*q;zz=H0+(zt-H0)*q-.10;F.box('tube',-.9,.9,y_-.03,y_+.03,zz-.05,zz,'xXyYz');[LAMPS.append((*F.p((x_,y_,zz-.08)),3)) for x_ in(-.5,.5)]
+        y_=Y_*q;zz=H0+(zt-H0)*min(1.,y_/yc_)-.10;F.box('tube',-.9,.9,y_-.03,y_+.03,zz-.05,zz,'xXyYz');[LAMPS.append((*F.p((x_,y_,zz-.08)),3)) for x_ in(-.5,.5)]
     return F
-up(12.05,16.55,-.32,1,14,12,1.4,mat='jclad');up(11.9,15.6,-18.55,-1,14,10,1.4)
+up(12.05,16.55,-.32,1,14,12,1.4,mat='jclad',cap=3.72);up(11.9,15.6,-18.55,-1,14,10,1.4,cap=3.72)
 # 9~12번선 계단은 승강장 구역(z_jrp15)이 만든다: 입구 위의 벽과 노란 테두리, 계단에서 새어 드는 빛(추정)
 for x_,y_,w,d_ in FEET.values():
     F=PR.Fr(B,(x_,y_),(-d_[0],-d_[1]));F.quad('panelw',(w,.03,2.65),(-2*w,0,0),(0,0,1.95),res=.14);F.quad('panelw',(-w,.004,2.65),(2*w,0,0),(0,0,1.60),res=.14)

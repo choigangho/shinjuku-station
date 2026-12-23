@@ -26,8 +26,9 @@ for s in(-1,1):
     for y in(.3,5.2,10.):F.box('zp_white',s*(hw+.45)-.07,s*(hw+.45)+.07,y-.07,y+.07,0,3.5,'xXyY');[F.box('zp_green',s*(hw+.45)-.073,s*(hw+.45)+.073,y-.073,y+.073,z,z+.17,'xXyY') for z in np.arange(.2,2.4,.4)];block(F,s*(hw+.45)-.09,s*(hw+.45)+.09,y-.09,y+.09,3.5)
 # 울타리: 남쪽 끝, 계단 서쪽의 좁은 곳, 북쪽 양옆
 a=np.array(SB2.exterior.coords[:-1]);E0,E1,T1,T0=a
-fence([(float(WE2(E0[1])),E0[1]-.1),(E0[0],E0[1]-.1)]);SOLIDZ.append(np.array(orient(Polygon([(float(WE2(38.8)),38.8),(E0[0]+.02,38.8),(T0[0]+.02,T0[1]),(T0[0]+.02,PY2),(float(WE2(PY2)),PY2),(float(WE2(30.)),30.)])).exterior.coords[:-1]))
-fence([(T1[0],PY2),(float(EE2(PY2)),PY2)]);fence([(T1[0],T1[1]),(T1[0],PY2)]);SOLIDZ.append(np.array(orient(Polygon([(T0[0]-.02,PY2-.1),(T1[0],PY2-.1),(T1[0],T1[1]),(T0[0]-.02,T0[1])])).exterior.coords[:-1]))
+fence([(float(WE2(E0[1])),E0[1]-.1),(E0[0],E0[1]-.1)]);SOLIDZ.append(np.array(orient(Polygon([(float(WE2(38.8)),38.8),(E0[0]+.02,38.8),(T0[0]+.02,T0[1])]+([(float(WE2(T0[1])),T0[1])] if SOUTH else [(T0[0]+.02,PY2),(float(WE2(PY2)),PY2)])+[(float(WE2(30.)),30.)])).exterior.coords[:-1]))
+if SOUTH:fence([(float(WE2(T0[1]+.1)),T0[1]+.1),(T0[0],T0[1]+.1)])      # 계단 서쪽 좁은 틈의 남쪽 끝
+else:fence([(T1[0],PY2),(float(EE2(PY2)),PY2)]);fence([(T1[0],T1[1]),(T1[0],PY2)]);SOLIDZ.append(np.array(orient(Polygon([(T0[0]-.02,PY2-.1),(T1[0],PY2-.1),(T1[0],T1[1]),(T0[0]-.02,T0[1])])).exterior.coords[:-1]))
 Yw=np.r_[np.arange(236.,PY3-1,3.),PY3];Ye=np.r_[np.arange(214.,PY3-1,3.),PY3];fence(np.c_[WE2(Yw)+1.45,Yw]);fence(np.c_[EE2(Ye)-1.45,Ye]);fence([(float(WE2(236)),236.),(float(WE2(236))+1.45,236.)]);fence([(float(EE2(214)),214.),(float(EE2(214))-1.45,214.)])
 SOLIDZ+=[np.array(orient(strip(WE2,sh(WE2,1.45),236.,PY3-.02)).exterior.coords[:-1]),np.array(orient(strip(sh(EE2,-1.45),EE2,214.,PY3-.02)).exterior.coords[:-1])]
 x0,x1=float(WE2(PY3)),float(EE2(PY3));F=PR.Fr(B,((x0+x1)/2,PY3),(0,-1),Z0);w=(x1-x0)/2;F.box('zp_white',-w,w,0,3.,0,2.9,'xXyZ',res=.14);ccl([(x0,PY3),(x1,PY3)],Z0,Z0+3);F.box('zp_wall',-w-.02,w+.02,-.03,0,2.05,2.9,'xXyz',res=.12)
@@ -57,4 +58,4 @@ for F,hw in[(SF[k],STR[k][2]) for k in('D2','C2','N2')]+[(FE,ESC[2])]:
     for e in(WE2,EE2):
         c=W2p(F,0,-.46);n=1 if e is WE2 else -1;x=float(e(c[1]));P=box(min(c[0]-n*hw,x+n*1.42),c[1]-.15,max(c[0]-n*hw,x+n*1.42),c[1]+.15).difference(ALLH2).difference(sq(F,-hw,hw,-.62,-.30));F2.put('zp_tac',P,.3,'xy',.003)
 # 승강장들은 다른 구역을 거쳐야 오갈 수 있다. 외곽이 하나여야 해서 폭 3mm 띠로 잇는다
-OUTZ=unary_union([strip(WE,EE,PY0+.02,PY1-.02),strip(WE2,EE2,PY2+.02,PY3-.02),strip(WE3,EE3,PY4+.02,PY5-.02),box(-58.5,205.0131,-49.,205.0161),box(-44.5,205.0131,-35.,205.0161),strip(WE4,EE4,PY6+.02,PY7-.02),strip(WE5,EE5,PY8+.02,PY9-.02),box(-12.,160.0131,-2.,160.0161),box(-30.,205.0131,-21.,205.0161)])
+OUTZ=unary_union([strip(WE,EE,PY0+.02,PY1-.02),strip(WE2,EE2,PY2+.02,PY3-.02),strip(WE3,EE3,PY4+.02,PY5-.02),box(-58.5,205.0131,-49.,205.0161),box(-46.,165.0131,-33.,165.0161),strip(WE4,EE4,PY6+.02,PY7-.02),strip(WE5,EE5,PY8+.02,PY9-.02),box(-12.,160.0131,-2.,160.0161),box(-30.,165.0131,-19.,165.0161)])

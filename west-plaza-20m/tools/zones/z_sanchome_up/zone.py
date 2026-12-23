@@ -30,6 +30,7 @@ hc=lambda u:CP if u<UPW else CW if u<UWE else CE
 # ---------- 벽
 OPENW=LineString([WS,WN]);EXS=[];rs_=np.random.default_rng(33)
 EXIT={(-53,12.4):('B7',6.5),(-36,12.4):('B6',6.5),(55,15.4):('B5',6.5),(150.6,13.4):('B3',6.),(72.15,-12.6):('A4',5.5),(123.,-12.6):('A2',6.)}
+UPEX=('A2','A4','B5','B6','B7')                                                                  # 땅 위 거리와 이어진 출구(B3만 막혀 있음)
 SHUT={(160.,-12.):'nvF',(166.2,24.):'xB2'}
 def smart(p,q):
     """남쪽 긴 벽: 나무·벽돌·붉은 판·화분이 섞인 벽(사진)"""
@@ -57,6 +58,8 @@ for a,b in bwalls(OUT):
     if w<.02 or OPENW.distance(M_)<.05:continue
     u,v=m;h=hc(u);ex=next((k for k in EXIT if np.hypot(k[0]-u,k[1]-v)<.6),None);sh=next((k for k in SHUT if np.hypot(k[0]-u,k[1]-v)<.6),None)
     if abs(u-174)<.02:F,w_=frame_(p,q);F.box('yellowm',-w_/2,w_/2,-.10,0,2.16,h,'xXyYz');zs(F,0,2.21,.52,.33,'xC1-C8',True,None,y=-.104);continue                # 도에이 쪽 연결 계단으로 열린 자리
+    if ex and EXIT[ex][0] in UPEX:                                                                  # 신주쿠도리(z_shindori)로 올라가는 계단에 열린 자리: 위쪽 띠와 표지만
+        F,w_=frame_(p,q);F.box('zsc_white',-w_/2,w_/2,-.10,0,2.36,h,'xXyYz',res=.12);zs(F,0,2.36 if h>2.62 else 2.05,.52,.33,'x'+EXIT[ex][0],True,'yellowm',.05,y=-.104);LAMPS.append((*F.p((0,.5,2.3))[:2],ZP+2.3,3));continue
     if ex:exstair(p,q,EXIT[ex][1],h,EXIT[ex][0]);continue
     if sh and abs(v+12)<.1:                                                                       # 후쿠토신선 쪽 계단으로 열린 자리(u 158.4~163.7). 양옆은 셔터
         d=np.sign(q[0]-p[0]);a_,b_=(158.4,163.7) if d>0 else (163.7,158.4);shutter(p,(a_,-12.),2.2,None,h);shutter((b_,-12.),q,2.2,None,h);F,w_=frame_((a_,-12.),(b_,-12.));F.box('mnavy',-w_/2,w_/2,-.10,.02,2.16,h,'xXyYz');zs(F,0,2.21,2.3,.33,'nvF',True,None,y=-.104);continue

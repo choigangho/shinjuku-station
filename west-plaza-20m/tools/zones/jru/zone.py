@@ -10,10 +10,13 @@ Z0=5.10;ZR=Z0-1.10;ZB=Z0-1.27;TJ=json.load(open(ZDIR+'/tracks.json'));rgp=np.ran
 from scipy.interpolate import CubicSpline
 exec(compile(open(f'{ZDIR}/kit.py').read(),f'{ZDIR}/kit.py','exec'))
 WE,EE=off('2',1.5),off('1',-1.5);M15=mid(WE,EE);PF=(WE,EE);DR=lambda y:(lambda g:np.array([g,1.])/np.hypot(g,1))(float(TC['2'](y,1)+TC['1'](y,1))/2)
-PY0,PY1=-250.,105.;YD,YR,YN=-186.,-57.,44.                                # 남쪽 끝, 북쪽 끝 / 신남쪽 콩코스의 남쪽 끝, 북쪽 끝(여기부터 도로와 남쪽 콩코스 밑), 그 북쪽 끝
-SLB=10.9;CE=3.62;CN=3.85                                                # 위층 밑면(추정), 남쪽 지붕과 북쪽 지붕 높이(추정)
+PY0,PY1=-237.,105.;YD,YR,YN=-186.,-57.,44.                                # 남쪽 끝, 북쪽 끝 / 신남쪽 콩코스의 남쪽 끝, 북쪽 끝(여기부터 도로와 남쪽 콩코스 밑), 그 북쪽 끝
+SLB=10.9;CE=3.62;CN=4.05;CNE=4.5;CNM=4.48;SE=3.38;SC=3.27                                                # 위층 밑면(추정), 남쪽 지붕(CE 기준, SE 처마, SC 가운데)과 북쪽 지붕(CN 골, CNE 처마, CNM 마루) 밑면 높이: 도쿄도 점군의 윗면에서 두께를 뺀 계산값
 WT=.15;TE=(-330.,126.)
-def roofz(WE,EE,y,x):return Z0+(CN if y>YN else 3.90 if y>YD else CE)
+def roofz(WE,EE,y,x):
+    a,b=float(WE(y)),float(EE(y))
+    if y>YN:return Z0+float(np.interp(x,[a,a+2.1,(a+b)/2,b-2.1,b],[CNE,CN,CNM,CN,CNE]))
+    return Z0+(3.90 if y>YD else float(np.interp(x,[a-.75,a+1.5,b-1.5,b+.75],[SE,SC,SC,SE])))
 SBS=dict(n=sbox((50.10,28.80),(53.72,29.56),(56.42,16.64),(52.80,15.88)),   # 남쪽 출구 쪽에서 내려오는 계단(사진 각도로 계산. 위층에는 아직 받는 자리가 없다)
  p12=sbox((70.29,-71.59),(73.32,-70.96),(76.28,-85.05),(73.25,-85.68)))       # 신남쪽 개찰구에서 내려오는 에스컬레이터
 SB=unary_union(list(SBS.values()))
@@ -60,7 +63,7 @@ def tubes(WE,EE,y0,y1,step=2.5,z=3.44,w=1.05,cut=None):
             g=float(f(y+.1)-f(y))/.1;u=np.array([g,1.])/np.hypot(g,1);n=np.array([u[1],-u[0]]);c=np.array([float(f(y)),y]);B.box('zv_white',(*c,Z0+z),n*.13,u*1.22,.06,bottom=True)
             for d in(-.06,.06):B.tube('tube',[(*(c+n*d-u*1.17),Z0+z-.03),(*(c+n*d+u*1.17),Z0+z-.03)],.018,8)
             lamp(*c,Z0+z-.05)
-tubes(WE,EE,PY0,-186.,w=1.0);tubes(WE,EE,-186.,PY1-10.)
+tubes(WE,EE,PY0,-186.,w=1.0);tubes(WE,EE,-186.,PY1-15.)
 # ---- 위층 밑면. 신남쪽 콩코스 밑은 베이지색 판과 철골, 도로와 남쪽 콩코스 밑은 어두운 골판과 철골
 W0,E0=off('8',-26.),off('1',8.);X9=E0
 SEG=[(XW,X9,0),(W0,XW,1)]+([(XE,E0,1)] if X9 is XE else []) if NB else[(W0,E0,0)]      # 제 몫과 배경 몫
@@ -144,26 +147,31 @@ for e,s in((WE,1),(EE,-1)):
             if not isb(float(f(a)),a,.1) and not isb(float(f(b)),b,.1):B.tube('zv_steel' if r<.04 else 'zv_iron',[(float(f(a)),a,Z0+4.0),(float(f((a+b)/2)),(a+b)/2,Z0+3.93),(float(f(b)),b,Z0+4.0)],r,6)
 # ---- 남쪽: 가장자리 밖으로 나온 베이지색 골판 지붕
 SY0=PY0-1.2;eL,eR=sh(WE,-.75),sh(EE,.75);cL,cR=sh(WE,1.5),sh(EE,-1.5)
-for e,c_ in((eL,cL),(eR,cR)):rib('zv_tan',e,c_,SY0,YD,Z0+CE-.12,Z0+CE+.22,.2,n=(0,0,-1),uvm=1.6)
-rib('zv_tan',cL,cR,SY0,YD,Z0+CE+.22,Z0+CE+.22,.2,n=(0,0,-1),uvm=1.6)
-for e,s in((eL,-1),(eR,1)):rib('zv_cream',e,e,SY0,YD,Z0+CE-.16,Z0+CE+.10,.4,n=(s,0,0));rib('zv_tan',e,M15,SY0,YD,Z0+CE+.08,Z0+CE+.55,None,n=(0,0,1),uvm=1.6)
-COLS=[-191.6-10.3*i for i in range(6)]
+for e,c_ in((eL,cL),(eR,cR)):rib('zv_tan',e,c_,SY0,YD,Z0+SE,Z0+SC,.2,n=(0,0,-1),uvm=1.6)
+rib('zv_tan',cL,cR,SY0,YD,Z0+SC,Z0+SC,.2,n=(0,0,-1),uvm=1.6)
+for e,s in((eL,-1),(eR,1)):rib('zv_cream',e,e,SY0,YD,Z0+SE-.04,Z0+SE+.14,.4,n=(s,0,0))
+for e,c_ in((eL,cL),(eR,cR)):rib('zv_tan',e,c_,SY0,YD,Z0+SE+.14,Z0+SC+.14,None,n=(0,0,1),uvm=1.6)
+rib('zv_tan',cL,cR,SY0,YD,Z0+SC+.14,Z0+SC+.14,None,n=(0,0,1),uvm=1.6)
+COLS=[y for y in(-191.6-10.3*i for i in range(6)) if y>PY0+.6]
 for y in COLS+[SY0+.4]:
-    l,r=float(eL(y)),float(eR(y));a,b=float(cL(y)),float(cR(y));bar('zv_cream',(a,y,Z0+CE+.10),(b,y,Z0+CE+.10),.16,.22);bar('zv_cream',(l+.1,y,Z0+CE-.16),(a,y,Z0+CE+.10),.12,.14);bar('zv_cream',(b,y,Z0+CE+.10),(r-.1,y,Z0+CE-.16),.12,.14)
+    l,r=float(eL(y)),float(eR(y));a,b=float(cL(y)),float(cR(y));bar('zv_cream',(a,y,Z0+SC-.12),(b,y,Z0+SC-.12),.16,.22);bar('zv_cream',(l+.1,y,Z0+SE-.07),(a,y,Z0+SC-.12),.12,.14);bar('zv_cream',(b,y,Z0+SC-.12),(r-.1,y,Z0+SE-.07),.12,.14)
 for f in(cL,cR):
-    for a,b in zip([SY0]+COLS[::-1],COLS[::-1]+[YD]):bar('zv_cream',(float(f(a)),a,Z0+CE+.08),(float(f(b)),b,Z0+CE+.08),.12,.2)
+    for a,b in zip([SY0]+COLS[::-1],COLS[::-1]+[YD]):bar('zv_cream',(float(f(a)),a,Z0+SC-.14),(float(f(b)),b,Z0+SC-.14),.12,.2)
 for y in COLS:
     if y>PY0:
-        x=float(M15(y));q=.11;B.lathe('zv_white',x,y,[(q,Z0),(q,Z0+1.2),(q,Z0+2.4),(q,Z0+CE+.1)],14);d=DR(y);F=PR.Fr(B,(x,y),-d,Z0);block(F,-.16,.16,-.16,.45,3.)
+        x=float(M15(y));q=.11;B.lathe('zv_white',x,y,[(q,Z0),(q,Z0+1.2),(q,Z0+2.4),(q,Z0+SC-.1)],14);d=DR(y);F=PR.Fr(B,(x,y),-d,Z0);block(F,-.16,.16,-.16,.45,3.)
         F=PR.Fr(B,(x,y)+d*.28,-d,Z0);F.box('zv_cream',-.13,.13,-.13,.13,0,2.55,'xXyYZ');F.box('zv_ymark',-.15,.15,-.24,-.13,1.25,1.75,'xXyzZ')
         for G,_ in faces(PR.Fr(B,F.p((0,-.13,0))[:2],-d,Z0),.13,.26):G.quad('zv_at',(-.13,-.004,1.95),(.26,0,0),(0,0,.5),uv=AP['hazard'])
         pic(F,'emg',0,-.135,2.0,.24,.46);pic(F,'nosm',0,-.135,.6,.24,.30)
-B.quad('zv_white',(float(eR(YD)),YD+.02,Z0+CE-.1),(float(eL(YD)-eR(YD)),0,0),(0,0,SLB-Z0-CE+.1),res=.3);bg(1);B.quad('zv_louv',(float(W0(YD)),YD-.05,SLB-.3),(float(E0(YD)-W0(YD)),0,0),(0,0,7.5),res=.8,uvm=7);bg(0)
+B.quad('zv_white',(float(eR(YD)),YD+.02,Z0+SC-.1),(float(eL(YD)-eR(YD)),0,0),(0,0,SLB-Z0-SC+.1),res=.3);bg(1);B.quad('zv_louv',(float(W0(YD)),YD-.05,SLB-.3),(float(E0(YD)-W0(YD)),0,0),(0,0,7.5),res=.8,uvm=7);bg(0)
 # ---- 북쪽: 낮은 옛 골판 지붕
-NY=(YN+.05,PY1-1.);o1,o2=sh(WE,-.25),sh(EE,.25);rib('zv_oldr',o1,o2,*NY,Z0+CN,Z0+CN,.2,n=(0,0,-1),uvm=1.6);rib('zv_oldr',o1,o2,*NY,Z0+CN+.12,Z0+CN+.12,None)
-for e,s in((o1,-1),(o2,1)):rib('zv_iron',e,e,*NY,Z0+CN-.1,Z0+CN+.14,.4,n=(s,0,0));rib('zv_iron',e,e,*NY,Z0+CN-.1,Z0+CN+.14,.4,n=(-s,0,0))
-for y in np.arange(NY[0]+.3,NY[1],2.9):l,r=float(o1(y))+.05,float(o2(y))-.05;bar('zv_iron',(l,y,Z0+CN-.12),(r,y,Z0+CN-.12),.12,.2)
-for o_ in(-3.6,-1.8,0.,1.8,3.6):along(fx(o_),'zv_cream',np.linspace(NY[0],NY[1],7),Z0+CN-.0,.07,.12)
+NY=(YN+.05,91.);o1,o2=sh(WE,.05),sh(EE,-.05);v1,v2=sh(WE,2.1),sh(EE,-2.1)       # 처마·골·마루 높이와 끝 위치는 점군으로 계산
+for a_,b_,za,zb in((o1,v1,CNE,CN),(v1,M15,CN,CNM),(M15,v2,CNM,CN),(v2,o2,CN,CNE)):rib('zv_oldr',a_,b_,*NY,Z0+za,Z0+zb,.2,n=(0,0,-1),uvm=1.6);rib('zv_oldr',a_,b_,*NY,Z0+za+.12,Z0+zb+.12,None)
+for e,s in((o1,-1),(o2,1)):rib('zv_iron',e,e,*NY,Z0+CNE-.1,Z0+CNE+.14,.4,n=(s,0,0));rib('zv_iron',e,e,*NY,Z0+CNE-.1,Z0+CNE+.14,.4,n=(-s,0,0))
+for y in list(np.arange(NY[0]+.3,NY[1]-.6,2.9))+[NY[1]-.07]:
+    Q=[(o1,CNE,.05),(v1,CN,0),(M15,CNM,0),(v2,CN,0),(o2,CNE,-.05)]
+    for (a_,za,da),(b_,zb,db) in zip(Q,Q[1:]):bar('zv_iron',(float(a_(y))+da,y,Z0+za-.12),(float(b_(y))+db,y,Z0+zb-.12),.12,.2)
+for f_,z_ in((v1,CN),(v2,CN),(M15,CNM)):along(f_,'zv_cream',np.linspace(NY[0],NY[1],7),Z0+z_-.0,.07,.12)
 B.quad('zv_iron',(float(W0(YN)),YN+.03,SLB-.95),(float(E0(YN)-W0(YN)),0,0),(0,0,2.6),res=.8) if 0 else B.quad('zv_iron',(float(E0(YN)),YN+.03,SLB-.95),(float(W0(YN)-E0(YN)),0,0),(0,0,2.6),res=.8)
 RAISEDZ=[(Z0,False,strip(WE,EE,PY0,PY1)),(Z0,True,HD)]
 _J=JOIN;JOIN='';southbox(SBS['n'],'zv_cream2',True);JOIN=_J;southbox(SBS['p12'],'zv_white',True)

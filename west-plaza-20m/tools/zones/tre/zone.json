@@ -1,0 +1,30 @@
+{
+ "name": "z_train_oedo",
+ "title": "오에도선 7번선에 서 있는 열차",
+ "floor": -32.12,
+ "levels": [
+  -32.12
+ ],
+ "ceil": 3.6,
+ "height": 0.1,
+ "mat_level": {},
+ "ceil_of": {},
+ "seeds": [],
+ "route": [],
+ "env": [
+  -136.99,
+  -166.606,
+  -29.919999999999998
+ ],
+ "train": {
+  "path": "oedo_w",
+  "style": "oedo",
+  "cars": 8,
+  "heading": "N",
+  "open": 0,
+  "no_from": "N",
+  "around": [
+   "z_oedo"
+  ]
+ }
+}

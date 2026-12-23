@@ -15,9 +15,9 @@ ZONES = {
     'props': ['README.md', 'props.py', 'props.json', 'prop_mats.json', 'npz/*.npz', 'tex/*.png', 'tex/*.json',
               'tools/*.py', 'preview/project.godot', 'preview/scene.json', 'preview/shot.gd',
               'preview/surface.gdshader', 'preview*.jpg'],
-    'west-plaza-20m': ['README.md', 'tools/*.py', 'tools/*.sh', 'tools/zones/README.md', 'tools/zones/*/NOTES.md', 'tools/zones/*/*.py', 'tools/zones/*/*.json', 'tools/zones/*/*.sh', 'tools/zones/*/ground.npz', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
+    'west-plaza-20m': ['README.md', 'tools/*.py', 'tools/*.sh', 'tools/zones/README.md', 'tools/zones/*.py', 'tools/zones/*.json', 'tools/check/*.py', 'tools/check/*.json', 'tools/zones/*/NOTES*.md', 'tools/zones/*/*.py', 'tools/zones/*/*.json', 'tools/zones/*/*.sh', 'tools/zones/*/ground.npz', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
                        'game/project.godot', 'game/*.tscn', 'game/*.gd', 'game/*.uid', 'game/*.gdshader',
-                       'game/data/*.json', 'game/data/*.bin', 'game/tex/*.png', 'game/tests/walk.gd', 'game/tests/joins.json', 'game/tests/views.json'],
+                       'game/data/*.json', 'game/data/*.bin', 'game/tex/*.png', 'game/tests/walk.gd', 'game/tests/joins.json', 'game/tests/walk_fix.json', 'game/tests/views.json'],
 }
 SKIP = re.compile(r'^(shots\.(gd|json)|mkjson.*)$')   # 사진과 비교하는 시점 파일
 PACK = '.bin'   # GitHub 한도(100MB)를 넘는 것이 있어 .gz로 줄여 넣는다. 게임은 .gz를 그대로 읽는다.

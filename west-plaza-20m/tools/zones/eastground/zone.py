@@ -264,13 +264,21 @@ def bay(F,a,b,o,g,zt,t,i):
     """가게 한 칸. o는 앞면 자리, t: s 가게, w 진열창, d 셔터, e 유리문, p 흰 벽과 포스터"""
     m=(a+b)/2;zs=min(g+3.05,zt-.5);sg='s%d'%(i%8);u=.0
     if t in 'swe':
-        dp=1.1 if t!='e' else .9;F.q('zg_cream',a,b,g,zs,o-dp,res=.25);F.h('zg_hall' if t!='w' else 'zg_cream',a,b,o-dp,o,g+(.35 if t=='w' else .015),res=.2,uvm=2.4);F.h('zg_cream',a,b,o-dp,o,zs,True,res=.25)
+        dp=1.1 if t!='e' else .9;HP_=FN.poly(5,26,-DH,-DO).buffer(.06);dp=max(.34,min([dp]+[d_-.02 for d_ in np.arange(.3,dp+.05,.04) for v_ in(a,m,b) if HP_.contains(Point(*F.p(v_,o-d_,0)[:2]))]));F.q('zg_cream',a,b,g,zs,o-dp,res=.25);F.h('zg_hall' if t!='w' else 'zg_cream',a,b,o-dp,o,g+(.35 if t=='w' else .015),res=.2,uvm=2.4);F.h('zg_cream',a,b,o-dp,o,zs,True,res=.25)
         for s,v in((1,a),(-1,b)):Q=[F.p(v,o,g),F.p(v,o-dp,g),F.p(v,o-dp,zs),F.p(v,o,zs)];P4('zg_cream',Q if s>0 else [Q[1],Q[0],Q[3],Q[2]],.25)
         F.box('zg_glow',a+.3,b-.3,o-dp*.55,o-dp*.45,zs-.05,zs-.01,'b');LAMPS.append((*F.p(m,o-dp*.5,0)[:2],zs-.12,8))
         if t=='w':F.q('zg_granite',a,b,g-.2,g+.35,o,res=.2,uvm=2.4)
         F.q('kglasst',a,b,g+(.35 if t=='w' else 0),zs,o);n=max(2,int((b-a)/1.5));[F.box('zg_metal',v-.03,v+.03,o-.05,o+.03,g+(.35 if t=='w' else 0),zs,'flr') for v in np.linspace(a+.03,b-.03,n+1)];F.box('zg_metal',a,b,o-.05,o+.03,zs-.06,zs,'fb')
         c=np.random.default_rng(i*7+3)
-        for v in np.arange(a+.6,b-.5,.95):h=c.uniform(.5,1.5) if t=='s' else c.uniform(.3,.9);F.box(('zg_white','zg_navy','zg_orgp','zg_red','zg_metal','zg_leaf2')[c.integers(6)],v-.36,v+.36,o-dp+.02,o-dp+.42,g+(.35 if t=='w' else .015),g+(.35 if t=='w' else .015)+h,'flrt')
+        zb_=g+(.35 if t=='w' else .015);dq=min(.42,dp-.06);col_=lambda:('zg_white','zg_navy','zg_orgp','zg_red','zg_metal','zg_leaf2','zg_cream','zg_granite')[c.integers(8)]          # 진열(지어낸 것): 안쪽 벽의 선반과 앞쪽 받침 위의 작은 상자들
+        for lv in((.9,1.35,1.8) if t=='s' else (1.25,)):
+            if t=='e':break
+            F.box('zg_white',a+.25,b-.25,o-dp+.01,o-dp+.01+dq*.6,zb_+lv-.03,zb_+lv,'flrtb');v=a+.32
+            while v<b-.5:w_=c.uniform(.10,.30);h=c.uniform(.12,.34);F.box(col_(),v,v+w_,o-dp+.02,o-dp+dq*.5,zb_+lv,zb_+lv+h,'flrt') if c.random()<.86 else None;v+=w_+c.uniform(.02,.09)
+        if t!='e':
+            for v in np.arange(a+.75,b-.6,1.25):
+                h=c.uniform(.45,.75) if t=='s' else c.uniform(.12,.3);F.box('zg_white',v-.42,v+.42,o-dp+.05,o-dp+.05+dq,zb_,zb_+h,'flrt')
+                for k_ in range(3):w_=c.uniform(.14,.22);x_=v-.27+k_*.27;F.box(col_(),x_-w_/2,x_+w_/2,o-dp+.05+dq*.35,o-dp+.05+dq*.85,zb_+h,zb_+h+c.uniform(.1,.32),'flrt')
     elif t=='d':F.q('zg_shut',a,b,g-.05,zs,o-.03,res=.2,uvm=1.9)
     else:F.q('zg_white',a,b,g-.2,zs,o,res=.2,uvm=1.8);F.pan('a%d'%(i%4),m,1.35,1.89,g+.75,o=o+.05,lit=True)
     F.box('zg_white' if i%2 else 'zg_cream',a,b,o-.02,o+.10,zs,zt,'fb',.2,1.8);w=min(b-a-.3,(zt-zs-.12)*7.1,4.6)
@@ -338,6 +346,7 @@ for u,o in((15.5,-5.2),(20.5,-5.2),(15.5,-9.8),(20.5,-9.8)):
 for o,s in((-4.2,1),(-4.2,-1)):F=Face(FN.p(18-s*2.4,o+s*.05,0)[:2],FN.p(18+s*2.4,o+s*.05,0)[:2]);F.box('zg_dark',0,4.8,-.05,0,ZHC-.62,ZHC-.12,'flrtb');F.pan('gate' if s>0 else 'east',2.4,4.6,.46,ZHC-.6,o=.005,lit=True,frame=None)
 # ---------- 둘레 건물
 BG=json.load(open(ZDIR+'/bldg.json'));TX={'813':(30.,43.),'3135':(27.,37.),'751':(24.,36.),'1228':(28.,32.),'2450':(12.,34.),'1292':(22.,39.),'1587':(24.,33.),'944':(20.,52.),'1863':(16.,33.),'1550':(21.,54.),'455':(20.,53.),'379':(20.,57.)}
+sys.path.insert(0,ZDIR+'/..');import inside as INS                               # 역 안으로 들어오는 배경 벽을 자름
 def wallpoly(mat,R,zmin,um,vm,z00,flat_=.35):
     """세로 다각형(고리들)을 zmin 위만 남겨 놓음"""
     r=np.array(R[0]);n=np.zeros(3)
@@ -347,14 +356,14 @@ def wallpoly(mat,R,zmin,um,vm,z00,flat_=.35):
     n/=l
     if abs(n[2])>flat_:return roofpoly('zg_roofd',R,zmin)
     d=np.array([-n[1],n[0]])/np.hypot(n[0],n[1]);o=r[0,:2];K=[np.c_[(np.array(q)[:,:2]-o)@d,np.array(q)[:,2]] for q in R]
-    for p in polys(Polygon(K[0],K[1:]).buffer(0).intersection(box(-999,zmin,999,999))):
+    for p in polys(INS.cutwall(Polygon(K[0],K[1:]).buffer(0).intersection(box(-999,zmin,999,999)),o,d,n)):
         v,f=tri(orient(p));V=np.c_[o+v[:,:1]*d,v[:,1]];nn=np.r_[n[:2]/np.hypot(*n[:2]),0]
         if abs(n[2])>.02:nn=n;V[:,:2]=o+v[:,:1]*d-(v[:,1:2]-r[0,2])*n[2]/np.hypot(*n[:2])*n[:2]/np.hypot(*n[:2])
         B.addfix(mat,V,np.tile(nn,(len(V),1)),np.c_[v[:,0]/um,-(v[:,1]-z00)/vm],f)
 def roofpoly(mat,R,zmin=-99):
     r=np.array(R[0])
     if r[:,2].max()<zmin:return
-    for p in polys(Polygon(r[:,:2],[np.array(q)[:,:2] for q in R[1:]]).buffer(0)):
+    for p in polys(INS.cutroof(Polygon(r[:,:2],[np.array(q)[:,:2] for q in R[1:]]).buffer(0),r[:,2].max())):
         A_=np.c_[r[:,:2]-r[0,:2],np.ones(len(r))];k=np.linalg.lstsq(A_,r[:,2],rcond=None)[0];v,f=tri(orient(p));B.addfix(mat,np.c_[v,(v-r[0,:2])@k[:2]+k[2]],np.tile([0,0,1.],(len(v),1)),v/8.,f)
 VIEW=box(50,95,131,326);FACES={}
 for b in BG:

@@ -238,6 +238,7 @@ if os.path.exists(D_+'/../eastground/bldg.json'):
         for t,rs in q['P']:
             if t=='R':g=PG([v[:2] for v in rs[0]]).buffer(0);_eb.append(g) if g.area>5 else None
 _eb=unary_union(_eb) if _eb else PG()
+sys.path.insert(0,D_+'/..');import inside as INS                                       # 역 안으로 들어오는 배경 벽을 자름
 for i,bk in enumerate(json.load(open(D_+'/blocks.json'))):
     p=np.array(bk['p']+bk['p'][:1],float);c=p.mean(0)
     gk_=PG([tuple(C(*q)[:2]) for q in p]).buffer(0)
@@ -251,7 +252,7 @@ for i,bk in enumerate(json.load(open(D_+'/blocks.json'))):
         if L<1.:continue
         d=(b-a)/L;n_=(d[1],-d[0]);m_=(a+b)/2
         if n_[0]*(0-m_[0])+n_[1]*(-50-m_[1])<0 and np.hypot(m_[0],m_[1]+50)>90:continue                              # 뒤로 돌아선 면은 뺀다
-        wall('zu_b%d'%k,a,b,-7.6,h,n_,None,(max(2,round(L/13))and L/max(1,round(L/13)),14.),False,h,1000.)
+        for t0,t1,zl in INS.split(C(*a),C(*b),-7.6+12.15,np.array(C(*n_))[:2]-np.array(C(0,0))[:2]):wall('zu_b%d'%k,tuple(a+d*L*t0),tuple(a+d*L*t1),zl-12.15,h,n_,None,(max(2,round(L/13))and L/max(1,round(L/13)),14.),False,h,1000.) if zl-12.15<h else None
 for (u,v),(du,dv),k,w,z in(((137.4,-60.),(-1,.25),'poster1',9.,14.),((150.,-52.),(0,1),'wide0',12.,24.),((172.,-51.6),(0,1),'wide1',10.,9.),((119.,2.),(-.4,-1),'wide1',13.,15.),((116.6,30.),(-1,-.1),'wide0',16.,14.),((186.,-7.6),(0,-1),'wide0',12.,14.),((136.,-11.6),(-.2,-1),'poster2',7.,8.),((-101.,-76.),(1,.1),'wide1',11.,30.),((-114.,-73.),(0,1),'wide0',12.,28.),((-193.,-32.),(1,.1),'poster0',9.,14.),((150.,-14.),(0,-1),'shop3',9.,5.),((160.,-51.),(0,1),'shop1',9.,5.)):
     F=PR.Fr(B,C(u,v),dirv(0,(du,dv))[:2],z);h=w*(.3625 if k[0]=='w' else 1.41 if k[0]=='p' else .133);F.box('zu_dgrey',-w/2-.3,w/2+.3,-.5,.6,-.3,h+.3,'xXyzZ');F.quad('zu_atday',(-w/2,-.55,0),(w,0,0),(0,0,h),uv=AZ[k],sub=(3,2))
 nU,nV_=72,20;th=np.linspace(0,2*np.pi,nU+1);el=np.radians(np.r_[-4,np.linspace(0,90,nV_)]);c0=np.array([-150.,200.,0.]);R_=500.

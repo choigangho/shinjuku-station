@@ -25,13 +25,13 @@ def rest(v0,v1,key,k2=None):
     L=v0-v1;n=max(2,int(round(L/2.6)));zb=lambda v:float(zT(-57.2,v))
     for i in range(n):
         a,b=v0-L*i/n,v0-L*(i+1)/n;za,zb_=zb(a),zb(b)
-        q4('zt_in',[(-56.6,a,za+.3),(-56.6,b,zb_+.3),(-56.6,b,4.0),(-56.6,a,4.0)],(-1,0,0),None,[(i*.42,1),((i+1)*.42,1),((i+1)*.42,0),(i*.42,0)],sub=(2,3));bx('zu_black',-57.02,-56.6,a-.09,a+.09,za-.05,4.0,'WNS')
-        q4('zu_dgrey',[(-57.,a,za-.05),(-57.,b,zb_-.05),(-57.,b,zb_+.32),(-57.,a,za+.32)],(-1,0,0),.3)
+        q4('zt_in',[(-57.06,a,za+.3),(-57.06,b,zb_+.3),(-57.06,b,4.0),(-57.06,a,4.0)],(-1,0,0),None,[(i*.42,1),((i+1)*.42,1),((i+1)*.42,0),(i*.42,0)],sub=(2,3));bx('zu_black',-57.32,-57.04,a-.09,a+.09,za-.05,4.0,'WNS')
+        q4('zu_dgrey',[(-57.3,a,za-.05),(-57.3,b,zb_-.05),(-57.3,b,zb_+.32),(-57.3,a,za+.32)],(-1,0,0),.3);q4('zu_dgrey',[(-57.3,a,za+.32),(-57.3,b,zb_+.32),(-57.06,b,zb_+.32),(-57.06,a,za+.32)],(0,0,1),.3)
         if i%3!=1:
-            p=box(-58.05,b+.25,-57.1,a-.25);z=min(za,zb_);bed(p,lambda u,v,z=z:np.full(np.shape(u),z+.62),'zt_cumaru',1.2,'zt_ivy',cov=20.,seed=int(-a),rim=.06)
+            p=box(-58.3,b+.25,-57.42,a-.25);z=min(za,zb_);bed(p,lambda u,v,z=z:np.full(np.shape(u),z+.62),'zt_cumaru',1.2,'zt_ivy',cov=20.,seed=int(-a),rim=.06)
             rg=np.random.default_rng(int(-a*3))
-            for k in range(4):q=(rg.uniform(-57.75,-57.4),b+.45+(a-b-.9)*(k+.5)/4);h=rg.uniform(1.,2.3);thin(*q,h,.62,int(-a*7)+k,('zt_leaf','zt_leaf2','zt_ivy','zt_leaf2')[k],z+.55,120,4);grass([(q[0]+.1,q[1]+.3)],z+.5,.6,'zt_leaf2',20)
-    wall('zu_black',(-57.,v0),(-57.,v1),3.95,4.9,(-1,0),.3,1.,False);F=FR(-57.03,(v0+v1)/2,'W',4.05);w=min(5.,L*.6);at(F,key,0,.0,w,min(.8,w*.214),-.02,True);solid((-57.,v0),(-57.,v1),-.2,4.6)
+            for k in range(4):q=(rg.uniform(-58.0,-57.78),b+.45+(a-b-.9)*(k+.5)/4);h=rg.uniform(1.,2.3);thin(*q,h,.5,int(-a*7)+k,('zt_leaf','zt_leaf2','zt_ivy','zt_leaf2')[k],z+.55,120,4);grass([(q[0]+.1,q[1]+.3)],z+.5,.6,'zt_leaf2',20)
+    wall('zu_black',(-57.06,v0),(-57.06,v1),3.9,4.9,(-1,0),.3,1.,False);wall('zu_black',(-57.3,v0),(-57.3,v1),3.95,4.9,(-1,0),.3,1.,False);bx('zu_black',-57.3,-57.,v1,v0,0.,4.9,'NS');flat('zu_black',box(-57.3,v1,-57.04,v0),3.95,False,.3,1.);F=FR(-57.33,(v0+v1)/2,'W',4.05);w=min(5.,L*.6);at(F,key,0,.0,w,min(.8,w*.214),-.02,True);solid((-57.3,v0),(-57.3,v1),-.2,4.6);sol(box(-57.3,v1,-56.85,v0))
 def rwl(v0,v1,m='zt_rwall'):
     edge(m,(-57.,v0),(-57.,v1),lambda u,v:zT(u,v)-.05,4.9,(-1,0),(1.6,1.2));solid((-57.,v0),(-57.,v1),-.2,4.6)
 rwl(-78.4,-83.,'zu_panel');rwl(-83.,-84.);rest(-84.,-97.,'s2');rwl(-97.,-98.5);rest(-98.5,-111.,'s1');rwl(-111.,-114.5,'zu_panel');rest(-114.5,-122.,'s5');rwl(-122.,-123.2);rest(-123.2,-136.4,'s0');rwl(-136.4,-138.2)

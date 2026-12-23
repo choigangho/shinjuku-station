@@ -1,0 +1,30 @@
+{
+ "name": "z_train_odakyu",
+ "title": "오다큐선 지상 4번 승강장에 서 있는 열차",
+ "floor": 4.293,
+ "levels": [
+  4.293
+ ],
+ "ceil": 3.6,
+ "height": 0.1,
+ "mat_level": {},
+ "ceil_of": {},
+ "seeds": [],
+ "route": [],
+ "env": [
+  -77.967,
+  6.106,
+  6.493
+ ],
+ "train": {
+  "path": "odakyu2",
+  "style": "odakyu",
+  "cars": 10,
+  "heading": "S",
+  "open": 1,
+  "no_from": "S",
+  "around": [
+   "z_odakyu_1f"
+  ]
+ }
+}

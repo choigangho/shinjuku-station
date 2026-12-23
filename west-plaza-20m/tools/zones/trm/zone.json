@@ -1,0 +1,30 @@
+{
+ "name": "z_train_maru",
+ "title": "마루노우치선에 서 있는 열차",
+ "floor": -6.3,
+ "levels": [
+  -6.3
+ ],
+ "ceil": 3.6,
+ "height": 0.1,
+ "mat_level": {},
+ "ceil_of": {},
+ "seeds": [],
+ "route": [],
+ "env": [
+  -3.376,
+  299.476,
+  -4.1
+ ],
+ "train": {
+  "path": "maru_n",
+  "style": "maru",
+  "cars": 6,
+  "heading": "N",
+  "open": 0,
+  "no_from": "N",
+  "around": [
+   "z_marunouchi"
+  ]
+ }
+}

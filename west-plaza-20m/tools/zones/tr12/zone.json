@@ -1,0 +1,39 @@
+{
+ "name": "z_train12",
+ "title": "12번선에 서 있는 열차",
+ "floor": 4.0,
+ "levels": [
+  4.0
+ ],
+ "ceil": 3.6,
+ "height": 0.1,
+ "mat_level": {},
+ "ceil_of": {},
+ "seeds": [],
+ "route": [],
+ "env": [
+  -27.76,
+  91,
+  6.8
+ ],
+ "train": {
+  "track": 12,
+  "style": "orange",
+  "cars": 10,
+  "y": [
+   -24.0
+  ],
+  "heading": "N",
+  "open": -1,
+  "no_from": "S",
+  "rail_z": 4.0,
+  "tracks": [
+   "jrv/tracks.json",
+   "jrp/tracks.json"
+  ],
+  "around": [
+   "z_jrp15",
+   "z_jrp7s"
+  ]
+ }
+}

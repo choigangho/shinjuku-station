@@ -130,9 +130,9 @@ def bed(poly,ztop,side='zt_mosaic',um=1.,top='zt_ivy',zg=None,rim=.18,cov=9.,see
         for a,b in zip(c,c[1:]):
             if np.hypot(*(b-a))<.03:continue
             h=nrm_out(a,b);m=(a+b)/2+np.array(h)*.06
-            lo=(lambda k:(lambda u,v:np.array([zg(uu+k[0]*.06,vv+k[1]*.06)-.05 for uu,vv in zip(np.ravel(u),np.ravel(v))])))(h) if zmin is None else cst(zmin)
+            lg=(lambda k:(lambda u,v:np.array([zg(uu+k[0]*.06,vv+k[1]*.06)-.05 for uu,vv in zip(np.ravel(u),np.ravel(v))])))(h)          # zmin보다 바닥이 낮으면 바닥까지 내려 틈이 없게 함
             for q,w in split(a,b,3.):
-                l0,l1=float(lo(*q)[0]) if zmin is None else zmin,float(lo(*w)[0]) if zmin is None else zmin;h0,h1=float(zt(*q)),float(zt(*w))
+                l0,l1=[min(float(lg(*k_)[0]),9. if zmin is None else zmin) for k_ in(q,w)];h0,h1=float(zt(*q)),float(zt(*w))
                 if h0-l0>.02 or h1-l1>.02:q4(side,[(*q,l0),(*w,l1),(*w,max(l1,h1)),(*q,max(l0,h0))],(*h,0),.25,None,um)
                 if col:solid(tuple(q),tuple(w),min(l0,l1)-.1,max(h0,h1)+1.6)
         i=p.buffer(-rim,join_style=2);gflat(rimm or side,p.difference(i),zt,0.,.3,um,cell=3.)

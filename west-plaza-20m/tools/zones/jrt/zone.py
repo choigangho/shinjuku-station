@@ -10,10 +10,13 @@ Z0=5.10;ZR=Z0-1.10;ZB=Z0-1.27;TJ=json.load(open(ZDIR+'/tracks.json'));rgp=np.ran
 from scipy.interpolate import CubicSpline
 exec(compile(open(f'{ZDIR}/kit.py').read(),f'{ZDIR}/kit.py','exec'))
 WE,EE=off('4',1.5),off('3',-1.5);M15=mid(WE,EE);PF=(WE,EE);DR=lambda y:(lambda g:np.array([g,1.])/np.hypot(g,1))(float(TC['4'](y,1)+TC['3'](y,1))/2)
-PY0,PY1=-256.,62.;YD,YR,YN=-186.,-57.,44.                                # 남쪽 끝, 북쪽 끝 / 신남쪽 콩코스의 남쪽 끝, 북쪽 끝(여기부터 도로와 남쪽 콩코스 밑), 그 북쪽 끝
-SLB=10.9;CE=3.62;CN=3.85                                                # 위층 밑면(추정), 남쪽 지붕과 북쪽 지붕 높이(추정)
+PY0,PY1=-256.,57.6;YD,YR,YN=-186.,-57.,44.                                # 남쪽 끝, 북쪽 끝 / 신남쪽 콩코스의 남쪽 끝, 북쪽 끝(여기부터 도로와 남쪽 콩코스 밑), 그 북쪽 끝
+SLB=10.9;CE=3.62;CN=3.98;CNE=4.1;CNM=4.38;SE=3.75;SC=3.55                                                # 위층 밑면(추정), 남쪽 지붕(CE 기준, SE 처마, SC 가운데)과 북쪽 지붕(CN 골, CNE 처마, CNM 마루) 밑면 높이: 도쿄도 점군의 윗면에서 두께를 뺀 계산값
 WT=.15;TE=(-330.,126.)
-def roofz(WE,EE,y,x):return Z0+(CN if y>YN else 3.90 if y>YD else CE)
+def roofz(WE,EE,y,x):
+    a,b=float(WE(y)),float(EE(y))
+    if y>YN:return Z0+float(np.interp(x,[a,a+1.2,(a+b)/2,b-1.2,b],[CNE,CN,CNM,CN,CNE]))
+    return Z0+(3.90 if y>YD else float(np.interp(x,[a-.75,a+2.9,b-2.9,b+.75],[SE,SC,SC,SE])))
 SBS=dict(n=sbox((34.74,22.91),(38.07,23.61),(40.78,10.70),(37.45,10.0)),s=sbox((46.82,-15.83),(43.19,-16.59),(40.48,-3.67),(44.10,-2.91)),   # 남쪽 출구에서 내려오는 두 계단
  p34=sbox((54.92,-74.82),(57.96,-74.19),(60.92,-88.28),(57.88,-88.91)),p34s=sbox((67.14,-120.08),(64.21,-120.70),(61.25,-106.61),(64.18,-105.99)))   # 신남쪽 개찰구에서 내려오는 두 계단
 SB=unary_union(list(SBS.values()))
@@ -101,8 +104,8 @@ bg(0)
 # 신남쪽 콩코스 밑: 회색 철골 틀과 H형강 기둥
 def hcol(x,y,s):
     d=DR(y);n=np.array([d[1],-d[0]]);p=np.array([x,y]);F=PR.Fr(B,p,-d,Z0)
-    for u in(-.14,.128):F.box('zr_cream',-.15,.15,u,u+.012,0,3.70,'xXyY')
-    F.box('zr_cream',-.007,.007,-.128,.13,0,3.70,'xX');F.quad('zr_at3',(-.36,-.36,.012),(.72,0,0),(0,.72,0),uv=AP3['bump']);block(F,-.2,.2,-.2,.2,3.6)
+    for u in(-.14,.128):F.box('zr_cream',-.15,.15,u,u+.012,0,3.56,'xXyY')
+    F.box('zr_cream',-.007,.007,-.128,.13,0,3.56,'xX');F.quad('zr_at3',(-.36,-.36,.012),(.72,0,0),(0,.72,0),uv=AP3['bump']);block(F,-.2,.2,-.2,.2,3.6)
     for sy in(-1,1):G=PR.Fr(B,p+d*sy*.15,d*sy,Z0);pic(G,'hazard',0,-.004,2.3,.30,.5);G.box('zr_white',-.13,.13,-.018,0,.85,2.02,'xXzZ');pic(G,'hira5',0,-.02,.85,.25,1.17)
     G=PR.Fr(B,p+n*s*.2,-d,Z0);G.box('zr_ymark',-.07,.07,-.09,.09,1.5,1.82,'xXyYzZ');G.box('zr_white',-.12,.12,-.012,.012,2.05,2.52,'xXzZ');pic(G,'emg',0,-.014,2.05,.24,.46);pic(PR.Fr(B,p+n*s*.2,d,Z0),'emg',0,-.014,2.05,.24,.46)
 S_G='zr_slate'
@@ -145,22 +148,27 @@ for e,s in((WE,1),(EE,-1)):
 # ---- 남쪽: 가장자리 밖으로 나온 베이지색 골판 지붕
 SY0=-247.4;                                                          # 지붕은 승강장 끝보다 먼저 끝난다(사진)
 eL,eR=sh(WE,-.75),sh(EE,.75);cL,cR=sh(WE,2.9),sh(EE,-2.9)
-for e,c_ in((eL,cL),(eR,cR)):rib('zr_tan',e,c_,SY0,YD,Z0+CE-.12,Z0+CE+.22,.2,n=(0,0,-1),uvm=1.6)
-rib('zr_tan',cL,cR,SY0,YD,Z0+CE+.22,Z0+CE+.22,.2,n=(0,0,-1),uvm=1.6)
-for e,s in((eL,-1),(eR,1)):rib('zr_cream',e,e,SY0,YD,Z0+CE-.16,Z0+CE+.10,.4,n=(s,0,0));rib('zr_tan',e,M15,SY0,YD,Z0+CE+.08,Z0+CE+.55,None,n=(0,0,1),uvm=1.6)
+for e,c_ in((eL,cL),(eR,cR)):rib('zr_tan',e,c_,SY0,YD,Z0+SE,Z0+SC,.2,n=(0,0,-1),uvm=1.6)
+rib('zr_tan',cL,cR,SY0,YD,Z0+SC,Z0+SC,.2,n=(0,0,-1),uvm=1.6)
+for e,s in((eL,-1),(eR,1)):rib('zr_cream',e,e,SY0,YD,Z0+SE-.04,Z0+SE+.14,.4,n=(s,0,0))
+for e,c_ in((eL,cL),(eR,cR)):rib('zr_tan',e,c_,SY0,YD,Z0+SE+.14,Z0+SC+.14,None,n=(0,0,1),uvm=1.6)
+rib('zr_tan',cL,cR,SY0,YD,Z0+SC+.14,Z0+SC+.14,None,n=(0,0,1),uvm=1.6)
 COLS=[-192.0-9.7*i for i in range(6)]
 for y in COLS+[SY0+.4]:
-    l,r=float(eL(y)),float(eR(y));a,b=float(cL(y)),float(cR(y));bar('zr_cream',(a,y,Z0+CE+.10),(b,y,Z0+CE+.10),.16,.22);bar('zr_cream',(l+.1,y,Z0+CE-.16),(a,y,Z0+CE+.10),.12,.14);bar('zr_cream',(b,y,Z0+CE+.10),(r-.1,y,Z0+CE-.16),.12,.14)
+    l,r=float(eL(y)),float(eR(y));a,b=float(cL(y)),float(cR(y));bar('zr_cream',(a,y,Z0+SC-.12),(b,y,Z0+SC-.12),.16,.22);bar('zr_cream',(l+.1,y,Z0+SE-.07),(a,y,Z0+SC-.12),.12,.14);bar('zr_cream',(b,y,Z0+SC-.12),(r-.1,y,Z0+SE-.07),.12,.14)
 for f in(cL,cR):
-    for a,b in zip([SY0]+COLS[::-1],COLS[::-1]+[YD]):bar('zr_cream',(float(f(a)),a,Z0+CE+.08),(float(f(b)),b,Z0+CE+.08),.12,.2)
+    for a,b in zip([SY0]+COLS[::-1],COLS[::-1]+[YD]):bar('zr_cream',(float(f(a)),a,Z0+SC-.14),(float(f(b)),b,Z0+SC-.14),.12,.2)
 for y in COLS:
     if y>SY0:[hcol(float(e(y))+o_,y,s) for e,o_,s in((WE,2.35,-1),(EE,-2.45,1))]
-B.quad('zr_white',(float(eR(YD)),YD+.02,Z0+CE-.1),(float(eL(YD)-eR(YD)),0,0),(0,0,SLB-Z0-CE+.1),res=.3);bg(1);B.quad('zr_louv',(float(W0(YD)),YD-.05,SLB-.3),(float(E0(YD)-W0(YD)),0,0),(0,0,7.5),res=.8,uvm=7);bg(0)
+B.quad('zr_white',(float(eR(YD)),YD+.02,Z0+SC-.1),(float(eL(YD)-eR(YD)),0,0),(0,0,SLB-Z0-SC+.1),res=.3);bg(1);B.quad('zr_louv',(float(W0(YD)),YD-.05,SLB-.3),(float(E0(YD)-W0(YD)),0,0),(0,0,7.5),res=.8,uvm=7);bg(0)
 # ---- 북쪽: 낮은 옛 골판 지붕
-NY=(YN+.05,PY1+.8);o1,o2=sh(WE,-.25),sh(EE,.25);rib('zr_oldr',o1,o2,*NY,Z0+CN,Z0+CN,.2,n=(0,0,-1),uvm=1.6);rib('zr_oldr',o1,o2,*NY,Z0+CN+.12,Z0+CN+.12,None)
-for e,s in((o1,-1),(o2,1)):rib('zr_iron',e,e,*NY,Z0+CN-.1,Z0+CN+.14,.4,n=(s,0,0));rib('zr_iron',e,e,*NY,Z0+CN-.1,Z0+CN+.14,.4,n=(-s,0,0))
-for y in np.arange(NY[0]+.3,NY[1],2.9):l,r=float(o1(y))+.05,float(o2(y))-.05;bar('zr_iron',(l,y,Z0+CN-.12),(r,y,Z0+CN-.12),.12,.2)
-for o_ in(-2.2,-1.,1.,2.2):along(fx(o_),'zr_cream',np.linspace(NY[0],NY[1],7),Z0+CN-.0,.07,.12)
+NY=(YN+.05,50.);o1,o2=sh(WE,.05),sh(EE,-.05);v1,v2=sh(WE,1.2),sh(EE,-1.2)       # 처마·골·마루 높이와 끝 위치는 점군으로 계산
+for a_,b_,za,zb in((o1,v1,CNE,CN),(v1,M15,CN,CNM),(M15,v2,CNM,CN),(v2,o2,CN,CNE)):rib('zr_oldr',a_,b_,*NY,Z0+za,Z0+zb,.2,n=(0,0,-1),uvm=1.6);rib('zr_oldr',a_,b_,*NY,Z0+za+.12,Z0+zb+.12,None)
+for e,s in((o1,-1),(o2,1)):rib('zr_iron',e,e,*NY,Z0+CNE-.1,Z0+CNE+.14,.4,n=(s,0,0));rib('zr_iron',e,e,*NY,Z0+CNE-.1,Z0+CNE+.14,.4,n=(-s,0,0))
+for y in list(np.arange(NY[0]+.3,NY[1]-.6,2.9))+[NY[1]-.07]:
+    Q=[(o1,CNE,.05),(v1,CN,0),(M15,CNM,0),(v2,CN,0),(o2,CNE,-.05)]
+    for (a_,za,da),(b_,zb,db) in zip(Q,Q[1:]):bar('zr_iron',(float(a_(y))+da,y,Z0+za-.12),(float(b_(y))+db,y,Z0+zb-.12),.12,.2)
+for f_,z_ in((v1,CN),(v2,CN),(M15,CNM)):along(f_,'zr_cream',np.linspace(NY[0],NY[1],7),Z0+z_-.0,.07,.12)
 B.quad('zr_iron',(float(W0(YN)),YN+.03,SLB-.95),(float(E0(YN)-W0(YN)),0,0),(0,0,2.6),res=.8) if 0 else B.quad('zr_iron',(float(E0(YN)),YN+.03,SLB-.95),(float(W0(YN)-E0(YN)),0,0),(0,0,2.6),res=.8)
 RAISEDZ=[(Z0,False,strip(WE,EE,PY0,PY1)),(Z0,True,HD)]
 for k in SBS:southbox(SBS[k],'zr_white',True)

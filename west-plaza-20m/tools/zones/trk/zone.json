@@ -1,0 +1,30 @@
+{
+ "name": "z_train_keio",
+ "title": "게이오선 2번선에 서 있는 열차",
+ "floor": -4.78,
+ "levels": [
+  -4.78
+ ],
+ "ceil": 3.6,
+ "height": 0.1,
+ "mat_level": {},
+ "ceil_of": {},
+ "seeds": [],
+ "route": [],
+ "env": [
+  -125.012,
+  48.14,
+  -2.58
+ ],
+ "train": {
+  "path": "keio2",
+  "style": "keio",
+  "cars": 10,
+  "heading": "S",
+  "open": 1,
+  "no_from": "N",
+  "around": [
+   "keio_b2"
+  ]
+ }
+}

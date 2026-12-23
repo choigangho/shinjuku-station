@@ -2,6 +2,7 @@
 M15=mid(WE,EE);DR=lambda y:(lambda g:np.array([g,1.])/np.hypot(g,1))(float(TC['16'](y,1)+TC['15'](y,1))/2)     # 승강장이 뻗은 방향
 def hang_(kN,kS,x,y,w,h,z,t=.10,mat='zp_lit',d=None,top=None,case='zp_dark',PE=(WE,EE)):
     """천장에 매단 양면 간판. kS는 남쪽(또는 d 반대쪽)에서 본 면"""
+    if y>dict(((id(WE3),RN3),(id(WE4),RN4),(id(WE5),RN5))).get(id(PE[0]),1e3)-.6:return                       # 지붕이 없는 곳에는 매달 수 없다
     d=DR(y) if d is None else np.array(d,float);F=PR.Fr(B,(x,y),-d,Z0+z);F.box(case,-w/2-.03,w/2+.03,-t/2,t/2,-.03,h+.03,'xXyYzZ')
     if kS:pic(F,kS,0,-t/2-.004,0,w,h,mat)
     if kN:G=PR.Fr(B,(x,y),d,Z0+z);pic(G,kN,0,-t/2-.004,0,w,h,mat)
@@ -25,7 +26,7 @@ for y in(49.,79.5,119.,152.,200.,225.):
     hang('sta','sta2',c,y+8,1.9,.475,2.8,.12,d=(-d[1],d[0]),PE=PF2);hang('ex_s','ex_n',c,y+13,4.2,.34,2.9,PE=PF2) if y in(49.,119.,200.) else None;hang('clock','clock',c,y+4,.52,.52,3.05,.12,PE=PF2)
 # 기둥에 붙은 것
 def coldress(WE,EE,ys,oc,hira='hira',rnd=False):
-    CX=[]
+    CX=[];hb_=min(3.8,prof_(WE).hb)
     for i,y in enumerate(ys):
         c=float(mid(WE,EE)(y));h=half(WE,EE,y)-.35-oc
         for j,x in enumerate((c-h,c+h) if y<230 else (c-1.5,c+1.5)):
@@ -39,9 +40,9 @@ def coldress(WE,EE,ys,oc,hira='hira',rnd=False):
             F=PR.Fr(B,(x+s*.22,y),(0,-1),Z0);F.box('zp_ymark' if i%2 else 'zp_steel',-.07,.07,-.10,.10,1.55,1.85,'xXyYzZ')
             F=PR.Fr(B,(x+s*.24,y),(0,-1),Z0);F.box('zp_white',-.12,.12,-.012,.012,2.1,2.56,'xXzZ');pic(F,'emg',0,-.014,2.1,.24,.46);pic(PR.Fr(B,(x+s*.24,y),(0,1),Z0),'emg',0,-.014,2.1,.24,.46)
             if i%2:
-                q=Z0+3.80;B.lathe('zp_white',x-s*.35,y+.6,[(.09,q),(.10,q-.10),(.13,q-.22),(.13,q-.23),(.02,q-.21)],14)             # 스피커
-            else:PR.cctv(B,x-s*.3,y-.7,Z0+3.80)
-            if i%3==j:B.tube('zp_steel',[(x-s*.12,y+.19,Z0+.05),(x-s*.12,y+.19,Z0+3.8)],.03,8);B.tube('zp_steel',[(x-s*.03,y+.19,Z0+1.9),(x-s*.03,y+.19,Z0+3.8)],.018,8)
+                q=Z0+hb_;B.lathe('zp_white',x-s*.35,y+.6,[(.09,q),(.10,q-.10),(.13,q-.22),(.13,q-.23),(.02,q-.21)],14)             # 스피커
+            else:PR.cctv(B,x-s*.3,y-.7,Z0+hb_)
+            if i%3==j:B.tube('zp_steel',[(x-s*.12,y+.19,Z0+.05),(x-s*.12,y+.19,Z0+hb_)],.03,8);B.tube('zp_steel',[(x-s*.03,y+.19,Z0+1.9),(x-s*.03,y+.19,Z0+hb_)],.018,8)
 coldress(WE,EE,COLY,2.55);coldress(WE2,EE2,COLY2,2.05)
 # 서쪽 벽의 광고판: 창 아래 작은 것, 북쪽은 큰 것과 비추는 등
 for i,y in enumerate(np.arange(35.4,WY1,9.56)):
@@ -97,8 +98,8 @@ def fence(P,h=1.15,pic_=None):
         for i in range(int(L/.13)):p=a+(b-a)*(i+.5)/int(L/.13);bar('zp_white',(*p,Z0+.12),(*p,Z0+h),.012,.012)
         ccl([a,b],Z0,Z0+2.4)
 cr=lambda y,o0=.2,o1=.2:[(float(WE(y))+o0,y),(float(EE(y))-o1,y)]
-fence([(float(WE(PY0)),PY0),(-54.72-.18,PY0+.0)]);fence([(-50.5+.0,PY0),(float(EE(PY0)),PY0)]);fence([(-54.9,PY0),(-50.5,PY0)])
-for x in(-57.2,-48.6):F=PR.Fr(B,(x,PY0+.03),(0,1),Z0);pic(F,'danger',0,-.03,.45,.8,.47)
+if not SOUTH:fence([(float(WE(PY0)),PY0),(-54.72-.18,PY0+.0)]);fence([(-50.5+.0,PY0),(float(EE(PY0)),PY0)]);fence([(-54.9,PY0),(-50.5,PY0)])
+for x in(() if SOUTH else (-57.2,-48.6)):F=PR.Fr(B,(x,PY0+.03),(0,1),Z0);pic(F,'danger',0,-.03,.45,.8,.47)
 Yf=np.r_[np.arange(209.,PY1-1,3.),PY1];fence(np.c_[WE(Yf)+1.5,Yf]);Yg=np.r_[np.arange(227.,PY1-1,3.),PY1];fence(np.c_[EE(Yg)-1.5,Yg]);fence([(float(WE(209)),209.),(float(WE(209))+1.5,209.)]);fence([(float(EE(227)),227.),(float(EE(227))-1.5,227.)])
 SOLIDZ+=[np.array(orient(strip(WE,sh(WE,1.5),209.,PY1-.02)).exterior.coords[:-1]),np.array(orient(strip(sh(EE,-1.5),EE,227.,PY1-.02)).exterior.coords[:-1])]
 a,b=np.array([float(WE(PY1)),PY1]),np.array([float(EE(PY1)),PY1]);F=PR.Fr(B,(a+b)/2,(0,-1),Z0);w=(b-a)[0]/2;F.box('zp_white',-w,w,0,.12,0,2.5,'xXyYZ',res=.12);ccl([a,b],Z0,Z0+3);[F.quad('zp_steel',(x,-.004,0),(.02,0,0),(0,0,2.5)) for x in np.arange(-w+.7,w,.95)];pic(F,'danger',0,-.008,1.1,1.1,.65);pic(F,'nosm',1.3,-.008,1.3,.36,.45)

@@ -55,19 +55,18 @@ for sd in(-1,1):
 G=PR.Fr(B,F.p(((a+b)/2,-2.,0))[:2],-F.ey[:2],Z0);[G.quad('zp_green',(-.36,-.004,z),(.2,0,0),(0,0,.16)) for z in np.arange(.1,2.1,.32)];pic(G,'bus2',.1,-.006,1.3,.42,.25)
 for x,y in((-s*(hw+.45),-1.6),(-s*(hw+.45),5.),(-s*(hw+.45),10.)):F.box('zp_white',x-.16,x+.16,y-.16,y+.16,0,2.3,'xXyYZ',res=.12);F.box('zp_col',x-.08,x+.08,y-.08,y+.08,2.3,3.6,'xXyY');[F.box('zp_green',x-.163,x+.163,y-.163,y+.163,z,z+.17,'xXyY') for z in np.arange(.2,2.1,.4)];block(F,x-.16,x+.16,y-.16,y+.16,3.5)
 # 남쪽 끝과 북쪽 끝
-fence([(float(WE3(PY4)),PY4),(float(EE3(PY4)),PY4)])
-for x in(-21.5,):F=PR.Fr(B,(x,PY4+.03),(0,1),Z0);pic(F,'danger',0,-.03,.45,.8,.47)
-Yw=np.r_[np.arange(214.,PY5-1,3.),PY5]
-for e,s in((WE3,1),(EE3,-1)):fence(np.c_[e(Yw)+s*1.45,Yw]);fence([(float(e(214)),214.),(float(e(214))+s*1.45,214.)])
-SOLIDZ+=[np.array(orient(strip(WE3,sh(WE3,1.45),214.,PY5-.02)).exterior.coords[:-1]),np.array(orient(strip(sh(EE3,-1.45),EE3,214.,PY5-.02)).exterior.coords[:-1])]
+if not SOUTH:fence([(float(WE3(PY4)),PY4),(float(EE3(PY4)),PY4)])
+for x in(() if SOUTH else (-21.5,)):F=PR.Fr(B,(x,PY4+.03),(0,1),Z0);pic(F,'danger',0,-.03,.45,.8,.47)
+for a,b,u0,u1,h in((198.2,207.4,1.0,5.2,2.9),(185.6+5.,196.8,1.6,3.6,2.7)):                       # 울타리 너머의 관계자 건물(자리와 높이는 점군, 생김새는 추정)
+    y=(a+b)/2;d=DR(y);n=np.array([d[1],-d[0]]);B.box('zp_wall',(float(WE3(y))+(u0+u1)/2,y,Z0),n*(u1-u0)/2,d*(b-a)/2,h,res=.25,uvm=3.2);B.box('zp_dark',(float(WE3(y))+(u0+u1)/2,y,Z0+h),n*((u1-u0)/2+.08),d*((b-a)/2+.08),.10,res=.4)
 x0,x1=float(WE3(PY5)),float(EE3(PY5));F=PR.Fr(B,((x0+x1)/2,PY5),(0,-1),Z0);w=(x1-x0)/2;F.box('zp_white',-w,w,0,.12,0,2.5,'xXyYZ',res=.12);ccl([(x0,PY5),(x1,PY5)],Z0,Z0+3);[F.quad('zp_steel',(x,-.004,0),(.02,0,0),(0,0,2.5)) for x in np.arange(-w+.7,w,.95)];pic(F,'danger',0,-.008,1.1,1.1,.65)
 # 의자, 노선도판, 자판기, 쓰레기통
 _m=M15;M15=M11
-for y in(56.5,86.,132.,162.,203.):bench(y)
-ttable(152.5);ttable(193.);M15=_m
-furn('vending_white',float(M11(80.))-.0,79.25,0,1,1.2,.85) if 0 else None;furn('bins_3',float(M11(124.)),123.4,0,1,1.3,.6);furn('vending_red',float(M11(209)),207.6,0,-1,1.2,.85);furn('vending_white',float(M11(209)),208.6,0,1,1.2,.85)
+for y in(56.5,86.,132.,162.):bench(y)
+ttable(152.5);M15=_m
+furn('vending_white',float(M11(80.))-.0,79.25,0,1,1.2,.85) if 0 else None;furn('bins_3',float(M11(124.)),123.4,0,1,1.3,.6)
 # 바닥 표시
-for y in np.arange(46.,210.,5.):
+for y in np.arange(46.,186.,5.):
     for m,e,s in(('A',WE3,1),('C',EE3,-1)):
         for q in(-.55,.55,-1.0,1.0):
             w=2.6 if abs(q)<.8 else 2.2;P=Polygon([(float(e(y+q))+s*a,y+q+b) for a,b in((1.55,0),(w,0),(w,.05),(1.55,.05))]).buffer(0).difference(ALLH3.buffer(.2))

@@ -17,6 +17,7 @@ print('통로 넓이',round(FLR.area),'조각',len(polys(OUT)))
 IN_=unary_union([SH,CC,bx(*GS,1.4,1.55),bx(*GN,1.4,1.55)]);dark=FLR.difference(IN_);CSTR=LineString(E9C).buffer(.95,cap_style=2,join_style=2).difference(bx(U0,US,VE_,VW+.4))
 rf('zsf_dark',dark.difference(CSTR),0,True,.14,2.4,True);rf('zsf_strip',CSTR.intersection(FLR),0,True,.14,3.,True);rf('zsf_ptile',FLR.intersection(IN_),0,True,.13,3.,True)
 CO=unary_union([COR,ALC]).difference(PAS);CR=OUT.difference(EL).difference(CO);rf('zsf_ceil',CR.intersection(bx(-200,UCH,-20,20)),CS,False,.16,2.7);rf('zsf_ceil',CR.intersection(bx(UCH,300,-20,20)),CN,False,.16,2.7);rf('zsf_rib',COR.difference(PAS),CN,False,.16,1.7);rf('zsf_ceil',ALC.difference(COR),CN,False,.16,2.7)
+for g_ in polys(unary_union([bx(-12.,8.9,1.46,1.64),bx(101.,166.,1.46,1.64)]).difference(OUT)):h_=hc(g_.centroid.x);rf('zsf_ceil',g_,h_,False,.16,2.7);rf('zsf_metal',g_,.004,True,.16,2.7)          # 유리 칸막이가 선 10cm 틈의 천장과 문틀 바닥(빠져서 밖이 비쳤음)
 wq('zsf_metal',[(UCH,VE_,CS),(UCH,VW,CS),(UCH,VW,CN),(UCH,VE_,CN)][::-1],res=.15)
 for u in np.arange(U0+1.2,US-.5,2.4):q4('zsf_line',[W3(u-.03,VE_+.02,.004),W3(u+.03,VE_+.02,.004),W3(u+.03,VW-1.5,.004),W3(u-.03,VW-1.5,.004)],res=.2)          # 가로 흰 줄(사진: 2.4m 간격)
 # ---------- 벽
@@ -75,7 +76,7 @@ for a,b in bwalls(OUT):
         if abs(v-1.5)<.02:
             if u>100:
                 l,r=sorted((p[0],q[0]))
-                if l<136.4:bwall((min(r,136.5),1.5),(l,1.5),h,'zsf_wall',2.4)
+                if l<136.4:bwall((l,1.5),(min(r,136.5),1.5),h,'zsf_wall',2.4)
                 if u>160:bwall(p,q,h,'zsf_wall',2.4)
             continue
         if abs(u-101)<.02:                                                                      # 에스컬레이터가 내려가는 빈 칸 쪽

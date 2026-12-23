@@ -62,7 +62,7 @@ pic(S_[0][0],'timet',0,-.006,1.0,1.5,1.0)
 F,w,D_=room5(153.72,156.3,-1.45,2.05);F.box('zp_white',-w,w,0,D_,0,2.7,'xXyYZ',res=.13);block(F,-w,w,0,D_,3.);q=SOLIDZ.pop();SOLIDZ.append(np.concatenate([[a+(b-a)*i/n_ for i in range(n_)] for a,b in zip(q,np.roll(q,-1,0)) for n_ in(8 if np.hypot(*(b-a))<5 else 7,)]))
 S_=faces(F,w,D_);[seams5(G,h,2.7,.9) for G,h in S_];G,h=S_[1];pic(G,'noti',.6,-.006,1.0,.8,.8);pic(G,'nosm',-.6,-.006,1.3,.4,.5);pic(S_[0][0],'ad5',0,-.006,1.2,2.1,1.30)
 # 양 끝
-fence([(float(WE5(PY8)),PY8),(float(EE5(PY8)),PY8)]);F=PR.Fr(B,(float(M5(PY8)),PY8+.03),(0,1),Z0);pic(F,'danger',0,-.03,.45,.8,.47)
+if not SOUTH:fence([(float(WE5(PY8)),PY8),(float(EE5(PY8)),PY8)]);F=PR.Fr(B,(float(M5(PY8)),PY8+.03),(0,1),Z0);pic(F,'danger',0,-.03,.45,.8,.47)
 fence([(float(WE5(PY9)),PY9),(float(EE5(PY9)),PY9)]);F=PR.Fr(B,(float(M5(PY9)),PY9-.03),(0,-1),Z0);pic(F,'danger',0,-.03,.45,.8,.47)
 # 의자, 시각표, 자판기
 def bench5(y,x0=0.):

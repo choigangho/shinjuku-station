@@ -2,7 +2,7 @@
 import sys,os
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))
 import numpy as np
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw,ImageFilter
 from tex import bold,text,arrow,save,noise,nrm,G,FONT,O
 from tex3 import land
 W_=H_=4096
@@ -68,6 +68,19 @@ def evglass(n=512):
     for x,w,c in((60,26,(92,104,104)),(150,10,(60,68,70)),(190,14,(170,180,178)),(300,14,(170,180,178)),(350,10,(60,68,70)),(430,26,(92,104,104))):d.rectangle([x,0,x+w,n],fill=c)
     for y,w in((40,22),(210,16),(380,18)):d.rectangle([0,y,n,y+w],fill=(98,112,110));d.line([0,y,n,y],fill=(176,188,184),width=3)
     d.line([80,60,440,210],fill=(104,118,116),width=14);d.polygon([(0,0),(90,0),(0,300)],fill=(176,190,184));d.polygon([(330,n),(420,n),(n,120),(n,20)],fill=(136,150,146));save('zs_evg',np.asarray(im).astype(float)+noise(n,20)[...,None]*2)
+def ticketwin(w=1024,h=704):
+    """표 파는 창구의 유리창 하나: 밝은 안쪽 벽, 뒤쪽 서류장, 직원 쪽 화면의 뒷모습, 유리의 말하는 구멍. 모두 지어낸 것(추정)"""
+    im=Image.new('RGB',(w,h),(214,216,208));d=ImageDraw.Draw(im);r=np.random.default_rng(12)
+    d.rectangle([0,0,w,70],fill=(236,238,232));[d.rectangle([90+i*300,18,290+i*300,40],fill=(255,255,250)) for i in range(3)]
+    for i in range(5):                                                                     # 뒤쪽 서류장과 문
+        x=30+i*196;d.rectangle([x,150,x+180,h],fill=(188,192,188),outline=(150,154,150),width=3);[d.rectangle([x+14,170+j*92,x+166,170+j*92+78],fill=(200,204,200),outline=(160,164,160),width=2) or d.rectangle([x+74,200+j*92,x+106,208+j*92],fill=(120,124,122)) for j in range(6)]
+    d.rectangle([600,96,790,h],fill=(226,226,216),outline=(160,160,150),width=4);d.ellipse([616,400,640,424],fill=(120,120,116));d.rectangle([70,92,250,140],fill=(250,250,246),outline=(140,140,140),width=2);[d.line([84,104+i*12,236,104+i*12],fill=(130,134,140),width=3) for i in range(3)]
+    im=im.filter(ImageFilter.GaussianBlur(3));d=ImageDraw.Draw(im)
+    for x in(250,770):                                                                     # 화면, 전화, 서류 받침
+        d.rectangle([x-120,380,x+120,560],fill=(44,46,50));d.rectangle([x-108,392,x+108,548],fill=(58,60,66));d.rectangle([x-24,560,x+24,610],fill=(40,42,46));d.rectangle([x-80,606,x+80,624],fill=(40,42,46));d.rectangle([x+140,540,x+230,620],fill=(236,236,230),outline=(150,150,150),width=2)
+    d.rectangle([0,620,w,h],fill=(168,150,124));d.rectangle([0,612,w,624],fill=(206,190,164))
+    for x in(250,770):[d.ellipse([x+dx*22-6,300+dy*22-6,x+dx*22+6,300+dy*22+6],fill=(120,126,126)) for dx in range(-2,3) for dy in range(-2,3) if dx*dx+dy*dy<6];d.rectangle([x-110,640,x+110,h],fill=(70,72,74))
+    o=Image.new('RGB',(w,h),(255,255,255));q=ImageDraw.Draw(o);m=Image.new('L',(w,h),0);q=ImageDraw.Draw(m);q.polygon([(120,0),(330,0),(60,h),(0,h),(0,300)],fill=34);q.polygon([(640,0),(700,0),(430,h),(370,h)],fill=24);im.paste(o,(0,0),m);d=ImageDraw.Draw(im);d.rectangle([w//2-7,0,w//2+7,h],fill=(150,154,152));save('zs_win',np.asarray(im))
 def atlas():
     im=Image.new('RGB',(W_,H_),(240,240,236));d=ImageDraw.Draw(im);r=np.random.default_rng(8)
     B=lambda k:[round(q) for q in(AZ[k][0]*W_,AZ[k][1]*H_,(AZ[k][2]-AZ[k][0])*W_,(AZ[k][3]-AZ[k][1])*H_)]
@@ -155,4 +168,4 @@ if __name__=='__main__':
     if len(sys.argv)<2:
         tiles('zs_tile',(206,208,200),10,.40,2000,2.4,.7);deco();pave();tiles('zs_stone',(176,162,136),8,.60,2048,7.,.8,joint=3,jc=(96,88,76));tiles('zs_stoned',(92,90,86),8,.60,2048,4.,.8,joint=3,jc=(60,58,54));tiles('zs_walk',(168,164,158),12,.30,2040,5.,1.2)
         panel('zs_ceil',(196,192,176),2,2,.012);rib('zs_rib',15,(190,184,162));panel('zs_ceild',(112,112,110),2,1,.010,dark=.35);panel('zs_wall',(214,215,212),2,1,.0035,dark=.5);panel('zs_cream',(216,208,180),1,3,.004,dark=.55);panel('zs_mint',(190,206,196),1,2,.006,dark=.45);panel('zs_shaftc',(206,206,190),1,10,.006,dark=.72);sky();evglass()
-    atlas();print('그림 완료')
+    atlas();ticketwin();print('그림 완료')

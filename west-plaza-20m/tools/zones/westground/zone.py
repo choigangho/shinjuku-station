@@ -232,7 +232,9 @@ def grey(F,z0,z1,n,bay=2.5):
     F.box('zg_finl',0,F.L,0,.2,z1,38.4,'ftb')
 SF,SW,SE=Face(SB[2],SB[1]),Face(SB[1],SB[0]),Face((-142,-22),SB[2]) if 0 else Face((-114.6,121),SB[2])
 for F in(SF,SW):grey(F,14.6,36.4,6)
-g1=Face(SB[0],(-142.,-22.));grey(g1,14.6,36.4,6);SE2=Face((-114.6,121.),(-118.2,149.7));SE.q('zg_b3',0,SE.L,6.,38.2,.02,res=.5,uv=(0,0,1.6,2))
+g1=Face(SB[0],(-142.,-22.));grey(g1,14.6,36.4,6);SE2=Face((-114.6,121.),(-118.2,149.7));
+sys.path.insert(0,ZDIR+'/..');import inside as INS                               # 역 안으로 들어오는 배경 벽을 자름
+for t0,t1,zl in INS.split((-114.6,121.),SB[2],6.,(28.7,3.6)):SE.q('zg_b3',t0*SE.L,t1*SE.L,zl,38.2,.02,res=.5,uv=(0,0,1.6,2))
 for F,k in((SF,6),(SW,1)):
     n=max(1,int(round(F.L/6.)));bw=F.L/n
     for i in range(n):
@@ -323,14 +325,14 @@ def wallpoly(mat,R,zmin,um,vm,z00,off_=0.,flat_=.35):
     n/=l
     if abs(n[2])>flat_:return roofpoly('zg_roofd',R,zmin)
     d=np.array([-n[1],n[0]])/np.hypot(n[0],n[1]);o=r[0,:2];K=[np.c_[(np.array(q)[:,:2]-o)@d,np.array(q)[:,2]] for q in R]
-    for p in polys(Polygon(K[0],K[1:]).buffer(0).intersection(box(-999,zmin,999,999))):
+    for p in polys(INS.cutwall(Polygon(K[0],K[1:]).buffer(0).intersection(box(-999,zmin,999,999)),o,d,n)):
         v,f=tri(orient(p));V=np.c_[o+v[:,:1]*d+n[:2]*off_,v[:,1]];nn=np.r_[n[:2]/np.hypot(*n[:2]),0]
         if abs(n[2])>.02:nn=n;V[:,:2]=o+v[:,:1]*d-(v[:,1:2]-r[0,2])*n[2]/np.hypot(*n[:2])*n[:2]/np.hypot(*n[:2])
         B.addfix(mat,V,np.tile(nn,(len(V),1)),np.c_[v[:,0]/um,-(v[:,1]-z00)/vm],f)
 def roofpoly(mat,R,zmin=-99):
     r=np.array(R[0])
     if r[:,2].max()<zmin:return
-    for p in polys(Polygon(r[:,:2],[np.array(q)[:,:2] for q in R[1:]]).buffer(0)):
+    for p in polys(INS.cutroof(Polygon(r[:,:2],[np.array(q)[:,:2] for q in R[1:]]).buffer(0),r[:,2].max())):
         A_=np.c_[r[:,:2]-r[0,:2],np.ones(len(r))];k=np.linalg.lstsq(A_,r[:,2],rcond=None)[0];v,f=tri(orient(p));B.addfix(mat,np.c_[v,(v-r[0,:2])@k[:2]+k[2]],np.tile([0,0,1.],(len(v),1)),v/8.,f)
 for b in BG:
     i=int(b['id']) if b['id'].isdigit() else 0;zmin,m,um,vm,z00=5.5,f'zg_b{i%5}',(24.,22.,28.,18.,24.)[i%5],(22.,21.,24.,22.,22.)[i%5],7.

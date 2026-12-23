@@ -55,6 +55,6 @@ def southbox(SB,wm='zp_wall',south=False):
     if not JOIN:F.box('zp_shut',-L/2,L/2,.0,.03,0,3.2,'y',res=.12);ccl([E0,E1],Z0,Z0+3.3);pic(F,'noti',-.0,-.01,.9,1.4,1.4)
     if south:F,L=side(T0,T1);wpoly(F,wm,box(-L/2,0,L/2,6.2),0,3.2,.14)          # 남쪽 끝 막음(승강장이 더 남쪽까지 이어짐)
     ccl([E1,T1,T0,E0],Z0,Z0+6);SOLIDZ.append(np.array(c) if not JOIN else np.concatenate([[a_+(b_-a_)*i/20 for i in range(20)] for a_,b_ in zip(c,np.roll(np.array(c),-1,0))]))      # 트인 입구가 밀어 보기 검사에 걸리지 않게 잘게 나눔
-for g_ in(SB,SB2,SB3,SB4):southbox(g_,south=True)
+for _b in(SB,SB2,SB3,SB4):southbox(_b,south=bool(SOUTH))
 southbox(SB5,'zp_white',True)
 json.dump({k:dict(o=[float(q) for q in v[0]],d=[float(q) for q in v[1]/np.hypot(*v[1])],hw=v[2],L=float(YL+15*T_+.25)) for k,v in STR.items()},open(os.environ.get('WORK','/tmp/w')+'/stairs.json','w'))

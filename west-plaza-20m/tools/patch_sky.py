@@ -6,4 +6,6 @@ s=next(s for s in json.load(open(D+'/z_westground.json'))['surfaces'] if s['name
 b=bytearray(open(D+'/z_westground.bin','rb').read());o,n=s['v'];v=np.frombuffer(bytes(b[o:o+n]),'<f4').reshape(-1,3).copy()
 c=(v.min(0)+v.max(0))/2;r=(v[:,0].max()-v[:,0].min())/2;k=R/r
 v[:,0]=(v[:,0]-c[0])*k+cx+120;v[:,2]=(v[:,2]-c[2])*k-(cy-200);v[:,1]*=k
+# 신주쿠산초메역(지하, 가운데에서 동쪽으로 약 680m)이 돔의 아랫단을 지나므로 그쪽 아랫단만 높이 -2m로 접어 올린다. 안 그러면 승강장 끝에 하늘이 비친다
+az=np.degrees(np.arctan2(200-v[:,2]-cy,v[:,0]-120-cx));v[(v[:,1]<0)&(az>6)&(az<29),1]=-2.
 b[o:o+n]=v.astype('<f4').tobytes();open(D+'/z_westground.bin','wb').write(b);print('하늘 반지름 %.0f -> %.0f, 가운데 지도 (%.0f, %.0f)'%(r,R,cx,cy))

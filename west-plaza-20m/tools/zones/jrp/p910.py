@@ -86,18 +86,20 @@ for s in(-1,1):
     G=PR.Fr(B,W2p(F,s*(hw+WT),5.1),s*F.ex[:2],Z0);[G.quad('zp_green',(x,-.005,.86),(.28,0,0),(0,0,.14)) for x in np.arange(-4.9,4.9,.62)];pic(G,'ad4',-1.5,-.006,.18,1.05,.65)
 # 양 끝
 a=np.array(SB4.exterior.coords[:-1]);E0,E1,T1,T0=a
-fence([(float(WE4(PY6)),PY6),(E0[0],PY6)]);fence([(E1[0],PY6),(float(EE4(PY6)),PY6)])
-Yw=np.r_[np.arange(196.,PY7-1,3.),PY7]
-for e,s in((WE4,1),(EE4,-1)):fence(np.c_[e(Yw)+s*1.05,Yw]);fence([(float(e(196)),196.),(float(e(196))+s*1.05,196.)])
-SOLIDZ+=[np.array(orient(strip(WE4,sh(WE4,1.05),196.,PY7-.02)).exterior.coords[:-1]),np.array(orient(strip(sh(EE4,-1.05),EE4,196.,PY7-.02)).exterior.coords[:-1])]
+if not SOUTH:fence([(float(WE4(PY6)),PY6),(E0[0],PY6)]);fence([(E1[0],PY6),(float(EE4(PY6)),PY6)])
+if SOUTH:                                                                # 계단 서쪽의 좁은 틈은 막는다
+    for p in(E0,T0):s_=-.1 if p is E0 else .1;fence([(float(WE4(p[1]+s_)),p[1]+s_),(p[0],p[1]+s_)])
+    SOLIDZ.append(np.array(orient(Polygon([(float(WE4(E0[1]-.1)),E0[1]-.1),(E0[0]+.02,E0[1]-.1),(T0[0]+.02,T0[1]+.1),(float(WE4(T0[1]+.1)),T0[1]+.1)])).exterior.coords[:-1]))
+for a,b,u0,u1,h in((193.,198.4,1.2,5.6,3.2),(198.6,201.6,1.2,5.6,3.95),(204.8,207.4,2.0,4.3,4.6)):                       # 울타리 너머의 관계자 건물(자리와 높이는 점군, 생김새는 추정)
+    y=(a+b)/2;d=DR(y);n=np.array([d[1],-d[0]]);B.box('zp_wall',(float(WE4(y))+(u0+u1)/2,y,Z0),n*(u1-u0)/2,d*(b-a)/2,h,res=.25,uvm=3.2);B.box('zp_dark',(float(WE4(y))+(u0+u1)/2,y,Z0+h),n*((u1-u0)/2+.08),d*((b-a)/2+.08),.10,res=.4)
 x0,x1=float(WE4(PY7)),float(EE4(PY7));F=PR.Fr(B,((x0+x1)/2,PY7),(0,-1),Z0);w=(x1-x0)/2;F.box('zp_white',-w,w,0,.12,0,2.5,'xXyYZ',res=.12);ccl([(x0,PY7),(x1,PY7)],Z0,Z0+3);[F.quad('zp_steel',(x,-.004,0),(.02,0,0),(0,0,2.5)) for x in np.arange(-w+.7,w,.95)];pic(F,'danger',0,-.008,1.1,1.1,.65)
 # 의자, 노선도판, 자판기
 _m=M15;M15=M9
-for y in(94.6,155.,165.,193.):bench(y)
+for y in(94.6,155.,165.):bench(y)
 ttable(109.6);ttable(160.5);M15=_m
-furn('vending_white',float(M9(91.6))-1.2,90.0,0,1,1.2,.85) if 0 else None;furn('bins_3',float(M9(135.8)),136.45,0,-1,1.3,.6);furn('vending_red',float(M9(187.)),186.,0,-1,1.2,.85)
+furn('vending_white',float(M9(91.6))-1.2,90.0,0,1,1.2,.85) if 0 else None;furn('bins_3',float(M9(135.8)),136.45,0,-1,1.3,.6)
 # 바닥 표시
-for y in np.arange(49.,192.,5.):
+for y in np.arange(49.,182.,5.):
     for m,e,s in(('A',WE4,1),('C',EE4,-1)):
         for q in(-.55,.55,-1.0,1.0):
             w=2.1;P=Polygon([(float(e(y+q))+s*a,y+q+b) for a,b in((1.55,0),(w,0),(w,.05),(1.55,.05))]).buffer(0).difference(ALLH4.buffer(.2))

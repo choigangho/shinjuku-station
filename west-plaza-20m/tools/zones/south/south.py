@@ -20,8 +20,12 @@ SLP=unary_union([Polygon(p) for z,sl,p in RSD if p[:,0].size and(z<-1 or (sl and
 def cutw(p):
     o=[];p=p[:-1] if np.allclose(p[0],p[-1]) else p
     for a,b in zip(p,np.roll(p,-1,0)):
-        L=np.hypot(*(b-a));k=int(L/.45)+1 if L>=.5 and SLP.intersects(Point(*((a+b)/2))) else 1;o+=[a+(b-a)*i/k for i in range(k)]
+        L=np.hypot(*(b-a));m=Ci(*((a+b)/2));k=int(L/.45)+1 if L>=.5 and (SLP.intersects(Point(*((a+b)/2))) or os.environ.get('BUS')=='1' and abs(m[0]+50.)<.2 and -78.6<m[1]<-75.) else 1;o+=[a+(b-a)*i/k for i in range(k)]
     return np.array(o+[o[0]])
+if os.environ.get('BUS')=='1':                                                            # 위층 버스터미널로 오르는 에스컬레이터 입구의 변도 잘게 나눈다
+    q=[]
+    for a,b in zip(Oo,Oo[1:]):m=Ci(*((a+b)/2));k=int(np.hypot(*(b-a))/.4)+1 if abs(m[0]+50.)<.1 and -78.5<m[1]<-75. else 1;q+=[a+(b-a)*i/k for i in range(k)]
+    Oo=np.array(q+[q[0]])
 S=[cutw(p) for p in S];ME=B.done();LAMPS[:]=[(float(l[0]),float(l[1]),float(l[2]),*l[3:]) for l in LAMPS]
 nt=sum(len(g['f']) for g in ME.values());print('삼각형',nt,'조명',len(LAMPS),'라이트맵',[round(k/4096,2) for k in B.sys],'텍셀',sum(c[2]*c[3] for c in B.charts),'넓이',round(o.area))
 print('많은 재질',sorted(((len(g['f']),k) for k,g in ME.items()),reverse=True)[:12])
