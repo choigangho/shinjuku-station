@@ -2,7 +2,8 @@
 # 평면(통로, 가게 칸, 계단, 기둥, 승강기)은 국토교통성 실내지도 B2(확인). 높이와 재질은 스트리트뷰 2020-12의 각도 계산과 눈대중. 가게의 업종은 지어낸 배치
 exec(open(os.path.join(ZDIR,'zsn_util.py')).read())
 ZA=_tx('zm_tex2',os.path.join(ZDIR,'../z_marunouchi/tex.py')).ZA
-ZU,ZUC=-2.10,.63;NS=19;ZS=-5.30;HC=3.05;ZSC=ZS+HC;OP=2.50                                   # 통로 바닥·천장(앞 구역과 같음), 계단 19단 x .168(추정), 상가 바닥, 천장 높이와 가게 앞 높이(계산)
+ZU,ZUC=-2.10,.63;NF=(12,14);NS=sum(NF);ZS=-6.42;HC=3.05;ZSC=ZS+HC;OP=2.50                 # 통로 바닥·천장(앞 구역과 같음), 계단 12단+14단 x .166(추정), 계단 아래 바닥(계산, PLATEAU), 천장 높이와 가게 앞 높이(계산)
+# 상가 바닥은 한 높이로 지은 뒤 depth.py가 PLATEAU 지하 모형의 높이대로 내린다: 계단 아래 -6.42, 큰 상가 -7.34, 서쪽 -8.33
 rs_=np.random.default_rng(2020);SP=[(c,[Polygon(r).buffer(0) for r in ps],ps) for c,ps in load('Space','B2') if len(ps[0])>3]
 _b=max((s for s in SP if s[0]=='B019' and s[1][0].contains(Point(154,325))),key=lambda s:s[1][0].area);ISL=[p for p in _b[1][1:]]
 opn=lambda g,d:g.buffer(-d,join_style=2).buffer(d,join_style=2)
@@ -20,10 +21,12 @@ COLQ=[f for f in COLP if f not in COLR];PL=PL.difference(unary_union(COLQ))
 # ---------- 두 바닥을 잇는 넓은 계단. SF: x 서→동, y 내려가는 쪽
 T0,T1,B1_,B0_=np.array([134.4,297.1]),np.array([141.8,293.6]),np.array([144.2,298.4]),np.array([136.8,302.0])
 _s=next(s for s in SP if s[0]=='B021' and s[1][0].contains(Point(139,298)))[2][0];_s=_s[:4];T0,B0_,B1_,T1=_s
+TD,LD=.30,1.25;_u=(B0_+B1_-T0-T1)/2;_l=np.hypot(*_u);_u/=_l;_k=(TD*(NS-2)+LD-_l)/2;T0,T1,B0_,B1_=T0-_u*_k,T1-_u*_k,B0_+_u*_k,B1_+_u*_k      # 디딤판 .30, 계단참 1.25(PLATEAU). 실내지도의 5.41m로는 이 깊이를 내려갈 수 없어 위아래로 같은 만큼 늘임
 dn=(B0_+B1_-T0-T1)/2;SL=np.hypot(*dn);SF=PR.Fr(B,(T0+T1)/2,-dn/SL,ZU);SW=np.hypot(*(T1-T0))/2;PS=lambda x,y,z:SF.p((x,y,z))
 sfc=lambda p:np.array([(np.array(p)-SF.o[:2])@SF.ex[:2],(np.array(p)-SF.o[:2])@SF.ey[:2]])
 ESC=[np.array([sfc(p) for p in s[2][0][:4]]) for s in SP if s[0]=='B023' and 130<s[2][0][:,0].mean()<148 and s[2][0][:,1].mean()<305];ESC=sorted(((e[:,0].min(),e[:,0].max(),e[:,1].min(),e[:,1].max()) for e in ESC))
-XL,XR=ESC[0][0]-.02,ESC[1][1]+.02;SE=max(e[3] for e in ESC);DZ=ZS-ZU;RS_=-DZ/NS;TR_=SL/(NS-1)
+XL,XR=ESC[0][0]-.02,ESC[1][1]+.02;SE=max(e[3] for e in ESC);DZ=ZS-ZU;RS_=-DZ/NS;YR=[TD*i for i in range(NF[0])]+[TD*(NF[0]-1)+LD+TD*i for i in range(NF[1])]      # YR: 단마다 앞 모서리의 자리
+KY=[0,TD*(NF[0]-1),TD*(NF[0]-1)+LD,SL];KZ=[0,-NF[0]*RS_,-NF[0]*RS_,DZ];zz=lambda y:np.interp(y,KY,KZ)      # 계단의 기울기(계단참은 평평)
 spoly=lambda x0,x1,y0,y1:Polygon([PS(x,y,0)[:2] for x,y in((x0,y0),(x1,y0),(x1,y1),(x0,y1))])
 STP=spoly(-SW,SW,-.01,SL+.01);DIV=spoly(-.95,.95,.55,SL+.95);STRIP=spoly(XL,XR,-.02,SE)
 WALKS=WALKS.difference(DIV).difference(STP)
@@ -44,3 +47,4 @@ STR=unary_union([spoly(-12+i*2.5,-10.75+i*2.5,-20,2) for i in range(12)]);rflat(
 rflat('zmu_floor',PRO,ZU,True,(96.,293.),e_,.12,5.02,True);rflat('zmu_ceil',PRO,ZUC,False,(96.,293.),e_,.15,2.8);rflat('zsn_ceilp',PLA,ZUC,False,(134,297),e_,.15,3.)
 exec(open(os.path.join(ZDIR,'shops.py')).read())
 exec(open(os.path.join(ZDIR,'dress.py')).read())
+exec(open(os.path.join(ZDIR,'depth.py')).read())

@@ -91,17 +91,30 @@ for F,zt,H in FS.get('118',[]):
     if F.L<6:continue
     F.pan('g5',F.L*.24,min(5.,F.L*.4),min(5.,F.L*.4),zt+.5,o=.2,lit=True);F.pan('s9',F.L*.68,F.L*.55,F.L*.55/7.05,zt+.6,o=.2,lit=True);F.pan('s0',F.L*.68,F.L*.55,F.L*.55/7.05,zt+2.4,o=.2,lit=True);upper('118',F,zt+6.,H,.35,1,55)
 # ---------- 동쪽 광장 구역에 남는 두 건물의 북쪽 아래: 공사 가림벽과 가게
+def backwall(F,g,seed):
+    """골목 쪽 건물 뒷벽(추정): 콘크리트 벽, 아래 띠, 철문, 환기구, 실외기, 빗물관"""
+    c=np.random.default_rng(seed);L=F.L;F.q('zkb_side',-.03,L+.03,g-.8,g+7.,.03,res=.4,uvm=6.);F.box('zg_finl',-.03,L+.03,.03,.06,g-.8,g+.35,'ft',.4);F.box('zg_finl',-.03,L+.03,.03,.08,g+3.5,g+3.62,'ftb',.4)
+    n=max(1,int(L/4.2));w=L/n
+    for i in range(n):
+        u=(i+.5)*w;k=(i+seed)%3
+        if L<2.2:continue
+        if k==0:F.box('zg_steel',u-.5,u+.5,.03,.07,g,g+2.12,'flrt',.3);F.q('zg_shut' if seed%2 else 'zg_metal',u-.44,u+.44,g+.02,g+2.06,.085,res=.25,uvm=1.9);F.box('zg_steel',u+.30,u+.36,.09,.14,g+.95,g+1.12,'flrtb');F.box('zg_finl',u-.7,u+.7,.03,.55,g+2.35,g+2.43,'flrtb');F.box('zg_glow',u-.12,u+.12,.03,.14,g+2.2,g+2.3,'flrb')
+        elif k==1:
+            for j in range(1+int(c.integers(2))):e=u-.5+j*1.05;F.box('zg_white',e-.4,e+.4,.12,.44,g+.12,g+.76,'flrtb',.3);F.q('zkb_flou',e-.33,e+.10,g+.19,g+.69,.446,uvm=1.2);tube('zg_finl',[F.p(e+.36,.2,g+.76),F.p(e+.36,.12,g+1.2),F.p(e+.36,.12,g+3.4)],.03,6)
+        else:F.box('zg_steel',u-.45,u+.45,.03,.12,g+2.4,g+2.95,'flrtb');F.q('zkb_flou',u-.4,u+.4,g+2.45,g+2.9,.125,uvm=1.4)
+    if L>3:[tube('zg_finl',[F.p(u,.12,g+.02),F.p(u,.12,g+2.4),F.p(u,.12,g+4.6),F.p(u,.12,g+6.95)],.05,8) for u in(.35,L-.35)[:1+int(L>9)]]
 for q,(P,hor) in enumerate(((KEEP[0],True),(KEEP[1],False))):
     r=np.array(orient(P).exterior.coords);obs(P.buffer(.15,join_style=2).intersection(box(0,322,200,400)))
     for a,b in zip(r,r[1:]):
         F=Face(a,b);c=F.p(F.L/2,.8,0)[:2];g=gz(F);see=WALK.buffer(2.).contains(Point(c))
         if max(a[1],b[1])<330 or F.L<1:continue
         if hor or not see:
-            F.q('zkb_fhor' if see else 'zg_roofd',0,F.L,g-.8,g+6.4,.03,res=.3 if see else None,uv=[(0,0),(F.L/8,0),(F.L/8,-.95),(0,-.95)])
+            if see or hor:F.q('zkb_fhor' if see else 'zkb_side',-.03,F.L+.03,g-.8,g+6.4,.03,res=.3 if see else .4,uv=[(0,0),(F.L/8,0),(F.L/8,-.95),(0,-.95)])
+            else:backwall(F,g,q*100+int(abs(a[0])*7))
             if see:F.box('zg_metal',0,F.L,.0,.08,g+6.4,g+6.5,'ft');F.pan('map',F.L*.3,1.,.76,g+1.1,o=.05)
         else:
             n=max(1,int(round(F.L/4.6)));w=F.L/n
-            for i in range(n):gi=gz(F,(i+.5)*w);F.box('zg_tilef',i*w,i*w+.2,-.05,.1,gi-.6,gi+6.,'flr',.25,1.2);bay(F,i*w+.2,(i+1)*w,0.,gi,gi+4.6,'sred'[(i+q)%4],130+i);F.q('zg_tilef',i*w,(i+1)*w,gi+4.6,g+7.,0.,uvm=1.2)
+            for i in range(n):gi=gz(F,(i+.5)*w);F.box('zg_tilef',i*w,i*w+.2,-.05,.1,gi-.6,gi+6.,'flr',.25,1.2);bay(F,i*w+.2,(i+1)*w,0.,gi,gi+4.6,'sred'[(i+q)%4],130+i);F.q('zg_tilef',i*w,(i+1)*w,gi+4.6,g+7.,0.,res=.25,uvm=1.2)
 # ---------- 빈터의 초록 울타리
 lr=np.array(orient(lot).exterior.coords) if lot.geom_type=='Polygon' else np.array(orient(max(polys(lot),key=lambda p:p.area)).exterior.coords)
 for a,b in zip(lr,lr[1:]):

@@ -1,0 +1,1 @@
+{"name": "z_keiotrans", "title": "게이오 승강장과 게이오신선 사이 환승 통로", "floor": -3.88, "levels": [-3.88, -2.274, -1.15], "ceil": 2.45, "height": 1.95, "mat_level": {"zx_plat": -3.88, "zx_tl": -3.88, "zx_tm": -2.274, "zx_th": -1.15}, "ceil_of": {}, "seeds": []}

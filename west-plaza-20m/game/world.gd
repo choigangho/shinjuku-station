@@ -89,7 +89,63 @@ var cache := {}
 var zone_parts := []      # 따로 만든 구역: {inf, nodes, poly, z0, z1}. 카메라가 들어간 구역만 거울에 비친다
 var zone_now := -2
 var look := {}            # data/look.json: 구역별 빛 배율과 재질 색 맞춤(없으면 그대로)
+var lift_info := {}       # data/lift.json: 지은 높이를 실제 높이로 옮기는 표(tools/lift.py). 없으면 지은 높이 그대로
+var lift_raw := PackedByteArray()
+var lift_tex:Texture2DArray
 var parts := []           # 둘째 파일부터의 설명(keio_b2.json ...)
+func _load_lift()->void:
+	if not FileAccess.file_exists("res://data/lift.json"): return
+	lift_info=JSON.parse_string(FileAccess.get_file_as_string("res://data/lift.json")); lift_raw=_bytes("lift")
+	var nx := int(lift_info.nx); var ny := int(lift_info.ny); var im:Array[Image]=[]
+	for k in lift_info.knots.size(): im.append(Image.create_from_data(nx,ny,false,Image.FORMAT_RH,lift_raw.slice(k*nx*ny*2,(k+1)*nx*ny*2)))
+	lift_tex=Texture2DArray.new(); lift_tex.create_from_images(im)
+## 지은 자리 p가 실제 높이에 맞추어 얼마나 올라가나(m)
+func lift(p:Vector3)->float:
+	if lift_info.is_empty(): return 0.0
+	var ks:Array=lift_info.knots; var n := ks.size()
+	if p.y<=ks[0] or p.y>=ks[n-1]: return 0.0
+	var k := 0
+	while k<n-2 and p.y>=ks[k+1]: k+=1
+	var nx := int(lift_info.nx); var ny := int(lift_info.ny); var x := clampf(p.x-120.0-lift_info.x0,0.0,nx-1.001); var y := clampf(200.0-p.z-lift_info.y0,0.0,ny-1.001)
+	var i := int(x); var j := int(y); var a := x-i; var b := y-j; var r := [0.0,0.0]
+	for m in 2:
+		var o := ((k+m)*nx*ny+j*nx+i)*2
+		r[m]=lerpf(lerpf(lift_raw.decode_half(o),lift_raw.decode_half(o+2),a),lerpf(lift_raw.decode_half(o+nx*2),lift_raw.decode_half(o+nx*2+2),a),b)
+	return lerpf(r[0],r[1],(p.y-ks[k])/(ks[k+1]-ks[k]))
+func lifted(p:Vector3)->Vector3: return Vector3(p.x,p.y+lift(p),p.z)
+## 거꾸로: 실제 자리에서 지은 자리를 찾는다(거울이 어느 바닥인지 고를 때)
+func unlifted(p:Vector3)->Vector3:
+	if lift_info.is_empty(): return p
+	var lo := p.y-2.0; var hi := p.y+2.0
+	for i in 14:
+		var m := (lo+hi)/2.0
+		if m+lift(Vector3(p.x,m,p.z))<p.y: lo=m
+		else: hi=m
+	return Vector3(p.x,(lo+hi)/2.0,p.z)
+## 표의 굽은 곳에 걸친 큰 세모를 한 변 m칸으로 나눈다(lift.json의 split: [세모 번호, m])
+func _split(a:Array,sp:Array)->void:
+	var ix:PackedInt32Array=a[Mesh.ARRAY_INDEX]; var vs:PackedVector3Array=a[Mesh.ARRAY_VERTEX]; var ns:PackedVector3Array=a[Mesh.ARRAY_NORMAL]; var ua:PackedVector2Array=a[Mesh.ARRAY_TEX_UV]; var ub:PackedVector2Array=a[Mesh.ARRAY_TEX_UV2]; var cs:PackedColorArray=a[Mesh.ARRAY_COLOR]
+	for e in sp:
+		var t := int(e[0])*3; var m := int(e[1]); var A := ix[t]; var B := ix[t+1]; var C := ix[t+2]; var o := vs.size()
+		for i in m+1: for j in m+1-i:
+			var u := float(i)/m; var v := float(j)/m; var w := 1.0-u-v
+			vs.append(vs[A]*w+vs[B]*u+vs[C]*v); ns.append(ns[A]); ua.append(ua[A]*w+ua[B]*u+ua[C]*v); ub.append(ub[A]*w+ub[B]*u+ub[C]*v); cs.append(cs[A]*w+cs[B]*u+cs[C]*v)
+		var at := func(i:int,j:int)->int: return o+i*(m+1)-i*(i-1)/2+j
+		for i in m: for j in m-i:
+			ix.append_array([at.call(i,j),at.call(i+1,j),at.call(i,j+1)])
+			if j<m-i-1: ix.append_array([at.call(i+1,j),at.call(i+1,j+1),at.call(i,j+1)])
+		ix[t+1]=A; ix[t+2]=A                                      # 원래 세모는 없앤다
+	a[Mesh.ARRAY_INDEX]=ix; a[Mesh.ARRAY_VERTEX]=vs; a[Mesh.ARRAY_NORMAL]=ns; a[Mesh.ARRAY_TEX_UV]=ua; a[Mesh.ARRAY_TEX_UV2]=ub; a[Mesh.ARRAY_COLOR]=cs
+func _split_faces(cf:PackedVector3Array,sp:Array)->PackedVector3Array:
+	for e in sp:
+		var t := int(e[0])*3; var m := int(e[1]); var A := cf[t]; var B := cf[t+1]; var C := cf[t+2]; var at := func(i:int,j:int)->Vector3: return A+(B-A)*(float(i)/m)+(C-A)*(float(j)/m)
+		var first := true
+		for i in m: for j in m-i:
+			var q := [at.call(i,j),at.call(i+1,j),at.call(i,j+1)]
+			if first: first=false; for k in 3: cf[t+k]=q[k]
+			else: cf.append_array(q)
+			if j<m-i-1: cf.append_array([at.call(i+1,j),at.call(i+1,j+1),at.call(i,j+1)])
+	return cf
 func _cached(n:String,data:=false)->Texture2D:
 	if not cache.has(n): cache[n]=_tex(n,data)
 	return cache[n]
@@ -104,6 +160,7 @@ func setup(size:Vector2i,exposure:=1.28)->void:
 	var only := OS.get_environment("ZONE_ONLY")          # 시험용: 따로 만든 구역 하나만 불러오기
 	info = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json"%(only if only!="" else "plaza")))
 	if FileAccess.file_exists("res://data/look.json"): look=JSON.parse_string(FileAccess.get_file_as_string("res://data/look.json"))
+	_load_lift()
 	exposure*=float(look.get("exposure",1.0))
 	for i in 2:
 		var vp := SubViewport.new(); vp.size=size/2; vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS; vp.msaa_3d=Viewport.MSAA_DISABLED
@@ -145,14 +202,20 @@ func _load(inf:Dictionary,b:PackedByteArray,part:int,exposure:float)->void:
 		if x.has("planar"): mats[k]+=[int(x.planar),float(x.get("blur_px",0.06)),float(x.get("bump",0.03 if int(x.planar)==1 else 0.0))]
 	var zn = inf.get("zone"); var zrec := {}
 	if zn!=null: zrec={inf=inf,zone=zn,nodes=[],floors=[],ceils=[],poly=PackedVector2Array(inf.outline.map(func(v): return Vector2(v[0],v[1])))}; zone_parts.append(zrec)
+	var nm:String = zn.name if zn!=null else ("plaza" if part==0 else info.parts[part-1]); var spl:Dictionary=lift_info.get("split",{}).get(nm,{}); var si := -1
 	for s in inf.surfaces:
+		si+=1
 		if phys_only: tri_total+=int(s.i[1])/12; continue
 		var a := []; a.resize(Mesh.ARRAY_MAX)
 		a[Mesh.ARRAY_VERTEX]=cut.call(s.v).to_vector3_array(); a[Mesh.ARRAY_NORMAL]=cut.call(s.nm).to_vector3_array()
 		a[Mesh.ARRAY_TEX_UV]=cut.call(s.uv).to_vector2_array(); a[Mesh.ARRAY_TEX_UV2]=cut.call(s.uv2).to_vector2_array()
 		var cb:PackedByteArray=cut.call(s.c); var cc:=PackedColorArray(); cc.resize(int(s.n))
 		for k in int(s.n): cc[k]=Color8(cb[k*4],cb[k*4+1],cb[k*4+2])
+		if s.name=="kglasst" and not lift_info.is_empty():      # 이 셰이더를 쓰지 않는 유리는 여기서 옮긴다
+			var gv:PackedVector3Array=a[Mesh.ARRAY_VERTEX]; for k in gv.size(): gv[k]=lifted(gv[k])
+			a[Mesh.ARRAY_VERTEX]=gv
 		a[Mesh.ARRAY_COLOR]=cc; a[Mesh.ARRAY_INDEX]=cut.call(s.i).to_int32_array(); tri_total+=a[Mesh.ARRAY_INDEX].size()/3
+		if spl.has(str(si)): _split(a,spl[str(si)])
 		var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
 		var d:Array=mats[s.name]; var mt := ShaderMaterial.new(); mt.shader=sh
 		if d[0]!="" and not cache.has(d[0]): cache[d[0]]=_tex(d[0])
@@ -161,6 +224,9 @@ func _load(inf:Dictionary,b:PackedByteArray,part:int,exposure:float)->void:
 		var lt:Array=look.get("tint",{}).get(s.name,[1,1,1])
 		mt.set_shader_parameter("tint",Vector3(d[1].r*lt[0],d[1].g*lt[1],d[1].b*lt[2]))
 		_set_look(mt,s.name)
+		if lift_tex!=null:
+			var kn := PackedFloat32Array(lift_info.knots); kn.resize(24)
+			mt.set_shader_parameter("lift_tex",lift_tex); mt.set_shader_parameter("lift_k",kn); mt.set_shader_parameter("lift_n",lift_info.knots.size()); mt.set_shader_parameter("lift_box",Vector4(lift_info.x0,lift_info.y0,lift_info.nx,lift_info.ny))
 		if d.size()>2: mt.set_shader_parameter("emission",d[2])
 		if d.size()>3:
 			mt.set_shader_parameter("gloss",d[3]); mt.set_shader_parameter("f0",d[4]); mt.set_shader_parameter("env_blur",float(d[5]))
@@ -171,7 +237,7 @@ func _load(inf:Dictionary,b:PackedByteArray,part:int,exposure:float)->void:
 			elif d[6]==1: floor_mats["%s|%d"%[s.name,part]]=mt
 			else: ceil_mats["%s|%d"%[s.name,part]]=mt
 			if d[6]==1: mt.set_shader_parameter("normal_tex",_cached(d[0]+"_n",true))
-		var mi := MeshInstance3D.new(); mi.name=s.name; mi.mesh=m; mi.material_override=mt; mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mi := MeshInstance3D.new(); mi.name=s.name; mi.mesh=m; mi.material_override=mt; mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.extra_cull_margin=2.0      # 셰이더가 옮기는 만큼 여유
 		if s.name=="kglasst":                              # 난간의 초록빛 유리: 비치는 재질
 			var gm := StandardMaterial3D.new(); gm.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; gm.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; gm.albedo_color=Color(0.50,0.70,0.66,0.30); mi.material_override=gm
 		var pl:int = d[6] if d.size()>6 else 0
@@ -183,7 +249,10 @@ func _load(inf:Dictionary,b:PackedByteArray,part:int,exposure:float)->void:
 		var pg := PackedVector2Array(); for v in r.poly: pg.append(Vector2(v[0],v[1]))
 		if zn==null: (part_raised if part==1 else raised).append([float(r.z),pg])
 	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var sp := ConcavePolygonShape3D.new(); sp.backface_collision=true
-	sp.set_faces(cut.call(inf.collision).to_vector3_array()); cs.shape=sp; body.add_child(cs); add_child(body)
+	var cf:PackedVector3Array=cut.call(inf.collision).to_vector3_array()
+	if spl.has("collision"): cf=_split_faces(cf,spl["collision"])
+	if not lift_info.is_empty(): for k in cf.size(): cf[k]=lifted(cf[k])
+	sp.set_faces(cf); cs.shape=sp; body.add_child(cs); add_child(body)
 func _set_look(mt:ShaderMaterial,mat:String)->void:
 	var xz := PackedVector4Array(); var yy := PackedVector4Array(); var gg := PackedVector3Array()
 	for z in look.get("zones",[]):                     # 상자는 지도 좌표(JR신주쿠역 원점, 북쪽이 +)로 적혀 있다
@@ -201,11 +270,11 @@ static func make_env()->Environment:
 	return e
 ## 따로 만든 구역 안에 있으면 그 구역의 바닥과 천장 높이로 거울을 맞춘다. 재질의 level/ceil이 여러 높이면 발밑 높이와 같은 것만 비친다
 func _zone_mirrors(cam:Camera3D)->bool:
-	var g := cam.global_position; var hit := -1; var fz := 0.0
+	var g := unlifted(cam.global_position); var hit := -1; var fz := 0.0
 	for i in zone_parts.size():
 		var z:Dictionary=zone_parts[i]; var lo:float=z.zone.floor
 		if not Geometry2D.is_point_in_polygon(Vector2(g.x,g.z),z.poly): continue
-		for h in z.zone.get("levels",[lo]): if g.y>h+0.3 and g.y<h+float(z.zone.get("height",4.0)): hit=i; fz=h
+		for h in z.zone.get("levels",[lo]): if g.y>h+0.3 and g.y<h+float(z.zone.get("height",4.0)) and (hit!=i or absf(g.y-1.6-h)<absf(g.y-1.6-fz)): hit=i; fz=h      # 높이가 조금씩 다른 바닥이 이어지면 눈높이에서 1.6m 아래에 가까운 것
 	if hit!=zone_now:
 		for i in zone_parts.size():
 			for n in zone_parts[i].nodes: n[0].layers=n[1]<<(PART_SHIFT*(3 if i==hit else 4))
@@ -221,16 +290,18 @@ func _zone_mirrors(cam:Camera3D)->bool:
 		mirrors[i][1].cull_mask = L_FLAG | ((L_MAIN | (L_CEIL if i==0 else L_FLOOR))<<(PART_SHIFT*3)); _aim(mirrors[i][1],cam,fz if i==0 else ch)
 	return true
 func _aim(c:Camera3D,cam:Camera3D,h:float)->void:
+	h+=lift(Vector3(cam.global_position.x,h,cam.global_position.z))      # 카메라 밑의 실제 바닥 높이. 통로의 기울기(100m에 0.4m)는 무시한다
 	var t := cam.global_transform; var f := func(v:Vector3): return Vector3(v.x,-v.y,v.z)
 	var o := t.origin; o.y=2.0*h-o.y
 	c.global_transform=Transform3D(Basis(-f.call(t.basis.x),f.call(t.basis.y),f.call(t.basis.z)),o)
 	c.fov=cam.fov; c.keep_aspect=cam.keep_aspect; c.near=cam.near; c.far=cam.far
 func update_mirrors(cam:Camera3D)->void:
 	if _zone_mirrors(cam): return
+	var cy := unlifted(cam.global_position).y
 	var fz := 0.0                                      # 카메라가 선 바닥 높이에서 반사하고, 다른 높이의 바닥은 주변 그림으로 반사
 	for r in raised: if Geometry2D.is_point_in_polygon(Vector2(cam.global_position.x,cam.global_position.z),r[1]): fz=r[0]
 	var part := 0                                      # 승강장은 콩코스 바로 아래라 눈높이로 구별
-	if cam.global_position.y<-0.6: for r in part_raised: if Geometry2D.is_point_in_polygon(Vector2(cam.global_position.x,cam.global_position.z),r[1]): fz=r[0]; part=1
+	if cy<-0.6: for r in part_raised: if Geometry2D.is_point_in_polygon(Vector2(cam.global_position.x,cam.global_position.z),r[1]): fz=r[0]; part=1
 	for i in 2:
 		var lay:int = L_MAIN | (L_CEIL if i==0 else L_FLOOR)
 		mirrors[i][1].cull_mask = L_FLAG | (lay<<PART_SHIFT if part==1 else lay|(lay<<(PART_SHIFT*2)))     # 같은 높이의 구역은 함께 비친다

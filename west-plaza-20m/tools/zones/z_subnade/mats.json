@@ -579,5 +579,77 @@
   "gloss": 0.5,
   "f0": 0.08,
   "env_blur": 3.0
+ },
+ "zsn_floorw": {
+  "tex": "zsn_floor",
+  "tint": [
+   0.79,
+   0.785,
+   0.77
+  ],
+  "albedo": [
+   0.56,
+   0.53,
+   0.45
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.95,
+  "f0": 0.045,
+  "env_blur": 2,
+  "planar": 1,
+  "blur_px": 0.07,
+  "bump": 0.03
+ },
+ "zsn_floorp": {
+  "tex": "zsn_floor",
+  "tint": [
+   0.79,
+   0.785,
+   0.77
+  ],
+  "albedo": [
+   0.56,
+   0.53,
+   0.45
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.95,
+  "f0": 0.045,
+  "env_blur": 2,
+  "planar": 1,
+  "blur_px": 0.07,
+  "bump": 0.03
+ },
+ "zsn_floors": {
+  "tex": "zsn_floor",
+  "tint": [
+   0.79,
+   0.785,
+   0.77
+  ],
+  "albedo": [
+   0.56,
+   0.53,
+   0.45
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.95,
+  "f0": 0.045,
+  "env_blur": 2
  }
 }

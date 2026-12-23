@@ -85,8 +85,8 @@ def b1wall():
 MW1=b1wall()
 def b1fr(x,y,off=0.):
     P=Point(x,y);b,a=min(MW1,key=lambda w:LineString(w).distance(P));d=(a-b)/np.hypot(*(a-b));t=np.clip((np.array([x,y])-b)@d,0,np.hypot(*(a-b)));n=np.array([d[1],-d[0]]);return PR.Fr(B,b+d*t+n*off,n,0.),n
-# ---------- 남쪽 계단: 13단, 가운데 1.2m 참(실내지도의 길이 5.5m에 맞춘 추정)
-SN_=13;RS=2.10/13;TR=(SLN-1.2)/11;y=0.;z=0.;PTS=[(-.35,0),(0,0)]
+# ---------- 남쪽 계단: 22단, 참 없음(추정). 실제 높이차 3.5m(PLATEAU)와 실내지도의 길이 5.5m에 맞춘 단 수. 지은 높이 2.10은 tools/lift.py의 표가 3.5m로 늘린다
+SN_=22;RS=2.10/22;TR=SLN/21;LD=TR;y=0.;z=0.;PTS=[(-.35,0),(0,0)]
 PS=lambda x,y,z:SF.p((x,y,z))
 def sflight(y0,z0,n):
     P=lambda x,y,z:PS(x,y0+y,z0+z)
@@ -95,16 +95,16 @@ def sflight(y0,z0,n):
         if i<n-1:q4('zm_step',[P(-SWD,yy,-(i+1)*RS),P(SWD,yy,-(i+1)*RS),P(SWD,yy+TR,-(i+1)*RS),P(-SWD,yy+TR,-(i+1)*RS)],res=.12,uvm=2.5)
         q4('kstrip',[P(-SWD,yy-.05,-i*RS+.004),P(SWD,yy-.05,-i*RS+.004),P(SWD,yy,-i*RS+.004),P(-SWD,yy,-i*RS+.004)],sub=(8,1))
     return y0+(n-1)*TR,z0-n*RS
-y1_,z1_=sflight(0.,0.,6);q4('zm_step',[PS(-SWD,y1_,z1_),PS(SWD,y1_,z1_),PS(SWD,y1_+1.2,z1_),PS(-SWD,y1_+1.2,z1_)],res=.12,uvm=2.5);y2_,z2_=sflight(y1_+1.2,z1_,7)
+y1_,z1_=sflight(0.,0.,11);q4('zm_step',[PS(-SWD,y1_,z1_),PS(SWD,y1_,z1_),PS(SWD,y1_+LD,z1_),PS(-SWD,y1_+LD,z1_)],res=.12,uvm=2.5);y2_,z2_=sflight(y1_+LD,z1_,11)
 q4('zm_step',[PS(-SWD,y2_,ZU),PS(SWD,y2_,ZU),PS(SWD,SLN+.03,ZU),PS(-SWD,SLN+.03,ZU)],res=.12,uvm=2.5) if y2_<SLN+.02 else None
-for y0,z0,y1,z1 in((-.02,0,y1_,z1_),(y1_,z1_,y1_+1.2,z1_),(y1_+1.2,z1_,y2_,ZU),(y2_,ZU,SLN+.1,ZU)):scol(PS,-SWD,SWD,y0,z0,y1,z1)
+for y0,z0,y1,z1 in((-.02,.02*RS/TR,y1_,z1_),(y1_,z1_,y1_+LD,z1_),(y1_+LD,z1_,y2_,ZU),(y2_,ZU,SLN+.1,ZU)):scol(PS,-SWD,SWD,y0,z0,y1,z1)
 for x,f in((-SWD,1),(SWD,-1)):
     P=[PS(x,0,ZU),PS(x,SLN,ZU),PS(x,SLN,ZUC),PS(x,0,B1C)];P=P if f<0 else [P[1],P[0],P[3],P[2]];P=P[::-1] if 0 else P
     q4('zmu_brick',P[::-1] if np.cross(P[1]-P[0],P[3]-P[0])@SF.d((f,0,0))<0 else P,res=.12,UV=[(k[1]/2.,-k[2]/2.) for k in (P[::-1] if np.cross(P[1]-P[0],P[3]-P[0])@SF.d((f,0,0))<0 else P)]);p,q=PS(x,-.05,0),PS(x,SLN+.05,0);B.col.append(np.array([[[*p[:2],ZU-.2],[*q[:2],ZU-.2],[*q[:2],2.2]],[[*p[:2],ZU-.2],[*q[:2],2.2],[*p[:2],2.2]]]))
 q4('zmu_plaster',[PS(-SWD,SLN,ZUC),PS(SWD,SLN,ZUC),PS(SWD,0,B1C),PS(-SWD,0,B1C)],res=.14)
 for x in(-SWD+.09,-SWD/3,SWD/3,SWD-.09):
-    grips(PS,x,((-.35,0),(0,0),(y1_,z1_),(y1_+1.2,z1_),(y2_,ZU),(y2_+.35,ZU)))
-    for y,z in((.05,-.03),(y1_,z1_),(y1_+1.2,z1_),(y2_-.05,ZU+.03)):B.tube('steel',[PS(x,y,z-.05),PS(x,y,z+.86)],.017,6)
+    grips(PS,x,((-.35,0),(0,0),(y1_,z1_),(y1_+LD,z1_),(y2_,ZU),(y2_+.35,ZU)))
+    for y,z in((.05,-.03),(y1_,z1_),(y1_+LD,z1_),(y2_-.05,ZU+.03)):B.tube('steel',[PS(x,y,z-.05),PS(x,y,z+.86)],.017,6)
 for x in(-1.6,1.6):
     for y in(1.3,4.):
         z=B1C+(ZUC-B1C)*y/SLN-.05;k=(ZUC-B1C)/SLN;P=[PS(x-.62,y+.06,z+.06*k),PS(x+.62,y+.06,z+.06*k),PS(x+.62,y-.06,z-.06*k),PS(x-.62,y-.06,z-.06*k)];q4('tube',P,sub=(4,1));LAMPS.extend([(*PS(x,y,z-.06),3),(*PS(x,y,z-.3),1)])

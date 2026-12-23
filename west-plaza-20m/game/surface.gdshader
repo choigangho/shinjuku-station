@@ -26,8 +26,20 @@ uniform vec4 look_y[LOOK_MAX];      // 높이 y0, y1, 경계가 섞이는 폭(m)
 uniform vec3 look_gain[LOOK_MAX];   // 빛 배율의 로그
 uniform float look_pivot = 2.5;     // 명암을 줄일 때 그대로 두는 밝기
 uniform float emission_scale = 1.0;
-varying vec3 wp; varying vec3 wn; varying vec4 vc;
-void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; wn=NORMAL; vc=COLOR; }
+// 높이 맞춤표(data/lift.bin): 지은 높이로 만든 점을 실제 높이로 옮긴다. world.gd의 lift와 같은 셈
+const int LIFT_MAX = 24;
+uniform sampler2DArray lift_tex : filter_linear, repeat_disable;
+uniform int lift_n = 0;
+uniform float lift_k[LIFT_MAX];     // 지은 높이의 마디
+uniform vec4 lift_box;              // 지도 좌표의 x0, y0와 칸 수
+float lift(vec3 p){
+	if(lift_n<2 || p.y<=lift_k[0] || p.y>=lift_k[lift_n-1]) return 0.0;
+	int k=0; for(int i=1;i<lift_n-1;i++) if(p.y>=lift_k[i]) k=i;
+	vec2 uv=(clamp(vec2(p.x-120.0,200.0-p.z)-lift_box.xy,vec2(0.0),lift_box.zw-1.0)+0.5)/lift_box.zw;
+	return mix(textureLod(lift_tex,vec3(uv,float(k)),0.0).r,textureLod(lift_tex,vec3(uv,float(k+1)),0.0).r,(p.y-lift_k[k])/(lift_k[k+1]-lift_k[k]));
+}
+varying vec3 wp; varying vec3 wo; varying vec3 wn; varying vec4 vc;      // wp 옮긴 자리, wo 지은 자리(빛 상자와 주변 그림은 지은 자리로 본다)
+void vertex(){ wo=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; float l=lift(wo); VERTEX.y+=l; wp=wo+vec3(0.0,l,0.0); wn=NORMAL; vc=COLOR; }
 // Compatibility 렌더러는 색 텍스처를 선형으로 바꾸지 않고 넘기고, 출력도 sRGB 값으로 받는다(4.8에서 확인). 빛 계산은 선형으로 해야 해서 직접 바꾼다
 vec3 to_lin(vec3 c){ return mix(c/12.92,pow((c+0.055)/1.055,vec3(2.4)),step(0.04045,c)); }
 vec3 to_srgb(vec3 c){ return mix(c*12.92,1.055*pow(max(c,vec3(1e-6)),vec3(1.0/2.4))-0.055,step(0.0031308,c)); }
@@ -47,7 +59,7 @@ void fragment(){
 	vec4 t=texture(albedo_tex,UV);
 	vec3 alb=to_lin(t.rgb*tint);
 	vec3 irr = UV2.x<-0.5 ? vc.rgb*vc.rgb*16.0 : textureLod(lightmap,UV2,0.0).rgb;
-	vec4 lk=look(wp); vec3 lg=exp(lk.xyz);
+	vec4 lk=look(wo); vec3 lg=exp(lk.xyz);
 	irr*=lg*pow(max(dot(irr,vec3(0.2126,0.7152,0.0722)),0.02)/look_pivot,lk.w-1.0);
 	if(emission>0.0) irr*=0.2;   // 빛나는 판은 주변 빛에 바래지 않게
 	vec3 col=alb*irr/PI + alb*emission*emission_scale;
@@ -76,8 +88,8 @@ void fragment(){
 		} else {
 			vec3 R=reflect(-V,N);
 			// 천장·바닥 높이로 시차 보정
-			float hh=clamp(wp.y-base_y,0.02,2.85); float d = R.y>0.0 ? (2.9-hh)/max(R.y,1e-3) : hh/max(-R.y,1e-3);
-			d=min(d,9.0); vec3 q=wp+R*d-env_o; if(base_y<-1.0) q=R;
+			float hh=clamp(wo.y-base_y,0.02,2.85); float d = R.y>0.0 ? (2.9-hh)/max(R.y,1e-3) : hh/max(-R.y,1e-3);
+			d=min(d,9.0); vec3 q=wo+R*d-env_o; if(base_y<-1.0) q=R;
 			q=normalize(q);
 			r=textureLod(env_tex,vec2(atan(q.x,-q.z)/TAU,0.5-asin(clamp(q.y,-1.0,1.0))/PI),env_blur).rgb*lg;
 		}

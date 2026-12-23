@@ -120,6 +120,7 @@ def wfn(s,n,a,b):
         if abs(n+74.2)<.4 and 35.9<s<41.4 and L>3 or abs(n+140.8)<.3 and 36<s<44 :return None
         return ('zb_wpan',(3.6,3.6),0,z)
     if KW.buffer(.1).contains(Point(s,n)) or abs(s-30.67)<.1 and -150.1<n<-145.2 or abs(n+119.)<.12 and 56.2<s<59.8:return None                # 에스컬레이터 꼭대기
+    if abs(n+144.95)<.05 and -47.1<s<-30.8:return ('zb_wpan',(3.6,3.6),0,1.15)
     if PLN.buffer(.1).contains(Point(s,n)):return None
     if WELL.buffer(.15).contains(Point(s,n)):return None
     if LND4.buffer(.06).contains(Point(s,n)) and s<-36.5:return None
@@ -129,6 +130,12 @@ def wfn(s,n,a,b):
     if n<-152.2 and n>-152.8 and L>4 and s<17:winwall(a,b,hv,z,sill=1.1,dep=.35);return None
     return ('zb_wpan',(3.6,3.6),0,z)
 rngw(WALKW,wfn)
+# 동쪽 에스컬레이터 통로: 3층 천장 위로 벽과 천장이 없어 하늘이 보이던 곳을 둘러 막음(높이는 옆 천장과 같게, 추정)
+for a,b,h in(((55.9,-119.2),(55.9,-109.),(1,0)),((60.2,-119.2),(60.2,-109.),(-1,0)),((55.9,-109.),(60.2,-109.),(0,-1))):wall('zb_wpan',a,b,-.02,3.3,h,.3,3.6,False)
+for a,b,h in(((55.8,-119.2),(55.8,-108.9),(-1,0)),((60.3,-119.2),(60.3,-108.9),(1,0)),((55.8,-108.9),(60.3,-108.9),(0,1))):wall('zb_wpan',a,b,-2.23,3.9,h,.4,3.6,False)
+flat('zb_cpan',box(55.9,-119.25,60.2,-109.),3.3,False,.25,3.6);flat('zt_roof',box(55.8,-119.2,60.3,-108.9),3.9,True,1.,4.);[dlw(58.05,v,3.3,8) for v in(-117.,-113.,-110.4)]
+# 화단과 버스 마당 사이: 마당 쪽에서 벽 뒤가 비쳐 보이던 것을 양쪽 면이 있는 낮은 담으로 바꿈(높이는 옆 화단과 같게, 추정)
+wall('zb_wpan',(-46.9,-144.7),(-31.,-144.7),-1.,1.15,(0,1),.3,3.6,False);flat('zb_white',box(-47.,-144.95,-30.9,-144.7),1.15,True,.3,3.)
 # 대합실 북쪽·남쪽 문 둘레의 바깥 벽
 for a,b,n,h in((35.6,36.06,-74.1,1),(40.06,41.3,-74.1,1),(36.,38.,-141.,-1),(40.2,43.8,-141.,-1)):wall('zb_wpan',(a,n),(b,n),0,3.3 if n<-100 else HE,(0,h),.2,3.6)
 # 대합실의 유리벽(서쪽)
@@ -153,9 +160,10 @@ bx('zb_white',32.1,32.5,-136.1,-92.,HC4-.02,HE+.6,'W',.3,3.)
 COR=lambda *b:box(*b)
 canopy(PG([(-59.6,-69.85),(15.5,-70.1),(15.5,-78.7),(-49.6,-78.7),(-49.6,-79.3),(-57.8,-79.3),(-57.6,-75.1)]).difference(KW if 0 else box(0,0,1,1)),HN,HN+.5)
 canopy(PG([(-57.8,-79.3),(-49.6,-79.3),(-49.6,-143.5),(-46.,-145.),(-31.,-145.),(-31.,-152.6),(-53.2,-152.6),(-57.8,-141.3)]).difference(PLN),HW,HW+.42)
+flat('zb_cpan',WALKW.intersection(box(-70,-152.7,-49.6,-79.3)).buffer(.12,join_style=2).difference(PG([(-57.8,-79.3),(-49.6,-79.3),(-49.6,-152.6),(-53.2,-152.6),(-57.8,-141.3)])).difference(PLN),HW,False,.25,3.6)      # 휜 벽과 곧은 천장 사이에 남던 틈
 canopy(box(-38.4,-144.95,15.5,-130.9).difference(box(-46,-150,-31,-143.6)),HA,HA+.45);canopy(box(-31.,-152.7,15.5,-144.95).difference(WELL.buffer(.2)),HS,HS+.45);canopy(box(-37.,-157.5,-27.6,-152.6),HS,HS+.9,um=3.6)
 fins((-49.6,-78.7),(15.4,-78.7),(0,-1),HN+.2);fins((-49.6,-79.6),(-49.6,-143.),(1,0),HW+.2);fins((-38.,-130.9),(15.4,-130.9),(0,1),HA+.2)
-flat('zb_cpan',box(15.5,-137.2,32.2,-74.05),HE+.6 if 0 else HE,False,.25,3.6);flat('zb_cpan',box(15.5,-74.05,61.,-70.),HE,False,.25,3.6);flat('zb_cpan',W12.intersection(box(15.4,-157,62,-136.)).difference(box(28,-137.2,32.4,-136)),3.3,False,.25,3.6);flat('zb_cpan',W12.intersection(box(54.8,-136.,62,-110)),3.3,False,.25,3.6);wall('zb_wpan',(15.5,-137.2),(32.2,-137.2),3.3,HE,(0,1),.3,3.6,False)
+flat('zb_cpan',box(15.5,-137.2,32.2,-74.05),HE+.6 if 0 else HE,False,.25,3.6);flat('zb_cpan',box(15.5,-74.05,61.,-70.),HE,False,.25,3.6);flat('zb_cpan',box(32.2,-74.3,61.,-74.05),HE,False,.25,3.6);flat('zb_cpan',W12.intersection(box(15.4,-157,62,-136.)).difference(box(28,-137.2,32.4,-136)),3.3,False,.25,3.6);flat('zb_cpan',W12.intersection(box(54.8,-136.,62,-110)),3.3,False,.25,3.6);wall('zb_wpan',(15.5,-137.2),(32.2,-137.2),3.3,HE,(0,1),.3,3.6,False)
 flat('zb_cpan',box(15.4,-150.1,30.8,-145.2),3.3,False,.25,3.6);flat('zt_roof',box(15.4,-150.1,30.8,-145.2),3.9,True,1.,4.);[dlw(u,v,3.3,8) for u in(20.,24.,28.) for v in(-146.6,-148.8)]
 CS=[g for g in((43.9,-143.8,48.1,-131.8),)];flat('zb_grid',HALL.difference(box(43.7,-144.,48.2,-131.7)),HC4,False,.14,2.4)
 wall('zb_slat',(15.5,-75.),(15.5,-157.),HE,13.4,(-1,0),.5,(2.4,2.4),False,step=8.);flat('zt_roof',box(15.5,-157,59.5,-70.7),13.4,True,1.5,4.) if 0 else None

@@ -6,25 +6,29 @@ MP=Polygon([(-1.8,-20.0),(-1.9,-21.2),(-3.1,-21.0),(-4.8,-20.9),(-5.2,-22.1),(-8
 MP=max(polys(MP.buffer(0)),key=lambda q:q.area);HI=MP.intersection(Polygon([(-20,8.6),(20,5.0),(20,24.6),(-20,27.4)]));HI=max(polys(HI),key=lambda q:q.area)      # 천장이 높은 곳(사진)
 LTZ=MP.intersection(Polygon([(-20,42.),(20,36.),(20,110),(-20,110)]))                                                                              # 밝은 돌바닥과 밝은 천장(사진)
 AB,AT,BB,BT,CB,CT=(-14.35,11.15),(-16.15,-8.45),(-11.55,31.5),(-9.8,50.75),(-8.85,104.6),(-9.8,83.95);MWB,MWT,MEB,MET,MSB,MST=(-13.45,-20.),(-14.95,-35.5),(-3.95,-20.95),(-5.45,-36.5),(-10.75,-22.1),(-11.8,-33.8)
-OUTS=[MP]
+OUTS=[MP];GAPS=[]
 def bankdn(a,b,hb,ht,escs,e0,wx,st,wall,fb,ftop,ctop):
     """아래층으로 내려가는 에스컬레이터 줄. a는 아래 줄 가운데, b는 위 줄 가운데. e0는 디딤판이 시작되는 곳, st는 (x0,x1,시작 y,[(y,단 수)...])"""
-    L=fr(a,b);R_=ht-hb;e1=e0+R_/np.tan(np.pi/6);xa,xb=wx;hf=lambda y:float(np.interp(y,(e0,e1),(hb,ht)));hc=lambda y:float(np.interp(y,(e0-.6,e1-.6),(hb+2.65,ht+ctop)))
+    L=fr(a,b);R_=ht-hb;e1=e0+R_/np.tan(np.pi/6);xa,xb=wx;hf=lambda y:float(np.interp(y,(e0,e1),(hb,ht)));c0=st[3][0][0]-.1 if st else e0-.6;c1=c0+e1-e0;hc=lambda y:float(np.interp(y,(c0,c1),(hb+2.65,ht+ctop)))      # 천장은 먼저 오르는 쪽(계단)에 맞춤: 계단 위 2.65m 이상
     parts=[(xa if not st else st[1],xb,0.)]+([(st[0],st[1],st[2])] if st else [])
     lo=min(p[2] for p in parts);OUTS.append(unary_union([tr([(p,y),(q,y),(q,L+.05),(p,L+.05)]) for p,q,y in parts]))
     for p,q,y in parts:
         if y<e0:floor(fb,p,q,y,e0 if p!=(st[0] if st else None) else st[3][0][0],hb)
-        patch('zi_ceilw',[(p,y,hb+2.65),(q,y,hb+2.65),(q,y,hb+3.2),(p,y,hb+3.2)],.15,(2.4,2.4));K=sorted({y,e0-.6,e1-.6,L,*np.linspace(e0+3,e1-3,max(2,int((e1-e0)/4)))})
+        patch('zi_ceilw',[(p,y,hb+2.65),(q,y,hb+2.65),(q,y,max(hb+3.2,hc(y)+.02)),(p,y,max(hb+3.2,hc(y)+.02))],.15,(2.4,2.4));K=[k for k in sorted({y,c0,c1,L,*np.linspace(c0+3,c1-3,max(2,int((e1-e0)/4)))}) if k>=y]
         for g,h in zip(K,K[1:]):patch('zi_ceilw',[(p,h,hc(h)),(q,h,hc(h)),(q,g,hc(g)),(p,g,hc(g))],.14,(2.4,2.4))
+    x_=parts[0][0] if not st else st[0]                                       # 통로와 만나는 선이 비스듬해 남는 몇 cm 틈을 천장·바닥 조각으로 메우고, 벽 끝을 막음
+    gap=tr([(x_-.03,L-.1),(xb+.03,L-.1),(xb+.03,L+.6),(x_-.03,L+.6)]).difference(MP);k=lambda y:tr([(x_,L-1),(xb,L-1),(xb,y),(x_,y)])
+    GAPS.append((gap.difference(k(L)).buffer(.02,join_style=2),gap.difference(k(L+.02)).buffer(.02,join_style=2),ht,ctop,ftop))
+    for p,q in((x_-.3,x_+.004),(xb-.004,xb+.3)):patch(wall,[(q,L+.03,ht),(p,L+.03,ht),(p,L+.03,ht+ctop),(q,L+.03,ht+ctop)],.13,(2.4,2.6))
     if e1<L:floor(ftop,parts[0][0],xb,e1,L+.02,ht)
     for p,q,g,k,h in [(parts[0][0] if not st else st[0],xb,L-.3,L+.35,ht)]+[(p,q,y-.35,y+.3,hb) for p,q,y in parts]:      # 이음매의 충돌 바닥
         k_=[W.p(z) for z in((p,g,h),(q,g,h),(q,k,h),(p,k,h))];B.col.append(np.array([[k_[0],k_[1],k_[2]],[k_[0],k_[2],k_[3]]]))
     for x,s,y in((parts[0][0] if not st else st[0],-1,lo),(xb,1,0.)):
-        K=sorted({y,e0,e1,L,e0-.6,e1-.6,*np.linspace(e0+3,e1-3,max(2,int((e1-e0)/4)))});K=[k for k in K if k>=y];K[-1]=L+.10
+        K=sorted({y,e0,e1,L,c0,c1,*np.linspace(e0+3,e1-3,max(2,int((e1-e0)/4)))});K=[k for k in K if k>=y];K[-1]=L+.10
         for g,h in zip(K,K[1:]):P_=[(x,g,hf(g)-.6 if g>e0-.01 else hb),(x,h,hf(h)-.6 if h>e0-.01 else hb),(x,h,hc(h)),(x,g,hc(g))];patch(wall,P_[::-1] if s>0 else P_,.13,(2.4,2.6))
         ccol(x,[(k,hf(k)) for k in K]);rail([(x-s*.07,k,hf(k)) for k in K if k>e0-1.2 and k<e1+1.2],.018,.85)
     if st:
-        wallt(wall,(st[1],0.),(st[1],st[2]),hb,hb+2.65,(2.4,2.6))
+        wallt(wall,(st[1],0.),(st[1],st[2]),hb,hb+2.65,(2.4,2.6));patch(wall,[(st[1],0.,hb+2.65),(st[1],c0,hb+2.65),(st[1],c0+.01,hc(c0+.01)),(st[1],0.,hc(0.))],.13,(2.4,2.6))
         S=stairs(st[0],st[1],st[3],hb,R_/sum(n for _,n in st[3]),'zi_step' if ftop!='zi_floorb2' else 'zi_stepg');floor(ftop,st[0],st[1],S[-1][0],L+.02,ht);S=[(st[2]-.12,hb)]+S+[(L,ht)];S=[q for i,q in enumerate(S) if i==0 or q[0]>S[i-1][0]+1e-6 or q[1]!=S[i-1][1]];slabs(st[0],st[1],S)
         hs=lambda y:float(np.interp(y,[q[0] for q in S],[q[1] for q in S]));x=st[1];ya,yb=min(e0-.5,st[3][0][0]-.1),max(e1+.5,S[-2][0]+.1);up=lambda y:.30 if e0-.51<y<e1+.51 else .0;T=sorted({ya,yb,e0-.5,e1+.5,*[q[0] for q in S if ya<q[0]<yb],*np.linspace(ya,yb,14)})      # 계단과 에스컬레이터 사이의 옆판
         for g,h in zip(T,T[1:]):
@@ -38,7 +42,7 @@ def bankdn(a,b,hb,ht,escs,e0,wx,st,wall,fb,ftop,ctop):
     soft(escs[-1]+.56,xb+.02,e0-.55,e1+.55);st or soft(xa-.02,escs[0]-.56,e0-.55,e1+.55);slabs(parts[0][0],xb,[(-.12,hb),(e0,hb),(e1,ht),(L,ht)])
     for y in np.arange(e0+1.,e1,2.7):
         for x in np.linspace(xa,xb,3 if xb-xa>4 else 2)[:-1]+(xb-xa)/(4 if xb-xa>4 else 2)*(1 if xb-xa>4 else .5)*1.0:
-            q=lambda y_,o,d:(x+o,y_,hc(y_)-d);sl=(ht+ctop-hb-2.65)/(e1-e0)
+            q=lambda y_,o,d:(x+o,y_,hc(y_)-d);sl=(ht+ctop-hb-2.65)/(e1-e0) if y+.6<c1 else 0.
             for m,w,d in(('trim',.16,.02),('tube',.09,.05)):quad3(m,[q(y-.6,-w,d),q(y+.6,-w,d),q(y+.6,w,d),q(y-.6,w,d)],(0,sl,-1.))
             LAMPS.extend((*W.p(q(y,0,.09)),k) for k in(8,2,2))
     for y in(L+1.2,):lamp((xa+xb)/2,y,ht+ctop-.15,3)
@@ -47,6 +51,7 @@ DG_,DL_=ZG-ZB,ZL-ZB
 bankdn(AB,AT,DG_,0.,[-2.36,-.79,.79,2.36],2.05,(-3.15,3.15),None,'zi_grey','zi_floorg','zi_floorb',CD)
 bankdn(BB,BT,DG_,0.,[-.8,.8],1.85,(-4.05,1.6),(-4.05,-1.6,-2.75,[(-2.6,18),(5.1,19),(13.1,19)]),'zi_grey','zi_floorg','zi_floorb2',CL)
 bankdn(CB,CT,DL_,0.,[-.8,.8],1.85,(-3.75,1.65),(-3.75,-1.6,-1.95,[(-1.8,20),(6.3,20),(14.2,21)]),'zi_orange','zi_floorl','zi_floorb2',CL)
+for g1,g2,h_,c_,m_ in GAPS:poly('zi_ceild' if c_==CD else 'zi_ceil',g1,h_+c_,False,.14,2.4,6.,col=False);poly(m_,g2,h_,True,.12,3.6,6.,col=False)      # 비스듬한 이음매의 틈
 # ---------- 바닥, 천장
 NI=Polygon([(-9.45,12.02),(-7.45,11.95),(-6.6,18.4),(-6.5,20.),(-8.7,20.2)])                       # D2 출구 계단이 들어가는 오목한 곳
 EL=Polygon([(-5.5,-25.4),(-8.9,-25.1),(-8.6,-21.8),(-5.2,-22.1)])

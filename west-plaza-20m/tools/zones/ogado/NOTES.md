@@ -14,7 +14,7 @@
 3. look.json에 look_add.json의 상자 셋을 더한다(16차 + 가부키초 기준 62개에서 65개. 한도 72). z -2.2보다 아래는 덮지 않아 지하 구역과 겹치지 않는다.
 4. joins.json에 joins_add.json의 둘을 더한다.
 5. z_kabukist나 z_westground를 다시 지었으면 `python3 tools/zones/ogado/open_ogado.py <data 폴더> <출력 폴더>`를 다시 돌린다.
-6. 신주쿠니시구치역 출구(zone-nishiguchi의 z_nishi_d1~d4)와 함께 넣을 때만 `python3 tools/zones/ogado/open_exits.py <data 폴더> <출력 폴더> [D1,D2,D3,D4]`로 임시 덮개와 충돌벽을 뺀다. 넣어 둔 z_ogado는 **덮개가 있는 판**이다. 스크립트가 도는 것(삼각형 8개, 네 곳)만 보았고, 네 문을 지나 걷는 검사는 아직 안 했다. 니시구치 스레드가 맡는다.
+6. 신주쿠니시구치역 출구(zone-nishiguchi의 z_nishi_d1~d4)와 함께 넣을 때만 `python3 tools/zones/ogado/open_exits.py <data 폴더> <출력 폴더> [D1,D2,D3,D4]`로 임시 덮개와 충돌벽을 뺀다. 18차부터 넣어 둔 z_ogado는 출구를 튼 판이고, 네 문을 지나 걷는 검사도 했다(실패 0).
 
 ## 다시 짓기
 build.py, mats2.py, `bake.py .5`, `strip.py`, export.py 순서. 자료에서 다시 뽑을 때만 prep*.py를 쓴다. 옆 폴더 kabukist, westground, eastground의 파일을 읽는다.

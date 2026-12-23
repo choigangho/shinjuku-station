@@ -44,3 +44,21 @@ def band(mat,x,y,z0,z1,r,ry=None,e=(1,0),n=24,inward=False,uv=None,r2=None):
     V=np.r_[np.c_[c+C,np.full(n+1,z0)],np.c_[c+C*k,np.full(n+1,z1)]];u=np.linspace(0,1,n+1);U=np.r_[np.c_[u,0*u+1],np.c_[u,0*u]]
     if uv:U=U*[uv[2]-uv[0],uv[3]-uv[1]]+[uv[0],uv[1]]
     B.addfix(mat,V,np.r_[np.c_[N,0*t],np.c_[N,0*t]],U,[f for i in range(n) for f in([i,i+1,i+n+2],[i,i+n+2,i+n+1])])
+# ---------- 상가 바닥의 깊이(계산: PLATEAU 신주쿠구 2025 지하 모형의 바닥 면). ZS(-6.42)에서 얼마나 더 내려가는지
+SK=([34.,49.,87.],[0.,-.70,-.92]);AK=([-105.,-85.],[-1.91,-.92])      # 남북 통로를 따라 s, 상가를 따라 a. -6.42 -> -7.12 -> -7.34, 서쪽은 -8.33
+Sof=lambda p:(p[...,0]-140.)*.4310+(p[...,1]-302.)*.9023
+Aof=lambda p:p[...,0]*.9622-p[...,1]*.2723
+def DEEP(p):
+    """점 (n,2+) -> 내려갈 깊이. 계단 광장과 통로(x<130, y<345)는 0"""
+    p=np.asarray(p,float);d=np.where(p[...,0]<130,np.interp(Aof(p),*AK),np.interp(Sof(p),*SK));return np.where((p[...,0]<130)&(p[...,1]<345)|(Sof(p)<SK[0][0])&(p[...,0]>=130),0.,d)
+def LEVELS(st=.12):
+    """걷기 검사에 줄 [높이, 범위]. 비탈은 st마다 잘라 평평한 조각으로"""
+    from shapely.geometry import box as _b
+    from shapely import affinity
+    def strip(o,e,a,b):n=np.array([-e[1],e[0]]);return Polygon([o+e*a+n*500,o+e*a-n*500,o+e*b-n*500,o+e*b+n*500])
+    oS,eS=np.array([140.,302.]),np.array([.4310,.9023]);oA,eA=np.array([0.,0.]),np.array([.9622,-.2723]);E_=_b(130,200,400,600);W_=_b(-100,345,130.02,600);r=[]
+    for K,V,o,e,G in((*SK,oS,eS,E_),(*AK,oA,eA,W_)):
+        r+=[(ZS+V[0],strip(o,e,-600,K[0]).intersection(G)),(ZS+V[-1],strip(o,e,K[-1],600).intersection(G))]
+        for a,b,u,v in zip(K,K[1:],V,V[1:]):
+            n=int(np.ceil(abs(v-u)/st));r+=[(ZS+u+(v-u)*(i+.5)/n,strip(o,e,a+(b-a)*i/n-.01,a+(b-a)*(i+1)/n+.01).intersection(G)) for i in range(n)]
+    return r

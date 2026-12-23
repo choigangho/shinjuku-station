@@ -15006,6 +15006,480 @@
 "f0": 0.04,
 "env_blur": 5
 },
+"zx_plat": {
+"tex": "bfloor",
+"tint": [
+0.69,
+0.69,
+0.68
+],
+"albedo": [
+0.42,
+0.405,
+0.36
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 1.0,
+"f0": 0.05,
+"env_blur": 2,
+"planar": 1,
+"blur_px": 0.06,
+"bump": 0.03
+},
+"zx_tl": {
+"tex": "zn_tile1",
+"tint": [
+0.86,
+0.86,
+0.85
+],
+"albedo": [
+0.55,
+0.54,
+0.51
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 1.0,
+"f0": 0.045,
+"env_blur": 2,
+"planar": 1,
+"blur_px": 0.05,
+"bump": 0.02
+},
+"zx_tm": {
+"tex": "zn_tile1",
+"tint": [
+0.86,
+0.86,
+0.85
+],
+"albedo": [
+0.55,
+0.54,
+0.51
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 1.0,
+"f0": 0.045,
+"env_blur": 2,
+"planar": 1,
+"blur_px": 0.05,
+"bump": 0.02
+},
+"zx_th": {
+"tex": "zn_tile1",
+"tint": [
+0.86,
+0.86,
+0.85
+],
+"albedo": [
+0.55,
+0.54,
+0.51
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 1.0,
+"f0": 0.045,
+"env_blur": 2,
+"planar": 1,
+"blur_px": 0.05,
+"bump": 0.02
+},
+"zx_ceilp": {
+"tex": "kceil",
+"tint": [
+0.76,
+0.76,
+0.76
+],
+"albedo": [
+0.66,
+0.66,
+0.65
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.6,
+"f0": 0.05,
+"env_blur": 2.5
+},
+"zx_panel": {
+"tex": "",
+"tint": [
+0.74,
+0.74,
+0.735
+],
+"albedo": [
+0.8,
+0.8,
+0.78
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.5,
+"f0": 0.04,
+"env_blur": 3.5
+},
+"zx_cream": {
+"tex": "",
+"tint": [
+0.78,
+0.78,
+0.74
+],
+"albedo": [
+0.71,
+0.71,
+0.67
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.35,
+"f0": 0.04,
+"env_blur": 3.5
+},
+"zx_white": {
+"tex": "",
+"tint": [
+0.8,
+0.8,
+0.77
+],
+"albedo": [
+0.76,
+0.76,
+0.73
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.6,
+"f0": 0.04,
+"env_blur": 3.5
+},
+"zx_ceils": {
+"tex": "zn_slat1",
+"tint": [
+0.92,
+0.93,
+0.93
+],
+"albedo": [
+0.42,
+0.39,
+0.31
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.45,
+"f0": 0.045,
+"env_blur": 2.5
+},
+"zx_brick": {
+"tex": "zn_obrick",
+"tint": [
+1,
+1,
+1
+],
+"albedo": [
+0.36,
+0.15,
+0.055
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.35,
+"f0": 0.04,
+"env_blur": 3.5
+},
+"zx_conc": {
+"tex": "concrete",
+"tint": [
+0.6,
+0.58,
+0.53
+],
+"albedo": [
+0.36,
+0.345,
+0.31
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.15,
+"f0": 0.04,
+"env_blur": 4
+},
+"zx_grey": {
+"tex": "",
+"tint": [
+0.42,
+0.42,
+0.42
+],
+"albedo": [
+0.4,
+0.4,
+0.4
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.5,
+"f0": 0.04,
+"env_blur": 3.5
+},
+"zx_brown": {
+"tex": "",
+"tint": [
+0.2,
+0.15,
+0.12
+],
+"albedo": [
+0.16,
+0.12,
+0.09
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.5,
+"f0": 0.04,
+"env_blur": 3.5
+},
+"zx_curb": {
+"tex": "",
+"tint": [
+0.52,
+0.52,
+0.49
+],
+"albedo": [
+0.45,
+0.45,
+0.42
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.3,
+"f0": 0.04,
+"env_blur": 3.5
+},
+"zx_step": {
+"tex": "",
+"tint": [
+0.62,
+0.62,
+0.6
+],
+"albedo": [
+0.5,
+0.5,
+0.47
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.4,
+"f0": 0.04,
+"env_blur": 3.5
+},
+"zx_nose": {
+"tex": "",
+"tint": [
+0.16,
+0.16,
+0.16
+],
+"albedo": [
+0.12,
+0.12,
+0.12
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.4,
+"f0": 0.04,
+"env_blur": 3.5
+},
+"zx_tac": {
+"tex": "tactile",
+"tint": [
+0.92,
+0.86,
+0.62
+],
+"albedo": [
+0.62,
+0.46,
+0.08
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.4,
+"f0": 0.04,
+"env_blur": 3.5
+},
+"zx_trough": {
+"tex": "",
+"tint": [
+1.0,
+1.0,
+0.97
+],
+"albedo": [
+0.8,
+0.8,
+0.8
+],
+"emission": 2.2,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.0,
+"f0": 0.04,
+"env_blur": 3.5
+},
+"zx_lampbox": {
+"tex": "",
+"tint": [
+1.0,
+0.99,
+0.94
+],
+"albedo": [
+0.8,
+0.8,
+0.78
+],
+"emission": 2.4,
+"emit": [
+3.0,
+2.95,
+2.75
+],
+"gloss": 0.4,
+"f0": 0.04,
+"env_blur": 3.5
+},
+"zx_at": {
+"tex": "zx_atlas",
+"tint": [
+0.92,
+0.92,
+0.92
+],
+"albedo": [
+0.45,
+0.45,
+0.42
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.4,
+"f0": 0.04,
+"env_blur": 3.5
+},
+"zx_atlit": {
+"tex": "zx_atlas",
+"tint": [
+1,
+1,
+1
+],
+"albedo": [
+0.1,
+0.1,
+0.1
+],
+"emission": 0.95,
+"emit": [
+1.0,
+1.0,
+0.98
+],
+"gloss": 0.5,
+"f0": 0.04,
+"env_blur": 2.5
+},
 "zi_glow": {
 "tex": "",
 "tint": [
@@ -28284,5 +28758,77 @@
 "gloss": 0.5,
 "f0": 0.08,
 "env_blur": 3.0
+},
+"zsn_floorw": {
+"tex": "zsn_floor",
+"tint": [
+0.79,
+0.785,
+0.77
+],
+"albedo": [
+0.56,
+0.53,
+0.45
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.95,
+"f0": 0.045,
+"env_blur": 2,
+"planar": 1,
+"blur_px": 0.07,
+"bump": 0.03
+},
+"zsn_floorp": {
+"tex": "zsn_floor",
+"tint": [
+0.79,
+0.785,
+0.77
+],
+"albedo": [
+0.56,
+0.53,
+0.45
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.95,
+"f0": 0.045,
+"env_blur": 2,
+"planar": 1,
+"blur_px": 0.07,
+"bump": 0.03
+},
+"zsn_floors": {
+"tex": "zsn_floor",
+"tint": [
+0.79,
+0.785,
+0.77
+],
+"albedo": [
+0.56,
+0.53,
+0.45
+],
+"emission": 0,
+"emit": [
+0,
+0,
+0
+],
+"gloss": 0.95,
+"f0": 0.045,
+"env_blur": 2
 }
 }

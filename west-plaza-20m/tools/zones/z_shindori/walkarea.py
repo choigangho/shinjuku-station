@@ -4,6 +4,8 @@ REG=bx(-160,203,-26,26).union(bx(-150,-128,-40,0)).intersection(EASTX.buffer(.06
 FENCE=[[(-160.,24.),(-120.,24.)],[(-79.5,24.),(-70.,24.)],[(9.,24.),(16.,24.)],[(43.5,24.),(56.,24.)],[(153.,24.),(181.,24.)],[(-66.,-24.),(-52.,-24.)],[(32.,-24.),(43.,-24.)],[(153.,-24.),(179.,-24.)],[(202.6,-13.),(202.6,14.)],[(-106.5,-18.),(-101.5,-18.)],WEST]
 OPENL=LineString([(_l(-5.),-5.),(_l(-45.),-45.)])
 FL_=unary_union([path(f,.12) for f in FENCE]);BLKA=unary_union([BLK,*[FOOT[b['id']] for b in BG],INS.buffer(.02),KB,*[l.buffer(20.,single_sided=True,join_style=2) for l in OWN if l.length<17]]).difference(R6.buffer(.06,join_style=2))
+# 동쪽 출구 광장 구역(z_eastground)이 광장 쪽에 지은 가게 앞면. 걷는 구역이 가게 안으로 들어가지 않게 뺌
+SHOPW=Polygon((np.array([(100.,250.),(106.2,262.6),(111.3,273.15),(119.05,275.05),(120.3,274.2),(118.2,269.5),(107.9,248.)])-O0)@np.stack([DU,DV]).T).buffer(.12,join_style=2);BLKA=BLKA.union(SHOPW)
 free=REG.difference(unary_union([BLKA,FL_])).difference(unary_union(OBS).buffer(.02,join_style=2)).buffer(-.40,join_style=2).buffer(.40,join_style=2)
 gs_=sorted(polys(free),key=lambda p:-p.area);print('나뉜 구역',[(round(p.area),[round(v) for v in p.representative_point().coords[0]]) for p in gs_[:10]]);AREA=gs_[0]
 for f in FENCE:

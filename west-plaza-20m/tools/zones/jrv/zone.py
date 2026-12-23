@@ -85,8 +85,9 @@ NOCOL=unary_union([SBA.buffer(1.0),WOUT.buffer(.25)]+FRONT)
 def solidcol(x,y,r):
     P=[(x+r*np.cos(a),y+r*np.sin(a)) for a in np.arange(8)*np.pi/4+np.pi/8];ccl(P,Z0,Z0+3.4,True);ccl([P[0],P[4]],Z0,Z0+3.4);ccl([P[2],P[6]],Z0,Z0+3.4);SOLIDZ.append(np.array(P))
 def stripes(x,y,r,z,h=.42,k0=0):
-    u0,v0,u1,v1=AP['hazard'];w_=2*(r+.012)*np.sin(np.pi/16)
-    for i in range(16):n_=np.array([np.cos(i*np.pi/8),np.sin(i*np.pi/8)]);G=PR.Fr(B,(x+n_[0]*(r+.004),y+n_[1]*(r+.004)),n_,Z0);j=i%3;G.quad('zw_at',(-w_/2,-.006,z),(w_,0,0),(0,0,h),uv=(u0+(u1-u0)*j/3,v0,u0+(u1-u0)*(j+1)/3,v1))
+    """붉은 빗금 띠. 그림의 빗금은 세로 110화소마다 되풀이되고 가로 256화소에 130화소 내려감. 16면을 돌아 여섯 줄이 딱 맞게 면마다 그림을 조금씩 내려 씀"""
+    u0,v0,u1,v1=AP['hazard'];w_=2*(r+.012)*np.sin(np.pi/16);du=(u1-u0)*(660/16)/130;pv=(v1-v0)/512
+    for i in range(16):n_=np.array([np.cos(i*np.pi/8),np.sin(i*np.pi/8)]);G=PR.Fr(B,(x+n_[0]*(r+.004),y+n_[1]*(r+.004)),n_,Z0);o=v0+(4+(i*41.25)%110)*pv;G.quad('zw_at',(-w_/2,-.006,z),(w_,0,0),(0,0,h),uv=(u0+du*.5,o,u0+du*1.5,o+392*pv))
 def rcol(x,y,r,top,mat='zw_cream',mark=True):
     """둥근 강관 기둥: 아래 회색 테, 용접선, 붉은 빗금"""
     B.lathe(mat,x,y,[(r,Z0+.23),(r,Z0+.8),(r,Z0+1.6),(r,Z0+2.18),(r,Z0+2.80),(r,top)],24);B.lathe('zw_dgrey',x,y,[(r+.006,Z0),(r+.006,Z0+.22)],24)
