@@ -10,6 +10,7 @@ def solline(s0,s1,n0,n1):
 def out(g):OUT.extend(W2(g.buffer(.002,join_style=2)))
 def rsd(z,sl,g):RSD.extend((z,sl,np.array(p.exterior.coords)) for p in W2(g))
 MERGE=os.environ.get('MERGE','')=='1'                                                      # 1이면 JR 남쪽 출구 새 판과 이을 때 쓰는 모형(임시 벽과 하늘을 빼고 저장)
+TERR=os.environ.get('TERR','')=='1'                                                        # 1이면 서던테라스 구역(z_terrace)과 이어지게 남쪽 세 곳을 튼다
 OPEN=os.environ.get('OPEN','').split(',')
 def tmp(fn):
     """임시 벽: 재질 zu_tmp, zu_tmpf로만 만든다. MERGE=1이면 빛 계산 뒤 lift.py가 지우고, 충돌면은 처음부터 넣지 않는다"""

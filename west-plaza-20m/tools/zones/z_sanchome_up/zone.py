@@ -29,7 +29,7 @@ for u,h0,h1,f in((UPW,CW,CP,'u'),(UWE,CW,CE,'U')):
 hc=lambda u:CP if u<UPW else CW if u<UWE else CE
 # ---------- 벽
 OPENW=LineString([WS,WN]);EXS=[];rs_=np.random.default_rng(33)
-EXIT={(-53,12.4):('B7',6.5),(-36,12.4):('B6',6.5),(55,15.4):('B5',6.5),(150.6,13.4):('B3',6.),(72.15,-12.6):('A4',5.5),(123.,-12.6):('A2',6.),(174,3.85):('C1-C8',5.)}
+EXIT={(-53,12.4):('B7',6.5),(-36,12.4):('B6',6.5),(55,15.4):('B5',6.5),(150.6,13.4):('B3',6.),(72.15,-12.6):('A4',5.5),(123.,-12.6):('A2',6.)}
 SHUT={(160.,-12.):'nvF',(166.2,24.):'xB2'}
 def smart(p,q):
     """남쪽 긴 벽: 나무·벽돌·붉은 판·화분이 섞인 벽(사진)"""
@@ -56,9 +56,12 @@ for a,b in bwalls(OUT):
     p,q=b,a;w=np.hypot(*(q-p));m=(p+q)/2;M_=Point(m)
     if w<.02 or OPENW.distance(M_)<.05:continue
     u,v=m;h=hc(u);ex=next((k for k in EXIT if np.hypot(k[0]-u,k[1]-v)<.6),None);sh=next((k for k in SHUT if np.hypot(k[0]-u,k[1]-v)<.6),None)
+    if abs(u-174)<.02:F,w_=frame_(p,q);F.box('yellowm',-w_/2,w_/2,-.10,0,2.16,h,'xXyYz');zs(F,0,2.21,.52,.33,'xC1-C8',True,None,y=-.104);continue                # 도에이 쪽 연결 계단으로 열린 자리
     if ex:exstair(p,q,EXIT[ex][1],h,EXIT[ex][0]);continue
+    if sh and abs(v+12)<.1:                                                                       # 후쿠토신선 쪽 계단으로 열린 자리(u 158.4~163.7). 양옆은 셔터
+        d=np.sign(q[0]-p[0]);a_,b_=(158.4,163.7) if d>0 else (163.7,158.4);shutter(p,(a_,-12.),2.2,None,h);shutter((b_,-12.),q,2.2,None,h);F,w_=frame_((a_,-12.),(b_,-12.));F.box('mnavy',-w_/2,w_/2,-.10,.02,2.16,h,'xXyYz');zs(F,0,2.21,2.3,.33,'nvF',True,None,y=-.104);continue
     if sh:shutter(p,q,2.2,SHUT[sh],h);continue
-    if abs(v-28)<.05 and u>150:wcol(tuple(p),tuple(q),0,2.4);continue
+    if abs(v-28)<.05 and u>150:continue                                                           # E1~E4 쪽 계단으로 열린 자리
     if abs(v+13.4)<.05:shutter(p,q,2.05,None,h);continue
     if abs(v-14.3)<.05:plain(p,q,'zsc_wpanel','zsc_dbase',h);F,_=frame_(p,q);F.box('steel',-.62,.62,-.04,0,0,2.2,'xXyZ',res=.1);F.box('doorg',-.45,.45,-.046,-.04,0,2.05,'y');F.box('blackm',-.004,.004,-.05,-.046,0,2.05,'y');zs(F,.78,1.35,.24,.24,'ev');continue
     if UWE-.01<u<136 and abs(v-SV)<.05 and w>2:smart(p,q);continue
@@ -184,17 +187,8 @@ for p,q in PWS:
 # ---------- 매단 안내
 for u,v,f,w,a,b,d in((-60.,3.4,'u',2.4,'nvM','nvJ','mnavy'),(-30.,1.2,'u',2.4,'nvM','nvJ','mnavy'),(-11.,-5.2,'u',2.4,'nvM','nvJ','mnavy'),(-11.,4.7,'u',2.4,'yE','yW','yellowm'),(12.,-5.2,'u',2.2,'yE','yW','yellowm'),(40.5,-5.2,'u',2.2,'nvF','nvJ','mnavy'),(41.5,4.7,'u',2.2,'nvF','nvJ','mnavy'),(68.,-5.2,'u',2.2,'yE','nvM','yellowm'),(110.,-5.2,'u',2.2,'nvF','yW','mnavy'),(110.,4.7,'u',2.2,'yE','yW','yellowm'),(134.4,-7.9,'u',2.2,'nvF','nvM','mnavy'),(146.,-3.4,'u',2.4,'nvF','nvM','mnavy'),(166.6,10.,'v',2.4,'yE','nvM','yellowm')):
     if FREEA.contains(Point(u,v)):zh(u,v,f,w,a,b,2.06 if hc(u)<2.5 else 2.18,hc(u),dark=d)
-# ---------- 북쪽 통로에서 아래로 가는 계단과 에스컬레이터(E1~E4 방면, 보이기만 함)
-F,w=frame_((158.4,28.),(162.4,28.));P=F.p
-for i in range(20):
-    y=i*.3;F.quad('mstone',(-w/2,y,-(i+1)*.165),(2.4,0,0),(0,.3,0),res=.14,uvm=1.2);F.quad('kstrip',(-w/2,y,-(i)*.165+.003 if i==0 else -(i+1)*.165+.003),(2.4,0,0),(0,.045,0),sub=(3,1));F.quad('msteel',(-w/2+2.75,y,-(i+1)*.165),(.95,0,0),(0,.3,0));F.quad('yellowm',(-w/2+2.75,y,-(i+1)*.165+.003),(.95,0,0),(0,.03,0))
-for x in(-w/2+2.58,-w/2+3.86):
-    for y0,z0,y1,z1 in((0,0,6.,-3.3),):q4('steel',[P((x-.13,y0,z0+.95)),P((x+.13,y0,z0+.95)),P((x+.13,y1,z1+.95)),P((x-.13,y1,z1+.95))],sub=(1,6));[q4('msteel',Q,sub=(6,1)) for Q in([P((x-.13,y1,z1-.3)),P((x-.13,y0,z0-.3)),P((x-.13,y0,z0+.95)),P((x-.13,y1,z1+.95))],[P((x+.13,y0,z0-.3)),P((x+.13,y1,z1-.3)),P((x+.13,y1,z1+.95)),P((x+.13,y0,z0+.95))])]
-    F.quad('msteel',(x-.13,0,0),(.26,0,0),(0,0,.95));F.tube('rubber',[(x,.0,1.0),(x,6.,-2.3)],.035,8)
-for x,s in((-w/2,1),(w/2,-1)):
-    A=[(x,0,-.0),(x,6.6,-3.6),(x,6.6,-.9),(x,0,CE)];Q=A if s>0 else [A[1],A[0],A[3],A[2]];q4('zsc_wpanel',[P(k) for k in Q],res=.14,UV=[(k[1]/1.8,-k[2]/1.8) for k in Q])
-q4('zsc_white',[P(k) for k in((-w/2,6.6,-.9),(w/2,6.6,-.9),(w/2,0,CE),(-w/2,0,CE))],res=.14);F.quad('zsc_wpanel',(-w/2,6.,-3.31),(w,0,0),(0,0,2.8),res=.14);LAMPS.extend([(*P((0,2.,.9)),1),(*P((0,4.6,-.6)),1)]);F.box('yellowm',-w/2,w/2,-.12,0,2.14,CE,'xXyz');zs(F,0,2.18,.62,.38,'xE1-E4',True,None,y=-.124)
-F.tube('steel',[(-w/2+.08,-.2,.86),(-w/2+.08,0,.86),(-w/2+.08,6.,-2.44)],.02,8);F.tube('steel',[(-w/2+2.3,-.2,.86),(-w/2+2.3,0,.86),(-w/2+2.3,6.,-2.44)],.02,8);F.box('kglasst',-w/2,w/2,-.04,-.02,.1,.95,'yY');F.box('steel',-w/2,w/2,-.05,-.01,.95,1.0,'yYzZ')
+# ---------- 북쪽 통로 끝의 안내. 내려가는 계단은 북쪽 통로 구역(z_s3fuku_n)에 있음
+F,w=frame_((158.4,28.),(162.4,28.));F.box('yellowm',-w/2,w/2,-.12,.02,2.14,CE,'xXyYz');zs(F,0,2.18,.62,.38,'xE1-E4',True,None,y=-.124)
 # ---------- 점자블록(꺾이는 자리는 사진 계산, 사이는 이은 것)
 TA=FLR.buffer(-.25)
 for c in CL:TA=TA.difference(Point(c[:2]).buffer(c[2]+.18))
@@ -207,6 +201,7 @@ OZ=FL.buffer(.01,join_style=2).buffer(.02,join_style=2).buffer(-.02,join_style=2
 for g in(WW,WX,WE_):c=g.centroid;OZ=OZ.difference(LineString([(c.x,c.y),(c.x,30)]).buffer(.0015))
 OUTZ=wmap(max(polys(OZ),key=lambda q:q.area));OUTZ=max(polys(OUTZ),key=lambda q:q.area)
 RAISEDZ+=[(ZU,False,wmap(FL).buffer(.0713,join_style=2)),(ZU,False,wmap(FL).buffer(.0457,join_style=2))]
+for c in polys(wmap(FLR.buffer(.05,join_style=2).difference(WELLS.union(bx(158.,163.,28.,30.))))):v,f=tri(c);V=np.c_[v[:,:2],np.full(len(v),ZP)];B.col.append(V[np.array(f)])       # 가장자리에서 발밑이 비지 않게 조금 넓힌 충돌 바닥(계단 구멍 쪽은 넓히지 않음: 올라올 때 발이 걸림)
 FREE=FLR.buffer(-.55)
 for c in CL:FREE=FREE.difference(Point(c[:2]).buffer(c[2]+.6))
 for s in SOLIDZ:FREE=FREE.difference(Polygon([Winv(*p) for p in s]).buffer(.6))

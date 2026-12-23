@@ -57,4 +57,4 @@ for F,hw in[(SF[k],STR[k][2]) for k in('D2','C2','N2')]+[(FE,ESC[2])]:
     for e in(WE2,EE2):
         c=W2p(F,0,-.46);n=1 if e is WE2 else -1;x=float(e(c[1]));P=box(min(c[0]-n*hw,x+n*1.42),c[1]-.15,max(c[0]-n*hw,x+n*1.42),c[1]+.15).difference(ALLH2).difference(sq(F,-hw,hw,-.62,-.30));F2.put('zp_tac',P,.3,'xy',.003)
 # 승강장들은 다른 구역을 거쳐야 오갈 수 있다. 외곽이 하나여야 해서 폭 3mm 띠로 잇는다
-OUTZ=unary_union([strip(WE,EE,PY0+.02,PY1-.02),strip(WE2,EE2,PY2+.02,PY3-.02),strip(WE3,EE3,PY4+.02,PY5-.02),box(-58.5,205.0131,-49.,205.0161),box(-44.5,205.0131,-35.,205.0161),strip(WE4,EE4,PY6+.02,PY7-.02),box(-30.,205.0131,-21.,205.0161)])
+OUTZ=unary_union([strip(WE,EE,PY0+.02,PY1-.02),strip(WE2,EE2,PY2+.02,PY3-.02),strip(WE3,EE3,PY4+.02,PY5-.02),box(-58.5,205.0131,-49.,205.0161),box(-44.5,205.0131,-35.,205.0161),strip(WE4,EE4,PY6+.02,PY7-.02),strip(WE5,EE5,PY8+.02,PY9-.02),box(-12.,160.0131,-2.,160.0161),box(-30.,205.0131,-21.,205.0161)])

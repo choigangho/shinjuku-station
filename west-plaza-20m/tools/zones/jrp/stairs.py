@@ -3,7 +3,7 @@ R_,T_,LD,K1,K2=.17,.31,1.40,14,16;YL=13*T_+LD;SYF=YL+15*T_                # 디�
 def prof(y):
     """계단 앞코를 잇는 선의 높이(위 끝 기준)"""
     return -R_*min(y/T_,14) if y<14*T_ else (-R_*14 if y<YL else -R_*(14+min((y-YL)/T_,16)))
-JK_=set((os.environ.get('JOINK') or 'D,D2,D3,D4,B').split(',')) if JOIN else set()                   # 아래 통로와 이을 계단: 발치 판과 막음을 뺀다
+JK_=set((os.environ.get('JOINK') or 'D,D2,D3,D4,D5,C5,B').split(',')) if JOIN else set()                   # 아래 통로와 이을 계단: 발치 판과 막음을 뺀다
 def stair(k):
     o,d,hw,L,ph,pm=STR[k];F=SF[k];y=0.
     for i in range(1,31):
@@ -40,19 +40,21 @@ def stair(k):
         s=1 if i%2 else -1;G=PR.Fr(B,W2p(F,s*hw,a),-s*F.ex[:2],Z0);z=prof(a)+1.25
         if z+.75<ph-.05 and ph<2:G.box('zp_steel',-.58,.58,-.025,0,z-.03,z+.72,'xXyzZ');pic(G,f'ad{(i*3+len(k)+ord(k[0]))%8}',0,-.03,z,1.1,.69)
     G=PR.Fr(B,W2p(F,0,0),-F.ey[:2],Z0)                                   # 위 끝의 점자 블록
-    p=sq(F,-hw,hw,-.62,-.30);(F2 if k[-1]=='2' else F3 if k[-1]=='3' else F4 if k[-1]=='4' else FL).put('zp_tac',p,.3,'xy',.003)
+    p=sq(F,-hw,hw,-.62,-.30);(F2 if k[-1]=='2' else F3 if k[-1]=='3' else F4 if k[-1]=='4' else F5 if k[-1]=='5' else FL).put('zp_tac',p,.3,'xy',.003)
 for k in STR:stair(k)
 for k in JK_&set(STR):                                                    # 아래 통로에서 넘어오는 빛: 발치 앞의 보이지 않는 등(옆 구역은 따로 굽기 때문. 밝기는 추정)
     for x in(-STR[k][2]*.45,STR[k][2]*.45):
         for a,h in((.5,2.3),(1.6,2.4),(-2.,3.3)):lamp(*SF[k].p((x,SYF+T_+a,-5.10+h)),3)
-RAISEDZ=[(Z0,False,strip(WE,EE,PY0,PY1)),(Z0,False,strip(WE2,EE2,PY2,PY3)),(Z0,False,strip(WE3,EE3,PY4,PY5)),(Z0,False,strip(WE4,EE4,PY6,PY7))]+[(Z0,True,HOLE[k]) for k in STR]
+RAISEDZ=[(Z0,False,strip(WE,EE,PY0,PY1)),(Z0,False,strip(WE2,EE2,PY2,PY3)),(Z0,False,strip(WE3,EE3,PY4,PY5)),(Z0,False,strip(WE4,EE4,PY6,PY7)),(Z0,False,strip(WE5,EE5,PY8,PY9))]+[(Z0,True,HOLE[k]) for k in STR]
 # 남쪽 출구로 오르는 계단의 바깥면과 임시 막음
 def side(a,b):d=(b-a)/np.hypot(*(b-a));return PR.Fr(B,(a+b)/2,(d[1],-d[0]),Z0),float(np.hypot(*(b-a)))
-def southbox(SB):
+def southbox(SB,wm='zp_wall',south=False):
     c=[np.array(p) for p in SB.exterior.coords[:-1]];E0,E1,T1,T0=c
-    for a,b in((E0,T0),(T1,E1)):F,L=side(a,b);wpoly(F,'zp_wall',box(-L/2,0,L/2,6.4),0,3.2,.14);F.box('zp_dark',-L/2,L/2,-.02,0,0,.12,'yZ')
-    F,L=side(E1,E0);wpoly(F,'zp_wall',box(-L/2,3.2,L/2,6.3),0,3.2,.14)       # 계단 입구 위
+    for a,b in((E0,T0),(T1,E1)):F,L=side(a,b);wpoly(F,wm,box(-L/2,0,L/2,6.4),0,3.2,.14);F.box('zp_dark',-L/2,L/2,-.02,0,0,.12,'yZ')
+    F,L=side(E1,E0);wpoly(F,wm,box(-L/2,3.2,L/2,6.3),0,3.2,.14)       # 계단 입구 위
     if not JOIN:F.box('zp_shut',-L/2,L/2,.0,.03,0,3.2,'y',res=.12);ccl([E0,E1],Z0,Z0+3.3);pic(F,'noti',-.0,-.01,.9,1.4,1.4)
+    if south:F,L=side(T0,T1);wpoly(F,wm,box(-L/2,0,L/2,6.2),0,3.2,.14)          # 남쪽 끝 막음(승강장이 더 남쪽까지 이어짐)
     ccl([E1,T1,T0,E0],Z0,Z0+6);SOLIDZ.append(np.array(c) if not JOIN else np.concatenate([[a_+(b_-a_)*i/20 for i in range(20)] for a_,b_ in zip(c,np.roll(np.array(c),-1,0))]))      # 트인 입구가 밀어 보기 검사에 걸리지 않게 잘게 나눔
-southbox(SB);southbox(SB2);southbox(SB3);southbox(SB4)
+for g_ in(SB,SB2,SB3,SB4):southbox(g_,south=True)
+southbox(SB5,'zp_white',True)
 json.dump({k:dict(o=[float(q) for q in v[0]],d=[float(q) for q in v[1]/np.hypot(*v[1])],hw=v[2],L=float(YL+15*T_+.25)) for k,v in STR.items()},open(os.environ.get('WORK','/tmp/w')+'/stairs.json','w'))

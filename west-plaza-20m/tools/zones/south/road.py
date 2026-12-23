@@ -8,6 +8,7 @@ SS=lambda u:np.where((u<-66)|(u>80),PR_(u)+.3,ip(u,[(-66,-.40),(-61.5,0),(68,0),
 def gz(u,v):
     u,v=np.asarray(u,float),np.asarray(v,float);p=PR_(u);n,s=NN(u),SS(u);k=[(-70.2,s),(-57.5,p+.27),(-44.,p+.20),(-31.5,p+.15),(-20.2,n)]
     r=np.where(v<=-70.2,s,n)
+    if TERR:r=np.where((v<=-70.2)&(u<-57),s+(ip(u,[(-78.4,.05),(-66.6,.05),(-61.5,0.),(-57.5,0.)])-s)*np.clip((-70.2-v)/8.,0,1),r)
     for (a,za),(b,zb) in zip(k,k[1:]):m=(v>=a)&(v<=b);r=np.where(m,za+(zb-za)*(v-a)/(b-a),r)
     return r
 cN=lambda u:ip(u,[(-260,-44.),(-100,-34.8),(-76,-33.5),(64.6,-30.3),(90,-27.6),(130,-24.),(260,-21.)])
@@ -119,7 +120,7 @@ def barrier(p,q):
         for s,z in((s0,z0),(s1,z1)):B.tube('steel',M([(*s,z),(*s,z+.98)]),.022,8)
         for t in np.linspace(.1,.9,9):s=s0*(1-t)+s1*t;z=z0*(1-t)+z1*t;B.tube('steel',M([(*s,z+.12),(*s,z+.98)]),.008,5)
     solid(tuple(a),tuple(b),-1.2,2.2)
-barrier((UW+.3,vN-.1),(UW+.3,float(cN(UW))+.5));barrier((UW+.3,float(cS(UW))-.5),(UW+.3,-78.4));barrier((UE-.3,vN-.1),(UE-.3,float(cN(UE))+.5));barrier((UE-.3,float(cS(UE))-.5),(UE-.3,vS+.1));barrier((UW+.3,-78.4),(-57.6,-78.4))
+barrier((UW+.3,vN-.1),(UW+.3,float(cN(UW))+.5));barrier((UW+.3,float(cS(UW))-.5),(UW+.3,-78.4));barrier((UE-.3,vN-.1),(UE-.3,float(cN(UE))+.5));barrier((UE-.3,float(cS(UE))-.5),(UE-.3,vS+.1));None if TERR else barrier((UW+.3,-78.4),(-57.6,-78.4))
 for u in(CW0-.15,CW1+.15):solid((u,float(cN(u))+.6),(u,float(cS(u))-.6),-1.2,2.4)            # 횡단보도 옆으로는 나가지 못한다(보이지 않음)
 WALKN=PG([(UW+.32,vN),(UW+.32,float(cN(UW))+.52)]+[(u,float(cN(u))+.52) for u in UX[(UX>UW+1)&(UX<UE-1)]]+[(UE-.32,float(cN(UE))+.52),(UE-.32,vN)])
 WALKS=PG([(UW+.32,float(cS(UW))-.52)]+[(u,float(cS(u))-.52) for u in UX[(UX>UW+1)&(UX<UE-1)]]+[(UE-.32,float(cS(UE))-.52),(UE-.32,vS),(UW+.32,vS)])
@@ -223,15 +224,25 @@ for v in np.linspace(-71,-18,13):tb('zu_truss',(-84.5,v,Z(10.)),(-79.3,v,Z(10.))
 for v in(-68.5,-22.):
     for u in(-83.4,-80.2):p=C(u,v);B.lathe('zu_white',p[0],p[1],[(.42,-1.),(.42,Z(4.6))],20,res=.4)
 # ==================== 배경: 아래쪽 땅, 건물 상자(PLATEAU), 하늘
-_cut=PG([Ci(*q) for q in((-600,-25),(40,-25),(40,600),(-600,600))])      # 역 안과 서쪽 광장의 아래에는 깔지 않는다(그쪽 구역이 바닥을 만든다)
+_cut=PG([Ci(*q) for q in((-600,-25),(40,-25),(40,600),(-600,600))]).union(PG([Ci(*q) for q in((14,104.5),(131.5,104.5),(131.5,321.5),(14,321.5))]));_zf=-8.7 if TERR else -7.6      # 역 안과 서쪽 광장의 아래에는 깔지 않는다(그쪽 구역이 바닥을 만든다)
 for i in range(-12,12):
     for j in range(-12,12):
         for g in polys(box(i*35,j*35,i*35+35,j*35+35).difference(_cut)):
-            v,f=tri(g);p=np.array([C(*q)[:2] for q in v]);B.addfix('zu_far',np.c_[p,np.full(len(p),-7.6)],np.tile([0,0,1.],(len(p),1)),v/20.,f)
+            v,f=tri(g);p=np.array([C(*q)[:2] for q in v]);B.addfix('zu_far',np.c_[p,np.full(len(p),_zf)],np.tile([0,0,1.],(len(p),1)),v/20.,f)
 for a,b in((UE,260.),):q4('zu_conc',[(76.,-20.2,-9.),(260.,-5.,-9.),(260.,-5.,-6.4),(76.,-20.2,-.6)],(0,1,0),None,None,4.,sub=(8,2))
-gflat('zu_asph',PG([(-260,vS),(UW,vS),(UW,-150),(-260,-150)]),gz,res=2.5,cell=15.);gflat('zu_asph',box(UW,-150,-57.5,vS),gz,res=.35,collide=False);v,f=tri(box(UW,-79,-57.5,vS));B.col.append(np.c_[C(v[:,0],v[:,1]),gz(v[:,0],v[:,1])][f])
+gflat('zu_asph',PG([(-260,vS),(UW,vS),(UW,-78.4 if TERR else -150),(-260,-78.4 if TERR else -150)]),gz,res=2.5,cell=15.);gflat('zu_asph',box(UW,-78.4 if TERR else -150,-57.5,vS),gz,res=.35,collide=TERR)
+if not TERR:v,f=tri(box(UW,-79,-57.5,vS));B.col.append(np.c_[C(v[:,0],v[:,1]),gz(v[:,0],v[:,1])][f])
+_eb=[]                                                                    # 동쪽 지상 광장 구역(z_eastground)이 더 자세히 만든 건물은 여기서 뺀다
+if os.path.exists(D_+'/../eastground/bldg.json'):
+    for q in json.load(open(D_+'/../eastground/bldg.json')):
+        for t,rs in q['P']:
+            if t=='R':g=PG([v[:2] for v in rs[0]]).buffer(0);_eb.append(g) if g.area>5 else None
+_eb=unary_union(_eb) if _eb else PG()
 for i,bk in enumerate(json.load(open(D_+'/blocks.json'))):
     p=np.array(bk['p']+bk['p'][:1],float);c=p.mean(0)
+    gk_=PG([tuple(C(*q)[:2]) for q in p]).buffer(0)
+    if gk_.area and gk_.intersection(_eb).area>.25*gk_.area:continue
+    if TERR and i==66:continue
     if os.environ.get('NOBACKW')=='1' and C(*c)[0]<-104:continue
     k=(i*7+int(abs(c[0])))%6;h=bk['z'];
     if h>60:k=3

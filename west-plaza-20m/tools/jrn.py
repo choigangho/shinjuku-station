@@ -62,7 +62,7 @@ for g,h,mt,um in ZN:flat(g.intersection(FREE),h,False,mt,um,.15)
 # ---------- 벽: 걷는 곳의 둘레를 따라 세운다
 edge_mat='panelw';WM=dict(booth='jclad',clad13='jclad',kiosk='shutterw',shops='panelw',store='wooddk',lit='white',room='panelw')
 MOUTH=unary_union([jb(64,90.3,-46.1,-45.9),jb(12.1,16.5,-.5,.2),jb(11.95,15.55,-18.8,-18.4),jb(102.9,103.1,-23,-12.4),jb(103,107,-12.6,-12.4),jb(106.9,107.1,-12.5,-9),jb(107,115.98,-9.1,-8.9),jb(115.9,116.1,-9,-7.5)]+[foot(k,-.1,.1,.03) for k in FEET])
-JOIN=[(LineString([(38.04,220.02),(43.95,220.74)]),2.60),(LineString([(30.50,218.29),(35.06,218.85)]),2.60)]      # 마루노우치선 쪽 복도로 트인 곳과 그쪽 천장 높이
+JOIN=[(LineString([(38.04,220.02),(43.95,220.74)]),2.60),(LineString([(30.50,218.29),(35.06,218.85)]),2.60),(LineString([(43.95,220.76),(45.69,220.97)]),2.50)]      # 마루노우치선 쪽 복도로 트인 곳과 그쪽 천장 높이
 def edge(a,b,ins):
     a,b=np.array(a),np.array(b);L=np.hypot(*(b-a))
     if L<.02:return
@@ -181,7 +181,7 @@ for c0,c1 in(C10,C12):
     for n in np.arange(-26.6 if c0==43.6 else -19.4,-15.6,1.9):J.box('white',c0,c1,n-.10,n+.10,3.98,4.22,'yYz',res=.10)
 tubes(91.2,3.,2.5,1.24,'n',1)
 # ---------- 승강장으로 오르는 계단(위쪽은 추정). 아래에서 보이지 않는 벽으로 막음
-def up(c0,c1,n0,s,k1,k2,ld=1.5,yel=False,h1=4.6,mat='panelw',wn=None):
+def up(c0,c1,n0,s,k1,k2,ld=1.5,yel=False,h1=4.6,mat='panelw',wn=None,opn=False):
     """n0에서 s(+1 북, -1 남)로 오르는 계단: k1단, 참, k2단"""
     f=np.array(J.ey[:2])*-s;F=PR.Fr(B,J.p(((c0+c1)/2,n0,0))[:2],f,0.);w=(c1-c0)/2;y=0.;z=0.;r,t=.16,.31
     for i in range(k1+k2):
@@ -197,8 +197,15 @@ def up(c0,c1,n0,s,k1,k2,ld=1.5,yel=False,h1=4.6,mat='panelw',wn=None):
         y1=k1*t-t+ld if k2 else 0;P=[(sg*(w-.09),-.35,.86),(sg*(w-.09),0,.86+.0)]
         P+=[(sg*(w-.09),(k1-1)*t,.86+k1*r)] if k1 else [];P+=[(sg*(w-.09),y1,.86+k1*r),(sg*(w-.09),Y_,.86+z)] if k2 and k1 else [(sg*(w-.09),Y_,.86+z)]
         F.tube('steel',P,.021,8);F.tube('steel',[(x_,y_,z_-.22) for x_,y_,z_ in P],.017,8)
-    F.quad('jcave',(-w,Y_,z),(2*w,0,0),(0,0,2.6),sub=(4,3));yc=np.array([0,Y_]);H0=hz(F.p((0,-.1,0))[:2])
-    V0=[F.p((w,0,H0)),F.p((-w,0,H0)),F.p((-w,Y_,zt)),F.p((w,Y_,zt))];face('jdeck',V0,4,8,np.array([0,0,-1.]));solidq(F.p((-w,.02,0))[:2],F.p((w,.02,0))[:2],0,2.4)
+    if opn:                                                              # 지상 구역이 이어받는 계단: 위 끝을 트고 비탈과 옆벽을 충돌면으로
+        y1_=k1*t+ld-t;P_=[(0,0),(k1*t-t,k1*r),(y1_,k1*r),(Y_,z)]
+        for (ya,za),(yb,zb) in zip(P_,P_[1:]):q=[F.p((-w,ya,za)),F.p((w,ya,za)),F.p((w,yb,zb)),F.p((-w,yb,zb))];B.col.append(np.array([[q[0],q[1],q[2]],[q[0],q[2],q[3]]]))
+        for sg in(-1,1):solidq(F.p((sg*w,0,0))[:2],F.p((sg*w,Y_,0))[:2],0,zt)
+        LAMPS.extend([(*F.p((x_,Y_+.8,z+2.2)),3) for x_ in(-.7,.7)])
+        for sg in(-1,1):F.quad(mat,(sg*w,Y_ if sg<0 else Y_+.2,z-.3),(0,.2 if sg<0 else -.2,0),(0,0,3.0),res=.18)          # 옆 구역 벽과 만나는 실틈을 가림
+    else:F.quad('jcave',(-w,Y_,z),(2*w,0,0),(0,0,2.6),sub=(4,3))
+    yc=np.array([0,Y_]);H0=hz(F.p((0,-.1,0))[:2])
+    V0=[F.p((w,0,H0)),F.p((-w,0,H0)),F.p((-w,Y_,zt)),F.p((w,Y_,zt))];face('jdeck',V0,4,8,np.array([0,0,-1.]));solidq(F.p((-w,.02,0))[:2],F.p((w,.02,0))[:2],0,2.4) if not opn else None
     for q in((.2,.45,.7,.93) if yel else (.25,.6,.92)):
         y_=Y_*q;zz=H0+(zt-H0)*q-.10;F.box('tube',-.9,.9,y_-.03,y_+.03,zz-.05,zz,'xXyYz');[LAMPS.append((*F.p((x_,y_,zz-.08)),3)) for x_ in(-.5,.5)]
     return F
@@ -356,9 +363,9 @@ hang(108.6,-6.6,9.,2.62,.42,west='out',east=[('west',.5),('jf',.5)],top=3.2)
 F=PR.Fr(B,J.p((121.8,-7.4,0))[:2],JD['Y'],0.);F.box('jgreen',-4.3,4.3,-.3,0,2.3,2.62,'xXyzZ',res=.12);[F.quad('shutterw',(-4.2+i*2.85,-.02,0),(2.7,0,0),(0,0,2.3),res=.12,uvm=1.92) for i in range(3)]
 F=PR.Fr(B,J.p((126.4,-4.65,0))[:2],JD['x'],0.);F.quad('shutterw',(-2.6,-.02,0),(5.2,0,0),(0,0,2.5),res=.12,uvm=1.92);F.box('panelw',-2.7,2.7,-.12,0,2.5,3.2,'yz',res=.14);F.quad('at9lit',(-2.4,-.126,2.6),(4.8,0,0),(0,0,.36),uv=A9['kabuki'],sub=(6,1))
 F=PR.Fr(B,J.p((120.5,-1.9,0))[:2],JD['y'],0.);[F.quad('shutterw',(-4.3+i*2.95,-.02,0),(2.8,0,0),(0,0,2.4),res=.12,uvm=1.92) for i in range(3)]
-# 북쪽의 가게 거리 입구: 노란 불빛, 덧문
+# 마루노우치선 쪽 복도로 트인 두 곳: 갈색 바닥과 옆벽 광고
 for (a0,a1,n1) in((97.7,102.3,4.),(105.4,113.1,4.8)):
-    J.quad('jtan',(a0,-.3,.006),(a1-a0,0,0),(0,n1+.3,0),res=.14);F=PR.Fr(B,J.p(((a0+a1)/2,n1,0))[:2],JD['y'],0.);w=(a1-a0)/2;F.quad('shutter',(-w+.3,-.02,0),(2*w-.6,0,0),(0,0,2.35),res=.12,uvm=1.92);F.quad('at9lit',(-1.6,-.03,2.4),(3.2,0,0),(0,0,.26),uv=A9['kiosk'],sub=(4,1))
+    J.quad('jtan',(a0,-.3,.006),(a1-a0,0,0),(0,n1+.3,0),res=.14)
     for f,a in(('X',a0),('x',a1)):jw(a,1.8,f,0,.6,2.2,1.7,'a5' if f=='X' else 'a4','at9lit',sub=(4,3))
 F=PR.Fr(B,J.p((91.2,6,0))[:2],JD['y'],0.);door(F,-.6,.6,0,2.1)
 # ---------- 점자블록

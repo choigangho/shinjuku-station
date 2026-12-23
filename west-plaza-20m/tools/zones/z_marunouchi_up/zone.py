@@ -46,7 +46,7 @@ for y in(-1.2,-7.6,-14.,-20.4,-26.8,-33.2):                                     
         P=[F.p((s*L,-.35,B1C-.75)),F.p((s*L,.35,B1C-.75)),F.p((s*(L-1.3),.35,B1C-.28)),F.p((s*(L-1.3),-.35,B1C-.28))];q4('zmu_plaster',P if s<0 else P[::-1],sub=(2,4))
 # ---------- 벽
 MFLOOR=MAIN;BLKD=MFL.buffer(-.35)                                                          # metro.py의 도구(mlight, wfr, mshop, mhang)가 이 구역을 보게 바꿈
-MW=[];OPEN=[LineString([SF.p((-SWD,SLN,0))[:2],SF.p((SWD,SLN,0))[:2]]),LineString([(XW,270),(XW,310)]),LineString([(94.4,285.),(96.5,302.)])]
+MW=[];OPEN=[LineString([SF.p((-SWD,SLN,0))[:2],SF.p((SWD,SLN,0))[:2]]),LineString([(XW,270),(XW,310)]),LineString([(94.4,285.),(96.5,302.)]),LineString([(38.73,257.95),(45.0,258.72)])]
 GATES=[((57.13,299.82),(62.50,299.80)),((57.01,292.45),(62.15,292.39))]
 def zwall(p,q,z0,z1,mat='zmu_wall',base='zmu_base',res=.12):
     L=np.hypot(*(q-p));k=max(1,int(L/8))
@@ -75,6 +75,11 @@ def b1wall():
     for a,b in bwalls(B1F):
         a,b=np.array(a),np.array(b);m=(a+b)/2
         if top.distance(Point(m))<.05 or sth.distance(Point(m))<.05 or sth2.distance(Point(m))<.05:continue
+        if LineString([(38.73,257.95),(45.0,258.72)]).distance(Point(m))<.05:                    # 지상으로 오르는 계단(z_eastground)으로 트인 곳: 천장 단차만 막고 빛을 흉내 냄
+            out.append((b,a));B.quad('zmu_plaster',(*b,2.48),(*(a-b),0),(0,0,B1C-2.48),.12,3.);LAMPS.extend([(x_-.119*y_,258.35+y_,2.2+y_*.35,3) for x_ in(40.4,42.,43.6) for y_ in(.5,2.2)])
+            u_=(a-b)/np.hypot(*(a-b));A_,Z_=np.array([39.06,257.997]),np.array([44.90,258.71]);p0,p1=(A_,Z_) if (Z_-A_)@u_>0 else (Z_,A_)
+            for s_,e_ in((b,p0),(p1,a)):B.quad('zmu_brick',(*s_,0),(*(e_-s_),0),(0,0,2.5),.12,3.) if (e_-s_)@u_>.01 else None      # 계단 양옆에 남는 좁은 벽
+            continue
         out.append((b,a));zwall(b,a,0.,B1C,'zmu_brick' if m[1]>251.5 else 'zmu_wall')
     return out
 MW1=b1wall()
@@ -194,7 +199,7 @@ F=PR.Fr(B,(36.4,279.5),(-.1216,.9926),ZU);zhang(F,2.7,.31,2.12,'nvE','nvM',2.73)
 F=PR.Fr(B,(40.2,231.2),(.1216,-.9926),0.);zhang(F,2.7,.31,2.10,'nvM','nvE',B1C)
 # ---------- 계단 복도: 사물함, 덧문, 광고판
 F,n=b1fr(48.,257.);zf=lambda x,y:b1fr(x,y)[0]
-F=zf(41.9,258.4);F.quad('shutterw',(-2.8,-.02,.02),(5.6,0,0),(0,0,1.98),res=.12,uvm=1.92);F.box('white',-2.9,2.9,-.10,0,1.98,2.58,'xXyzZ');F.quad('zm_atlit',(-1.4,-.104,2.02),(2.8,0,0),(0,0,.30),uv=ZA['yex'],sub=(5,1))      # 땅 위로 오르는 계단(막음)
+F=zf(41.9,258.4);F.box('white',-2.9,2.9,-.10,0,2.02,2.62,'xXyYzZ');F.quad('zm_atlit',(-1.4,-.104,2.17),(2.8,0,0),(0,0,.30),uv=ZA['yex'],sub=(5,1))      # 땅 위로 오르는 계단(지상 광장 구역 z_eastground가 이어받음)
 F=zf(33.6,253.5);zsign(F,0,.75,3.4,1.3,'wide2');F=zf(45.6,254.5);zsign(F,0,.75,3.4,1.3,'wide')
 F=zf(49.4,247.4);F.quad('shutterw',(-3.1,-.02,.02),(6.2,0,0),(0,0,2.3),res=.12,uvm=1.92);F.box('white',-3.2,3.2,-.10,0,2.3,2.58,'xXyzZ');F=zf(34.5,246.2);F.quad('shutterw',(-1.6,-.02,.02),(3.2,0,0),(0,0,2.2),res=.12,uvm=1.92);F.box('white',-1.7,1.7,-.10,0,2.2,2.55,'xXyzZ')
 F=zf(35.4,239.6)

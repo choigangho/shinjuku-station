@@ -1,4 +1,4 @@
-# JR 9~16번선 지상 승강장. 선로 중심선은 OSM(확인), 폭·기둥·계단 자리는 사진 각도로 계산, 지붕 높이와 안쪽은 추정. 근거는 NOTES.md
+# JR 7~16번선 지상 승강장. 선로 중심선은 OSM(확인), 폭·기둥·계단 자리는 사진 각도로 계산, 지붕 높이와 안쪽은 추정. 근거는 NOTES.md
 from zp_atlas import A as AP,A2 as AP2
 JOIN=os.environ.get('JOIN','')                                          # 1이면 옆 구역과 만나는 곳의 임시 벽을 뺀다
 Z0=5.10;ZR=Z0-1.10;ZB=Z0-1.27;TJ=json.load(open(ZDIR+'/tracks.json'));rgp=np.random.default_rng(16)

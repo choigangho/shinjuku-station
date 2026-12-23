@@ -18,7 +18,7 @@ def stairs(k):
     for _ in range(6):e=m+d*(s0+.3*N);ze=float(Fz(*e));N=int(round((ze-top)/.158))
     r=(ze-top)/N;se=s0+.3*N;zt=lambda s:top+(s-s0)/.3*r;so=s0+max(0.,(4.2-top)/r*.3);P=lambda s,o,z:np.r_[m+d*s+w*o,z]
     for i in range(N):
-        s=s0+.3*i;P4('zg_step',[P(s,W,top+i*r),P(s,-W,top+i*r),P(s,-W,top+(i+1)*r),P(s,W,top+(i+1)*r)],.12,(1.2,1.2));P4('zg_step',[P(s,W,top+(i+1)*r),P(s,-W,top+(i+1)*r),P(s+.3,-W,top+(i+1)*r),P(s+.3,W,top+(i+1)*r)],.12,(1.2,1.2));P4('zg_nose',[P(s-.003,W,top+(i+1)*r+.003),P(s-.003,-W,top+(i+1)*r+.003),P(s+.045,-W,top+(i+1)*r+.003),P(s+.045,W,top+(i+1)*r+.003)],None,sub=(3,1))
+        s=s0+.3*i;P4('zg_step',[P(s,W,top+i*r),P(s,-W,top+i*r),P(s,-W,top+(i+1)*r),P(s,W,top+(i+1)*r)],.12,(1.2,1.2));P4('zg_step',[P(s,W,top+(i+1)*r),P(s,-W,top+(i+1)*r),P(s+.3,-W,top+(i+1)*r),P(s+.3,W,top+(i+1)*r)],.12,(1.2,1.2));P4('zg_nose',[P(s-.003,W-.04,top+(i+1)*r+.003),P(s-.003,-W+.04,top+(i+1)*r+.003),P(s+.045,-W+.04,top+(i+1)*r+.003),P(s+.045,W-.04,top+(i+1)*r+.003)],None,sub=(3,1))
     q=[P(s0-.02,W,top),P(s0-.02,-W,top),P(se,-W,ze),P(se,W,ze)];B.col.append(np.array([[q[0],q[1],q[2]],[q[0],q[2],q[3]]]))
     sf=lambda s:top+2.5+(s-s0)/max(so-s0,1e-6)*(6.5-top-2.5)
     if so>s0+.05:P4('zg_white',[P(s0,-W,sf(s0)),P(s0,W,sf(s0)),P(so,W,6.5),P(so,-W,6.5)],.15,(1.8,1.8))
@@ -27,7 +27,7 @@ def stairs(k):
     for sg in(1,-1):
         K=[s0,so] if so>s0+.05 else [];K+=[so+(se-so)*i/4 for i in(range(1,5) if K else range(5))]
         for x,y in zip(K,K[1:]):
-            hx,hy=(sf(x),sf(y)) if y<=so+1e-6 else (float(Fz(*(m+d*x)))+1.05,float(Fz(*(m+d*y)))+1.05);Q=[P(x,sg*W,zt(x)-.17),P(y,sg*W,zt(y)-.17),P(y,sg*W,hy),P(x,sg*W,hx)];P4('zg_white',Q if sg>0 else [Q[1],Q[0],Q[3],Q[2]],.13,(1.8,1.8));cw(P(x,sg*W,0)[:2],P(y,sg*W,0)[:2],zt(x)-.3,zt(y)+2.6 if y<=so+1e-6 else ze+2.4)
+            hx,hy=(sf(x),sf(y)) if y<=so+1e-6 else (float(Fz(*(m+d*x)))+1.05,float(Fz(*(m+d*y)))+1.05);wi=sg*(W-.008);Q=[P(x,wi,zt(x)-.17),P(y,wi,zt(y)-.17),P(y,wi,hy),P(x,wi,hx)];P4('zg_white',Q if sg>0 else [Q[1],Q[0],Q[3],Q[2]],.13,(1.8,1.8));cw(P(x,sg*W,0)[:2],P(y,sg*W,0)[:2],zt(x)-.3,zt(y)+2.6 if y<=so+1e-6 else ze+2.4)
         for h in(.85,.62):tube('steel',[P(s,sg*(W-.07),zt(s)+h) for s in(s0,se)]+[P(se+.3,sg*(W-.07),ze+h)],.02,10)
         bp=Polygon([P(s,sg*q_,0)[:2] for s,q_ in((a,W),(b-.4,W),(b-.4,half),(a,half))]);obs(bp);prism('zg_granite',bp,up(-.05),up(.42),res=.2);prism('zg_conc',bp.buffer(-.02,join_style=2),up(.42),up(1.05),res=.2,uvm=2.)
         c0,c1=(P(a,sg*(W+.12),0)[:2],P(b-.4,sg*(W+.12),0)[:2]);G=Face(c0,c1) if sg<0 else Face(c1,c0);nn=max(2,int(round(G.L/1.6)));zb=float(Fz(*(c0+c1)/2))
@@ -49,7 +49,7 @@ ea=EASTP.intersection(base).union(RECESS);kerb=path(CURB,.32).intersection(base)
 isl=unary_union(list(ISL.values())).intersection(base);midp=MID.difference(unary_union([TREE,SQ,isl])).intersection(base);red=unary_union(RED).intersection(base).difference(TREE)
 ground('zg_cob',ea.difference(unary_union([strip,kerb])),4.4,rot=.19);ground('zg_granite',strip,2.4);ground('zg_kerb',kerb.difference(strip),1.);ground('zg_slab',isl.union(midp).difference(kerb),3.);ground('zg_red',red.difference(unary_union([ea,isl,midp])),4.)
 ground('zg_asph',base.difference(unary_union([ea,isl,midp,red,kerb])),6.)
-FAR=Point(-150,200).buffer(490,quad_segs=16).difference(unary_union([box(*GB),box(-104,-600,900,302),Polygon([(-158.6,126),(-142,-22),(-80,-22),(-80,-600),(900,-600),(900,302),(-90,302),(-90,126)])]))
+FAR=Point(-150,200).buffer(490,quad_segs=16).difference(unary_union([box(*GB),box(-104,-600,900,302),box(0,302,900,900),Polygon([(-158.6,126),(-142,-22),(-80,-22),(-80,-600),(900,-600),(900,302),(-90,302),(-90,126)])]))
 for i in range(-17,10):
     for j in range(-8,18):sheet('zg_asphb',FAR.intersection(box(i*40,j*40,i*40+40,j*40+40)),Fz,6.)
 L_=lambda P,w=.15,m='zg_line',dash=None:ground(m,(path(P,w) if dash is None else unary_union([path([a+(b-a)*u,a+(b-a)*min(1,u+dash[0]/np.hypot(*(b-a)))],w) for a,b in zip(np.array(P,float),np.array(P,float)[1:]) for u in np.arange(0,1,dash[1]/np.hypot(*(b-a)))])).intersection(base),1.,.006,False)

@@ -1,10 +1,8 @@
-"""PLATEAU 신주쿠구 2025 CityGML에서 건물을 뽑는다.
-prep_plateau.py <압축을 푼 citygml의 udx 폴더>"""
-import re,sys,json,numpy as np
+import sys,re,json,numpy as np
 from lxml import etree
 from pyproj import Transformer
 T=Transformer.from_crs(4326,6677,always_xy=True);E0,N0=T.transform(139.7006,35.6896)
-D=(sys.argv[1] if len(sys.argv)>1 else '.')+'/'
+D=sys.argv[1]+'/'  # PLATEAU CityGML의 udx 폴더를 실행할 때 넘김
 def run(path,tag,key,out):
     L=[]
     for _,e in etree.iterparse(path,tag='{*}'+tag):

@@ -87,7 +87,7 @@ if __name__=='__main__':
     for lo,S in par(direct,R):Dr[lo:lo+len(S)]=S
     print('직접광',time.time()-t0,flush=True)
     E=None;Dd=Dr
-    for b,ns in enumerate([12,16,24,int(200*Q)] if BX else [24,32,48,int(200*Q)]):
+    for b,ns in enumerate([12,16,24,int(200*Q)] if BX and not os.environ.get("BAKE_FULL") else [24,32,48,int(200*Q)]):
         GE=E;I=np.zeros((n,3),'f4');K=np.zeros(n,'f4')
         for lo,S,k in par(gather,[(a,z,ns,i+1000*b,None) for i,(a,z) in enumerate(R)]):I[lo:lo+len(S)]=S;K[lo:lo+len(S)]=k
         I=smooth(I,K,2.2 if b==3 else 3.);Dd=smooth(Dr,K,.6);E=Dd+I;print('반사',b,time.time()-t0,E[:nt].mean(0),flush=True)

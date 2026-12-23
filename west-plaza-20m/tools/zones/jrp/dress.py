@@ -30,7 +30,7 @@ def coldress(WE,EE,ys,oc,hira='hira',rnd=False):
         c=float(mid(WE,EE)(y));h=half(WE,EE,y)-.35-oc
         for j,x in enumerate((c-h,c+h) if y<230 else (c-1.5,c+1.5)):
             x-=.15*(y<35 and j==0 and oc>2.5)                                           # 남쪽 계단 벽과 겹치지 않게
-            CX.append((x,y));q_=.21 if rnd and not(y>140 and j==1) else .17;P=box(x-q_,y-q_,x+q_,y+q_);ccl(list(P.exterior.coords)[:-1],Z0,Z0+3.8,True);ccl([(x-.17,y-.17),(x+.17,y+.17)],Z0,Z0+3.8);ccl([(x-.17,y+.17),(x+.17,y-.17)],Z0,Z0+3.8);SOLIDZ.append(np.array(P.exterior.coords[:-1]))
+            CX.append((x,y));q_=.21 if rnd and (rnd>1 or not(y>140 and j==1)) else .17;P=box(x-q_,y-q_,x+q_,y+q_);ccl(list(P.exterior.coords)[:-1],Z0,Z0+3.8,True);ccl([(x-.17,y-.17),(x+.17,y+.17)],Z0,Z0+3.8);ccl([(x-.17,y+.17),(x+.17,y-.17)],Z0,Z0+3.8);SOLIDZ.append(np.array(P.exterior.coords[:-1]))
             s=-1 if j==0 else 1
             for sy in(-1,1):
                 F=PR.Fr(B,(x,y+sy*q_),(0,sy),Z0)
@@ -132,4 +132,4 @@ for k in STR:
     for s,e in((-1,WE),(1,EE)):                                          # 계단 앞에서 양쪽 가장자리로
         c=W2p(F,0,-.46);x=float(e(c[1]));n=1 if e is WE else -1;P=box(min(c[0]+n*-hw,x+n*1.42),c[1]-.15,max(c[0]-n*hw,x+n*1.42),c[1]+.15).difference(ALLH).difference(sq(F,-hw,hw,-.62,-.30))
         FL.put('zp_tac',P,.3,'xy',.003)
-for f_ in('p1314','p1112','p910'):exec(compile(open(f'{ZDIR}/{f_}.py').read(),f'{ZDIR}/{f_}.py','exec'))
+for f_ in('p1314','p1112','p910','p78'):exec(compile(open(f'{ZDIR}/{f_}.py').read(),f'{ZDIR}/{f_}.py','exec'))

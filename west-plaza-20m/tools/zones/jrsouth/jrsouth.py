@@ -19,12 +19,12 @@ TR=.30;S0=1.2;RUN=39*TR;SBT=S0+RUN
 def slab(s0,s1,n0,n1,z0,z1,mat,um,res=.16,up=False,col=False):
     for p,q in split((s0,0),(s1,0),3.):
         z=lambda v:z0+(z1-z0)*(v-s0)/(s1-s0);q4(mat,[(p[0],n0,z(p[0])),(q[0],n0,z(q[0])),(q[0],n1,z(q[0])),(p[0],n1,z(p[0]))],(0,0,1 if up else -1),res,None,um,col)
-def shaft(o,deg,w,lanes,esc,sign_=None,belt='zs_belt',hs=3.2,mid=None,num=None):
+def shaft(o,deg,w,lanes,esc,sign_=None,belt='zs_belt',hs=3.2,mid=None,num=None,key=None):
     """벽 사이로 내려가는 계단. w: 폭. lanes: 계단의 n 범위, esc: 에스컬레이터 가운데 n(북쪽으로 내려갈 때 +가 서쪽)"""
-    t=np.radians(90-abs(deg))*(1 if deg>0 else -1) if abs(deg)<90 else 0.;h=w/2;BELT[0]=belt;TMP=sign_ not in OPEN;END=17.2 if TMP else 14.4
+    t=np.radians(90-abs(deg))*(1 if deg>0 else -1) if abs(deg)<90 else 0.;h=w/2;BELT[0]=belt;TMP=(key or sign_) not in OPEN;END=17.2 if TMP else 14.4
     with frame(o,deg):
         a0=lambda n:-n*np.tan(t);f0=PG([(a0(-h),-h),(S0,-h),(S0,h),(a0(h),h)]);flat('zs_tile',f0,0,True,.14,4.,True);flat('zs_shaftc',f0,hs,False,.2,3.)
-        slab(S0,SBT,-h,h,hs,hs+ZB,'zs_shaftc',3.);fb=box(SBT,-h,END,h);flat('zs_walk',fb,ZB,True,.18,3.6,True);flat('zs_shaftc',fb,hs+ZB,False,.2,3.)
+        slab(S0,SBT,-h,h,hs,hs+ZB,'zs_shaftc',3.);fb=box(SBT,-h,END,h);flat('zs_tile' if ROAD else 'zs_walk',fb,ZB,True,.18,3.6,True);flat('zs_shaftc',fb,hs+ZB,False,.2,3.)
         lo=lambda s:-.3+min(0,-(s-S0)*6.5/RUN)-.35;hi=lambda s:hs+min(0,-(s-S0)*6.5/RUN)
         for n,hd in((-h,1),(h,-1)):
             wall('zs_wall',(a0(n),n),(S0,n),0,hs,(0,hd),.12,(1.8,3.2));slope_wall('zs_wall',S0,SBT,n,hd,lo,hi,um=(1.8,3.2),zr=0,collide=True);wall('zs_wall',(SBT,n),(END,n),ZB,ZB+hs,(0,hd),.14,(1.8,3.2))
@@ -93,7 +93,7 @@ def hole(o,deg,w,lanes,esc,belt='zs_belt',L=8.5):
 NV=42.5
 NS=[((-52.4,NV),84.,3.9,[(-1.95,.41)],[1.18],'p1516','zs_belt'),((-36.35,NV),81.,6.1,[(-3.05,1.52)],[2.285],'p1314','zs_belt'),((-20.2,NV),80.,4.2,[(-2.1,2.1)],[],'p1112','zs_belt'),((-4.3,NV),79.,6.8,[(-3.4,.33)],[2.635,1.10],'p910','zs_belt'),((14.3,NV),83.5,6.0,[(-3.,1.46)],[2.235],'p78','zs_belt')]
 for a in NS:shaft(*a[:5],a[5],a[6])
-shaft((35.1,11.6),89.999,3.4,[(-1.7,1.7)],[]);shaft((35.4,0.),-89.999,3.7,[(-1.85,.31)],[1.085])
+shaft((35.1,11.6),89.999,3.4,[(-1.7,1.7)],[],key='p34n');shaft((35.4,0.),-89.999,3.7,[(-1.85,.31)],[1.085],key='p34m')
 hole((-38.7,10.2),87.,5.4,[(-2.7,2.7)],[]);hole((-25.2,10.2),81.,2.3,[(-1.15,1.15)],[]);hole((-10.3,10.3),83.,3.6,[(-1.8,1.8)],[]);hole((7.9,8.7),83.,3.08,[],[-.77,.77]);hole((-52.2,10.0),88.,2.6,[(-1.3,1.3)],[])
 # ==================== 콩코스 바닥 외곽(공개 실내지도에서 옮김. 동쪽 상가 벽은 2016년 사진으로 계산)
 def opn(o,deg,w):k=w/2/np.cos(np.radians(90-abs(deg)));return o[0]-k,o[0]+k
