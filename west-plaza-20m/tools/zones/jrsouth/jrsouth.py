@@ -14,11 +14,15 @@ def solline(s0,s1,n0,n1):
 def out(g):OUT.extend(W2(g.buffer(.002,join_style=2)))
 def rsd(z,sl,g):RSD.extend((z,sl,np.array(p.exterior.coords)) for p in W2(g))
 PG=Polygon
-# ==================== 승강장으로 내려가는 계단: 40단 x 16.25cm, 단 너비 30cm(추정). s가 내려가는 방향
-TR=.30;S0=1.2;RUN=39*TR;SBT=S0+RUN
+# ==================== 승강장으로 내려가는 계단: 32단(실제 높이 5.25m를 약 16.4cm로 나눈 계산값. 지은 높이로는 20.3cm), 가운데 참 1.8m(추정). 길이 11.7m와 양 끝은 예전 그대로. s가 내려가는 방향
+S0=1.2;RUN=11.7;SBT=S0+RUN;NR,LD=32,1.8;SM=S0+(NR/2-1)*(RUN-LD)/(NR-2);pz=lambda s:float(np.interp(s,[S0,SM,SM+LD,SBT],[0,-3.25,-3.25,-6.5]));PZ=[(S0,0),(SM,-3.25),(SM+LD,-3.25),(SBT,-6.5)]
 def slab(s0,s1,n0,n1,z0,z1,mat,um,res=.16,up=False,col=False):
     for p,q in split((s0,0),(s1,0),3.):
         z=lambda v:z0+(z1-z0)*(v-s0)/(s1-s0);q4(mat,[(p[0],n0,z(p[0])),(q[0],n0,z(q[0])),(q[0],n1,z(q[0])),(p[0],n1,z(p[0]))],(0,0,1 if up else -1),res,None,um,col)
+def midcol(n):
+    """가운데 손잡이의 충돌판"""
+    P=[(S0-.2,0),*PZ,(SBT+.2,ZB)]
+    for (a,za),(b,zb) in zip(P,P[1:]):V=M([(a,n,za-.2),(b,n,zb-.2),(b,n,zb+1.2),(a,n,za+1.2)]);B.col.append(np.array([V[[0,1,2]],V[[0,2,3]]]))
 def shaft(o,deg,w,lanes,esc,sign_=None,belt='zs_belt',hs=3.2,mid=None,num=None,key=None):
     """벽 사이로 내려가는 계단. w: 폭. lanes: 계단의 n 범위, esc: 에스컬레이터 가운데 n(북쪽으로 내려갈 때 +가 서쪽)"""
     t=np.radians(90-abs(deg))*(1 if deg>0 else -1) if abs(deg)<90 else 0.;h=w/2;BELT[0]=belt;TMP=(key or sign_) not in OPEN;END=17.2 if TMP else 14.4
@@ -28,19 +32,19 @@ def shaft(o,deg,w,lanes,esc,sign_=None,belt='zs_belt',hs=3.2,mid=None,num=None,k
         lo=lambda s:-.3+min(0,-(s-S0)*6.5/RUN)-.35;hi=lambda s:hs+min(0,-(s-S0)*6.5/RUN)
         for n,hd in((-h,1),(h,-1)):
             wall('zs_wall',(a0(n),n),(S0,n),0,hs,(0,hd),.12,(1.8,3.2));slope_wall('zs_wall',S0,SBT,n,hd,lo,hi,um=(1.8,3.2),zr=0,collide=True);wall('zs_wall',(SBT,n),(END,n),ZB,ZB+hs,(0,hd),.14,(1.8,3.2))
-        V=M([(S0,-h,-.45),(SBT+.5,-h,ZB-.3),(SBT+.5,h,ZB-.3),(S0,h,-.45)]);B.col.append(np.array([V[[0,1,2]],V[[0,2,3]]]))   # 계단과 에스컬레이터 사이 틈을 받치는 보이지 않는 바닥
+        V=M([(S0,-h,-1.),(SBT+.5,-h,ZB-.3),(SBT+.5,h,ZB-.3),(S0,h,-1.)]);B.col.append(np.array([V[[0,1,2]],V[[0,2,3]]]))   # 계단과 에스컬레이터 사이 틈을 받치는 보이지 않는 바닥
         V=M([(SBT,-h,ZB-.02),(END+.1,-h,ZB-.02),(END+.1,h,ZB-.02),(SBT,h,ZB-.02)]);B.col.append(np.array([V[[0,1,2]],V[[0,2,3]]]))
         if TMP:wall('zs_tmp_wall',(END,-h),(END,h),ZB,ZB+hs,(-1,0),.16,1.2)
         for a,b in lanes:
-            stairs(SBT,-1,a,b,ZB,0,TR);pt=[(S0-.35,0),(S0,0),(SBT,ZB),(SBT+.35,ZB)]
+            stairs2(S0,RUN,a,b,ZB,NR,LD);pt=[(S0-.35,0),*PZ,(SBT+.35,ZB)]
             for n,sd in((a,1),(b,-1)):
                 if min(abs(n+h),abs(n-h))<.05:rail(pt,n,sd)
             q4('bdots',[(S0-.42,a+.05,.006),(S0-.12,a+.05,.006),(S0-.12,b-.05,.006),(S0-.42,b-.05,.006)],(0,0,1),um=.3,sub=(1,6))
             if b-a>3.2:
                 n=(a+b)/2
-                for z,r in((.86,.022),(.64,.017)):B.tube('steel',M([(S0-.2,n,z),(S0,n,z),(SBT,n,ZB+z),(SBT+.2,n,ZB+z)]),r,8)
-                for s in np.arange(S0,SBT+.1,1.5):z=-(s-S0)*6.5/RUN;B.tube('steel',M([(s,n,z-.1),(s,n,z+.86)]),.02,8)
-                V=M([(S0-.2,n,-.2),(SBT+.2,n,ZB-.2),(SBT+.2,n,ZB+1.2),(S0-.2,n,1.2)]);B.col.append(np.array([V[[0,1,2]],V[[0,2,3]]]));solline(S0-.2,SBT+.2,n-.03,n+.03)
+                for z,r in((.86,.022),(.64,.017)):B.tube('steel',M([(S0-.2,n,z),*[(a_,n,b_+z) for a_,b_ in PZ],(SBT+.2,n,ZB+z)]),r,8)
+                for s in np.arange(S0,SBT+.1,1.5):z=pz(s);B.tube('steel',M([(s,n,z-.1),(s,n,z+.86)]),.02,8)
+                midcol(n);solline(S0-.2,SBT+.2,n-.03,n+.03)
             LANES.append([[*C(S0-.7,(a+b)/2+(.9 if b-a>3.2 else 0)),0],[*C(SBT+1.6,(a+b)/2+(.9 if b-a>3.2 else 0)),ZB]])
         for c in esc:
             escal(1.75,1,c,0,ZB)
@@ -48,7 +52,7 @@ def shaft(o,deg,w,lanes,esc,sign_=None,belt='zs_belt',hs=3.2,mid=None,num=None,k
             for q in(-1,1):solline(.7,14.0,c+q*.6325-.13,c+q*.6325+.13)
             for q in(-1,1):                                                                # 에스컬레이터 아래를 막는 옆판
                 n=c+q*.765
-                if abs(abs(n)-h)>.03:slope_wall('steel',S0-.2,SBT+1.3,n,q,lambda s:max(ZB-.02,-(s-S0)*6.5/RUN-.4),lambda s:max(ZB+.02,min(0,-(s-1.75)*.5774)-.02),.2)
+                if abs(abs(n)-h)>.03:slope_wall('steel',S0-.2,SBT+1.3,n,q,lambda s:max(ZB-.02,-(s-S0)*6.5/RUN-.95),lambda s:max(ZB+.02,min(0,-(s-1.75)*.5774)-.02),.2)
         if not lanes and len(esc)==2:                                                     # 에스컬레이터 사이와 벽 쪽 틈을 덮는 비탈 판(추정)
             zd=lambda s:max(ZB,min(0,-(s-1.75)*.5774))+.62;e0,e1=sorted(esc);xs=[.70,1.75,*np.linspace(1.75,1.75-ZB/.5774,6)[1:],1.75-ZB/.5774+1.05]
             for a,b in((-h,e0-.765),(e0+.765,e1-.765),(e1+.765,h)):
@@ -66,7 +70,7 @@ def shaft(o,deg,w,lanes,esc,sign_=None,belt='zs_belt',hs=3.2,mid=None,num=None,k
         for s in(4.2,8.2):                                                                # 벽 포스터
             k='poster%d'%(int(s)%4)
             for n,d in((-h,'N'),(h,'S')):
-                F=FR(s,n,d,-(s-S0)*6.5/RUN);F.box('steel',-.42,.42,-.02,0,1.1,2.2,'xXyzZ');sign(F,k,0,1.13,.76,1.04,-.024)
+                F=FR(s,n,d,pz(s));F.box('steel',-.42,.42,-.02,0,1.1,2.2,'xXyzZ');sign(F,k,0,1.13,.76,1.04,-.024)
         u=(J(0,-h)[0]+J(0,h)[0])/2
     return u
 HOLES=[]
@@ -82,23 +86,23 @@ def hole(o,deg,w,lanes,esc,belt='zs_belt',L=8.5,key=None):
         flat('zs_tile',box(0,-h,S0,h),0,True,.14,4.,OP_);wall('zs_white',(L,-h),(L,h),-.5,0,(-1,0),.12,1.,False)
         if OP_:
             slab(L,SBT,-h,h,-.5,cz(SBT),'zs_shaftc',3.);fb=box(SBT,-h,END,h);flat('zs_tile',fb,ZB,True,.18,3.6,True);flat('zs_shaftc',fb,cz(SBT),False,.2,3.)
-            V=M([(S0,-h,-.45),(SBT+.5,-h,ZB-.3),(SBT+.5,h,ZB-.3),(S0,h,-.45)]);B.col.append(np.array([V[[0,1,2]],V[[0,2,3]]]))
+            V=M([(S0,-h,-1.),(SBT+.5,-h,ZB-.3),(SBT+.5,h,ZB-.3),(S0,h,-1.)]);B.col.append(np.array([V[[0,1,2]],V[[0,2,3]]]))
             V=M([(SBT,-h,ZB-.02),(END+.1,-h,ZB-.02),(END+.1,h,ZB-.02),(SBT,h,ZB-.02)]);B.col.append(np.array([V[[0,1,2]],V[[0,2,3]]]))
             for a,b in lanes:
                 if b-a>3.2:
                     n=(a+b)/2
-                    for z,r in((.86,.022),(.64,.017)):B.tube('steel',M([(S0-.2,n,z),(S0,n,z),(SBT,n,ZB+z),(SBT+.2,n,ZB+z)]),r,8)
-                    for s in np.arange(S0,SBT+.1,1.5):z=-(s-S0)*6.5/RUN;B.tube('steel',M([(s,n,z-.1),(s,n,z+.86)]),.02,8)
-                    V=M([(S0-.2,n,-.2),(SBT+.2,n,ZB-.2),(SBT+.2,n,ZB+1.2),(S0-.2,n,1.2)]);B.col.append(np.array([V[[0,1,2]],V[[0,2,3]]]))
+                    for z,r in((.86,.022),(.64,.017)):B.tube('steel',M([(S0-.2,n,z),*[(a_,n,b_+z) for a_,b_ in PZ],(SBT+.2,n,ZB+z)]),r,8)
+                    for s in np.arange(S0,SBT+.1,1.5):z=pz(s);B.tube('steel',M([(s,n,z-.1),(s,n,z+.86)]),.02,8)
+                    midcol(n)
             for c in esc:
                 for q in(-1,1):
                     n=c+q*.765
-                    if abs(abs(n)-h)>.03:slope_wall('steel',S0-.2,SBT+1.3,n,q,lambda s:max(ZB-.02,-(s-S0)*6.5/RUN-.4),lambda s:max(ZB+.02,min(0,-(s-1.75)*.5774)-.02),.2)
+                    if abs(abs(n)-h)>.03:slope_wall('steel',S0-.2,SBT+1.3,n,q,lambda s:max(ZB-.02,-(s-S0)*6.5/RUN-.95),lambda s:max(ZB+.02,min(0,-(s-1.75)*.5774)-.02),.2)
             for s in(9.6,11.4,13.2):
                 for n in((0,) if w<3 else (-h+.6,h-.6)):bx('zs_white',s-.5,s+.5,n-.08,n+.08,cz(s)-.10,cz(s)-.04,'NSEWB') if s>SBT else None;LAMPS.append((*C(s,n),cz(s)-.25,3))
         else:flat('zs_shaftc',box(L,-h,SBT+.6,h),-.5,False,.2,3.);wall('zs_dgrey',(SBT+.6,-h),(SBT+.6,h),ZB,-.5,(-1,0),.2,1.,False)
         for a,b in lanes:
-            stairs(SBT,-1,a,b,ZB,0,TR);pt=[(S0-.3,0),(S0,0),(SBT,ZB)];rail(pt,a,1);rail(pt,b,-1);q4('bdots',[(S0-.42,a+.05,.006),(S0-.12,a+.05,.006),(S0-.12,b-.05,.006),(S0-.42,b-.05,.006)],(0,0,1),um=.3,sub=(1,6))
+            stairs2(S0,RUN,a,b,ZB,NR,LD);pt=[(S0-.3,0),*PZ];rail(pt,a,1);rail(pt,b,-1);q4('bdots',[(S0-.42,a+.05,.006),(S0-.12,a+.05,.006),(S0-.12,b-.05,.006),(S0-.42,b-.05,.006)],(0,0,1),um=.3,sub=(1,6))
         for c in esc:
             escal(1.75,1,c,0,ZB)
         q=.16;bx('zs_grey',-.1,L+q,h,h+q,.02,1.12,'NSEW',.10,1.,True);bx('zs_grey',-.1,L+q,-h-q,-h,.02,1.12,'NSEW',.10,1.,True);bx('zs_grey',L,L+q,-h,h,-.0,1.12,'EW',.10,1.,True)

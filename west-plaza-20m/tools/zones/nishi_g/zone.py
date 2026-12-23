@@ -13,14 +13,14 @@ TOP=UU([SH,INN,NHL]);TOP=max(polys(TOP),key=lambda q:q.area)
 OPENS=[LineString([(-17.55,11.4),(-11.1,10.9)]),LineString([(-15.9,28.9),(-13.4,28.7)]),LineString([(-13.05,31.6),(-10.05,31.4)])]
 # ---------- 바닥
 poly('zi_floorg',TOP.difference(unary_union(HOLE+[EB])),0.,True,.11,3.6,6.)
-poly('zi_floorl',LOW,LO,True,.12,3.6,6.)
-frame((-7.75,111.7),(.0,1.));K=stairs(-2.75,2.8,[(0.,5)],LO,-LO/5);floor('zi_step',-2.75,2.8,1.2,1.6,-.001,.12);frame()
+poly('zi_floorl',LOW,LO,True,.12,3.6,6.)      # C 에스컬레이터 발치는 홀보다 높다(PLATEAU: -15.94와 -16.88)
+frame((-7.75,113.2),(.0,-1.));K=stairs(-2.8,2.75,[(0.,6)],0.,LO/6);floor('zi_step',-2.8,2.75,1.499,1.52,LO-.001,.12);frame()
 for x in(-10.3,-5.2):rail([(x,111.3,LO),(x,111.7,LO),(x,112.9,0),(x,113.3,0)],.02,.82,step=.8)
 # ---------- 천장: 안쪽은 높고 밝은 판, 바깥과 동쪽 통로는 낮고 어두운 판. 경계는 굽은 선
 CV=[(-9.2,42.2),(-6.5,42.0),(-3.5,43.2),(-1.0,45.2),(.8,48.),(1.9,52.),(2.5,58.),(3.3,66.),(4.2,76.),(4.9,88.),(4.9,103.),(4.4,115.),(3.8,124.),(3.2,130.)]
 _x=np.array(CV)[4:];_t=np.linspace(48,130,42);from scipy.interpolate import PchipInterpolator as PCI
 CV=CV[:4]+[(float(PCI(_x[:,1],_x[:,0])(t)),float(t)) for t in _t];LT=Polygon(CV+[(-14,130.),(-14,42.4)]).intersection(TOP).difference(NHL.buffer(.01));LT=max(polys(LT),key=lambda q:q.area)
-DK=UU([TOP.difference(LT),STP,LOW]);poly('zi_ceilw',LT.difference(EB),CW,False,.13,2.4,6.,col=False);poly('zi_ceild',DK,CD,False,.13,2.4,6.,col=False)
+DK=UU([TOP.difference(LT)]);poly('zi_ceild',UU([STP,LOW]),LO+CD,False,.13,2.4,6.,col=False);wallt('zi_ceild',(-4.9,113.24),(-10.4,113.24),CD,LO+CD,res=.12,base=False,col=False);poly('zi_ceilw',LT.difference(EB),CW,False,.13,2.4,6.,col=False);poly('zi_ceild',DK,CD,False,.13,2.4,6.,col=False)
 for a,b in zip(CV,CV[1:]):
     if TOP.contains(Point((np.array(a)+b)/2)):wallt('zi_ceilw',a,b,CD,CW,res=.12,base=False,col=False);W.tube('mbase',[(*a,CD+.01),(*b,CD+.01)],.012,6)
 for a,b in(((3.2,129.3),(-1.3,129.1)),):wallt('zi_ceilw',a,b,CD,CW,res=.12,base=False,col=False)
@@ -32,7 +32,7 @@ def wm(x,t):
     if t>113.5 and x<-9:return 'zi_grey'
     return 'zi_white'
 ring(TOP,wm,0.,CW,skip=[*OPENS,LineString([(-10.35,113.2),(-4.95,113.2)])])
-ring(UU([LOW,STP]),lambda x,t:'zi_grey',LO,CD,skip=[LineString([(-10.6,104.7),(-7.2,104.5)]),LineString([(-7.1,106.5),(-5.1,106.4)]),LineString([(-10.4,113.25),(-4.9,113.25)])])
+_g=lambda x,t:'zi_grey';_m=LineString([(-10.6,111.7),(-4.9,111.7)]);ring(STP,_g,0.,LO+CD,skip=[_m,LineString([(-10.4,113.25),(-4.9,113.25)])]);ring(LOW,_g,LO,LO+CD,skip=[_m,LineString([(-10.6,104.7),(-7.2,104.5)]),LineString([(-7.1,106.5),(-5.1,106.4)])])
 c=np.array(orient(EB).exterior.coords)[::-1]
 for p,q in zip(c,c[1:]):wallt('zi_white',p,q,0,CW)
 SOLIDZ.append(np.array([W.p((*p,0))[:2] for p in c]));m=mid(ELV[1]);b=ELV[1];W.box('zo_steel',m-.85,m+.85,b,b+.05,0,2.35,'xXYZ',res=.1);W.box('msteel',m-.55,m+.55,b+.05,b+.06,0,2.1,'Y',res=.1);W.box('mbase',m-.004,m+.004,b+.06,b+.066,0,2.1,'Y');panel(m-1.25,b,1.35,.30,.36,'ev','N',True)
@@ -113,7 +113,7 @@ frame();v=np.array([.3,13.8]);v/=np.hypot(*v);frame((-10.5,116.8),v);panel(0,2.6
 frame();W.box('zo_steel',.75,2.75,136.85,136.95,0,2.4,'xXyz',res=.1);W.box('zi_grey',3.0,5.6,136.9,137.0,0,2.5,'y',res=.1);W.box('zo_steel',.6,5.75,136.7,136.95,2.5,CD,'xyz',res=.1);panel(3.2,136.70,2.52,2.05,.38*.98,'d5','S',True,fr=None,th=.004)     # 모형의 끝: 닫힌 셔터
 panel(-7.4,136.95,1.0,1.1,1.0,'locker','S',fr=None,th=.25);panel(-6.1,136.95,1.0,1.1,1.0,'locker','S',fr=None,th=.25);panel(-2.4,136.95,.9,1.2,1.15,'map','S',True,fr='zo_yel',th=.06)
 W.box('mbase',-12.68,-12.64,21.3,22.9,0,2.1,'X');v=np.array([.2,2.5]);v/=np.hypot(*v);frame((-12.8,20.8),v);W.box('zo_steel',0,.05,.5,2.0,0,2.3,'XyYZ',res=.1);W.box('msteel',.05,.06,.72,1.78,0,2.1,'X',res=.1);panel(0,2.25,1.4,.28,.34,'ev','E',True);frame()
-hang(-3.2,29.,'dirg',3.6,.36,2.3,'S',c=CD);None;hang(-5.6,33.5,'dirj',3.6,.36,2.3,'N',c=CD);hang(-13.,25.6,'d2',2.0,.37,2.3,'S',c=CD);hang(-14.3,13.5,'metro',2.2,.327,2.3,'N',c=CD);hang(-7.8,113.9,'metro',2.2,.327,2.35,'N',c=CD);hang(-7.6,110.,'dirg',3.2,.32,LO+2.45,'S',c=CD)
+hang(-3.2,29.,'dirg',3.6,.36,2.3,'S',c=CD);None;hang(-5.6,33.5,'dirj',3.6,.36,2.3,'N',c=CD);hang(-13.,25.6,'d2',2.0,.37,2.3,'S',c=CD);hang(-14.3,13.5,'metro',2.2,.327,2.3,'N',c=CD);hang(-7.8,113.9,'metro',2.2,.327,2.35,'N',c=CD);hang(-7.6,110.,'dirg',3.2,.32,LO+2.45,'S',c=LO+CD)
 for t in(66.,85.,109.5):hang(5.4,t,'exitup',1.9,.27,2.42,'NS',c=CD)
 for t,k,f in((52.,'metro','N'),):hang(-6.6,t,k,2.2,.327,2.45,f,c=CW)
 for u,t,f in((-8.55,66.,'E'),(-8.35,72.,'E')):put('vending_white',u+.45,t,f);put('vending_red',u+.47,t+1.15,f)
@@ -144,7 +144,7 @@ for P_,L in((((-1.6,17.),(2.0,40.)),2.4),(((-6.6,15.),(-5.0,38.)),2.4),(((-14.2,
     for i in range(n):
         c=a+(b-a)*i/(n-1)
         if DK.buffer(-.4).contains(Point(c)) and far(*c,.2):frame(tuple(c),v);flat(0,0,CD,L,.16);lamp(0,0,.35,9);frame()
-for u,t in((-8.,106.5),(-8.,109.5),(-7.8,113.2),(-7.8,116.5),(-7.8,120.),(-7.8,123.5),(-7.8,127.),(-7.,131.),(-7.,134.6),(-2.,132.8),(-2.,135.5),(2.4,133.),(2.4,135.6)):flat(u,t,CD,1.5,.26,'t' if t<130 else 'u');lamp(u,t,.35 if t>112 else LO+.35,9)
+for u,t in((-8.,106.5),(-8.,109.5),(-7.8,112.3),(-7.8,116.5),(-7.8,120.),(-7.8,123.5),(-7.8,127.),(-7.,131.),(-7.,134.6),(-2.,132.8),(-2.,135.5),(2.4,133.),(2.4,135.6)):flat(u,t,CD if t>113.21 else LO+CD,1.5,.26,'t' if t<130 else 'u');lamp(u,t,.35 if t>113.21 else LO+.35,9)
 for t in(18.,33.,56.,72.,90.,110.,123.,133.):
     for k,(n__,o) in enumerate((('smoke',.7),('speaker',-1.),('diffuser',1.6))):
         u=(-5.2 if t<40 else 4.4 if t<130 else 3.2)-k*.9;h=CW if LT.contains(Point(u,t+o)) else CD
@@ -152,4 +152,4 @@ for t in(18.,33.,56.,72.,90.,110.,123.,133.):
 for u,t in((-1.2,40.),(-6.,52.),(3.6,127.),(-8.,128.)):p=W.p((u,t,CW if LT.contains(Point(u,t)) else CD));PP.place(B,'cctv',p[0],p[1],0,p[2])
 # ---------- 걷는 구역
 AL=UU([TOP,LOW,STP]);AL=max(polys(AL),key=lambda q:q.area);TX=lambda P:Polygon([W.p((*p,0))[:2] for p in orient(P).exterior.coords]);OUTZ=TX(AL)
-RAISEDZ=[(Z,False,OUTZ),(Z+LO,False,TX(LOW.buffer(.1,join_style=2).intersection(box(-20,100,0,111.7)))),(Z,True,TX(box(-10.6,111.7,-4.8,112.9)))]
+RAISEDZ=[(Z,False,OUTZ),(Z+LO,False,TX(LOW.buffer(.1,join_style=2).intersection(box(-20,100,0,111.7)))),(Z+LO,True,TX(box(-10.6,111.7,-4.8,113.2)))]

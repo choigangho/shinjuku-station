@@ -16,13 +16,16 @@ SLB=10.9;CE=3.50                                                        # 콩코
 WT=.15
 def roofz(WE,EE,y,x):return (Z0+3.80 if y>YD else Z0+CE+.02)
 SB=sbox((49.04,-123.88),(46.00,-124.52),(43.04,-110.43),(46.08,-109.79))   # 신남쪽 개찰구에서 내려오는 계단(zone-south-ground의 p56)
+SF6=PR.Fr(B,(36.02,-59.50),(.0849,-.9964),Z0);HOLE6=sq(SF6,-1.50,1.50,0,7.4);BOX6=sq(SF6,-1.65,1.65,0,10.23)      # 지하 연결 통로로 내려가는 계단: 위 끝, 내려가는 방향의 반대쪽
 # ---- 바닥
-F1=RS(WE,EE,PY0,PY1,Z0,Z0,True,.09);bands(F1,WE,EE,PY0,PY1,SB,None,flo='zq_tile');edge(WE,EE,PY0,PY1,.2);solid_floor(WE,EE,PY0,PY1,SB)
+F1=RS(WE,EE,PY0,PY1,Z0,Z0,True,.09);HS=unary_union([SB,HOLE6]);bands(F1,WE,EE,PY0,PY1,HS,None,flo='zq_tile');edge(WE,EE,PY0,PY1,.2);solid_floor(WE,EE,PY0,PY1,HS)
 TE=(-330.,-2.);YS=-190. if SOUTH else -40.
 XC,XE=mid(off('7',0),off('6',0)),mid(off('5',0),off('4',0));YJ=-40.                # 제 몫의 서쪽 끝(y -40 북쪽), 동쪽 끝. y -40 북쪽의 7번선 서쪽은 7~16번선 구역 몫
-rib('zq_ballast',off('8',-26.),sh(WE,.46),TE[0],YS,ZB,ZB,.3,uvm=1.5);rib('zq_ballast',XC,sh(WE,.46),YS,TE[1],ZB,ZB,.3,uvm=1.5);rib('zq_ballast',sh(EE,-.46),XE,*TE,ZB,ZB,.3,uvm=1.5)
+IN6=lambda s:(lambda y:W2p(SF6,s*1.6*np.sign(SF6.ex[0]),0)[0]+(np.asarray(y)-W2p(SF6,s*1.6*np.sign(SF6.ex[0]),0)[1])*SF6.ey[0]/SF6.ey[1])      # 계단 상자의 양옆(s=-1 서쪽, 1 동쪽). 승강장이 상자보다 좁아지는 곳에서는 폭 0
+rib('zq_ballast',off('8',-26.),sh(WE,.46),TE[0],YS,ZB,ZB,.3,uvm=1.5);rib('zq_ballast',XC,sh(WE,.46),YS,TE[1],ZB,ZB,.3,uvm=1.5);rib('zq_ballast',lambda y:np.where((y>PY1-3)&(y<-49.2),np.maximum(sh(EE,-.46)(y),IN6(1)(y)),sh(EE,-.46)(y)),XE,*TE,ZB,ZB,.3,uvm=1.5)
 bg(1);rib('zq_ballast',off('8',-26.),XC,YS,TE[1],ZB,ZB,.3,uvm=1.5);rib('zq_ballast',XE,off('1',6.),*TE,ZB,ZB,.3,uvm=1.5);bg(0)
-for a,b in((TE[0],PY0),(PY1,TE[1])):rib('zq_ballast',sh(WE,.44),sh(EE,-.44),a,b,ZB,ZB,.4,uvm=1.5)
+for a,b in((TE[0],PY0),(-49.2,TE[1])):rib('zq_ballast',sh(WE,.44),sh(EE,-.44),a,b,ZB,ZB,.4,uvm=1.5)
+rib('zq_ballast',lambda y:np.minimum(sh(WE,.44)(y),IN6(-1)(y)-.004),IN6(-1),PY1,-49.2,ZB,ZB,.3,uvm=1.5);rib('zq_ballast',IN6(1),lambda y:np.maximum(sh(EE,-.44)(y),IN6(1)(y)+.004),PY1,-49.2,ZB,ZB,.3,uvm=1.5)
 def track(k,sl=True,y0=TE[0],y1=TE[1]):
     for d in(-.5335,.5335):
         a,b=off(k,d-.034),off(k,d+.034);rib('zq_rail',a,b,y0,y1,ZR,ZR,step=2.5)
@@ -121,4 +124,4 @@ for y in COLS:
 RAISEDZ=[(Z0,False,strip(WE,EE,PY0,PY1))]
 southbox(SB,'zq_white',True)
 OUTZ=strip(WE,EE,PY0+.02,PY1-.02)
-for f in('dress','back'):exec(compile(open(f'{ZDIR}/{f}.py').read(),f'{ZDIR}/{f}.py','exec'))
+for f in('dress','stair56','back'):exec(compile(open(f'{ZDIR}/{f}.py').read(),f'{ZDIR}/{f}.py','exec'))

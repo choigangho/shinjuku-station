@@ -1,6 +1,6 @@
 """신남쪽 개찰구 쪽(2층): 차양 아래 보도, 고슈카이도 개찰구, 개찰구 안쪽 콩코스, 신남쪽·타워 쪽 개찰구, 승강장으로 내려가는 계단"""
 HC=3.75;HCF=4.05;HG=3.90;HCAN=4.05;ZB=-7.05                                               # 나무 천장, 움푹한 천장, 개찰구 앞 천장(사진 각도로 계산), 승강장까지 높이(점군과 계산)
-TR=.30;S0=1.2;NST=44;RUN=(NST-1)*TR;SBT=S0+RUN;END=17.4
+S0=1.2;RUN=12.9;NST,LD=36,1.68;SBT=S0+RUN;END=17.4
 def slab(s0,s1,n0,n1,z0,z1,mat,um,res=.16,up=False,col=False):
     for p,q in split((s0,0),(s1,0),3.):
         z=lambda v:z0+(z1-z0)*(v-s0)/(s1-s0);q4(mat,[(p[0],n0,z(p[0])),(q[0],n0,z(q[0])),(q[0],n1,z(q[0])),(p[0],n1,z(p[0]))],(0,0,1 if up else -1),res,None,um,col)
@@ -10,14 +10,15 @@ def shaft(name,o,deg,w,lanes,esc,hs=3.0):
     with frame(o,deg):
         flat('zu_dark',box(0,-h,S0,h),0,True,.14,3.6,True);flat('zu_ceilg',box(0,-h,S0,h),hs,False,.2,3.)
         slab(S0,SBT,-h,h,hs,hs+ZB,'zu_ceilg',3.);fb=box(SBT,-h,end,h);flat('zu_dark',fb,ZB,True,.18,3.6,True);flat('zu_ceilg',fb,hs+ZB,False,.2,3.)
-        sl=-ZB/RUN;lo=lambda s:-.35+min(0,-(s-S0)*sl)-.35;hi=lambda s:hs+min(0,-(s-S0)*sl)
+        sl=-ZB/RUN;*_,pz,PZ=flight2(S0,RUN,ZB,NST,LD);                                    # 계단은 36단(실제 높이 5.80m를 약 16.1cm로 나눈 계산값)과 참 1.68m(추정)
+        lo=lambda s:-.35+min(0,-(s-S0)*sl)-.35;hi=lambda s:hs+min(0,-(s-S0)*sl)
         for n,hd in((-h,1),(h,-1)):
             wall('zu_mint',(0,n),(S0,n),0,hs,(0,hd),.12,(1.8,3.2));slope_wall('zu_mint',S0,SBT,n,hd,lo,hi,um=(1.8,3.2),zr=0,collide=True);wall('zu_mint',(SBT,n),(end,n),ZB,ZB+hs,(0,hd),.14,(1.8,3.2))
-        V=M([(S0,-h,-.45),(SBT+.5,-h,ZB-.3),(SBT+.5,h,ZB-.3),(S0,h,-.45)]);B.col.append(np.array([V[[0,1,2]],V[[0,2,3]]]))
+        V=M([(S0,-h,-1.),(SBT+.5,-h,ZB-.3),(SBT+.5,h,ZB-.3),(S0,h,-1.)]);B.col.append(np.array([V[[0,1,2]],V[[0,2,3]]]))
         V=M([(SBT,-h,ZB-.02),(end+.1,-h,ZB-.02),(end+.1,h,ZB-.02),(SBT,h,ZB-.02)]);B.col.append(np.array([V[[0,1,2]],V[[0,2,3]]]))
         if shut:wall('zu_mint',(end,-h),(end,h),ZB,ZB+hs,(-1,0),.16,(1.8,3.2))
         for a,b in lanes:
-            nr=NST;rise=-ZB/nr;stairs(SBT,-1,a,b,ZB,0,TR);pt=[(S0-.35,0),(S0,0),(SBT,ZB),(SBT+.35,ZB)]
+            stairs2(S0,RUN,a,b,ZB,NST,LD);pt=[(S0-.35,0),*PZ,(SBT+.35,ZB)]
             for n,sd in((a,1),(b,-1)):
                 if min(abs(n+h),abs(n-h))<.05:rail(pt,n,sd)
             q4('bdots',[(S0-.42,a+.05,.006),(S0-.12,a+.05,.006),(S0-.12,b-.05,.006),(S0-.42,b-.05,.006)],(0,0,1),um=.3,sub=(1,6));LANES.append((name,[[*C(S0-.7,(a+b)/2),0],[*C(SBT+1.6,(a+b)/2),ZB]]))
@@ -27,7 +28,7 @@ def shaft(name,o,deg,w,lanes,esc,hs=3.0):
             for q in(-1,1):solline(.7,e+1.1,c+q*.6325-.13,c+q*.6325+.13)
             for q in(-1,1):
                 n=c+q*.765
-                if abs(abs(n)-h)>.03:slope_wall('steel',S0-.2,SBT+1.3,n,q,lambda s:max(ZB-.02,-(s-S0)*sl-.4),lambda s:max(ZB+.02,min(0,-(s-1.75)*.5774)-.02),.2)
+                if abs(abs(n)-h)>.03:slope_wall('steel',S0-.2,SBT+1.3,n,q,lambda s:max(ZB-.02,-(s-S0)*sl-.95),lambda s:max(ZB+.02,min(0,-(s-1.75)*.5774)-.02),.2)
         if len(esc)==2 and not lanes and abs(esc[1]-esc[0])>1.6:                                 # 두 에스컬레이터 사이의 비탈판
             a,b=min(esc)+.765,max(esc)-.765;q4('steel',[(S0-.45,a,.90),(1.75,a,.90),(1.75,b,.90),(S0-.45,b,.90)],(0,0,1),.2);q4('steel',[(1.75,a,.90),(e,a,ZB+.90),(e,b,ZB+.90),(1.75,b,.90)],(.5,0,1),.2,None,1.,False,0.,(4,1));q4('steel',[(.70,a,0),(.70,b,0),(.70,b,.9),(.70,a,.9)],(-1,0,0),.1);solid((.7,a),(.7,b),0,2.);q4('steel',[(e+1.05,a,ZB),(e+1.05,b,ZB),(e+1.05,b,ZB+.9),(e+1.05,a,ZB+.9)],(1,0,0),.1);q4('steel',[(e,a,ZB+.9),(e+1.05,a,ZB+.9),(e+1.05,b,ZB+.9),(e,b,ZB+.9)],(0,0,1),.2)
         for s in np.arange(2.4,end-1,3.2):
@@ -35,7 +36,7 @@ def shaft(name,o,deg,w,lanes,esc,hs=3.0):
             q4('zu_trough',[(s-.3,-.55,hi(s-.3)-.02),(s+.3,-.55,hi(s+.3)-.02),(s+.3,.55,hi(s+.3)-.02),(s-.3,.55,hi(s-.3)-.02)],(0,0,-1))
             for y in(-.3,.3):LAMPS.append((*C(s,y),hi(s)-.10,3))
         for s in(4.4,8.6):
-            for n,d in((-h,'N'),(h,'S')):F=FR(s,n,d,-(s-S0)*sl);F.box('steel',-.42,.42,-.02,0,1.1,2.2,'xXyzZ');sign(F,'poster%d'%(int(s*3)%4),0,1.13,.72,1.01,-.024)
+            for n,d in((-h,'N'),(h,'S')):F=FR(s,n,d,pz(s) if lanes else -(s-S0)*sl);F.box('steel',-.42,.42,-.02,0,1.1,2.2,'xXyzZ');sign(F,'poster%d'%(int(s*3)%4),0,1.13,.72,1.01,-.024)
         out(PG([(-.05,-h+.04),(end,-h+.04),(end,h-.04),(-.05,h-.04)]));rsd(0,True,box(S0,-h-.01,SBT+.35,h+.01));rsd(ZB,False,box(SBT+.35,-h-.01,end+.05,h+.01))
 VN=-89.2
 #        이름    가운데(u,v)    방향  폭   계단        에스컬레이터 (자리: OSM 방을 실내지도에 맞춘 것)

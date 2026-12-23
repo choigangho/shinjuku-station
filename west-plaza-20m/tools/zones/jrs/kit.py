@@ -61,7 +61,7 @@ def bands(FL,WE,EE,y0,y1,holes=None,deck=None,flo='zq_floor',pl='zq_plate',col=F
         ln='zq_red' if k else 'zq_mark'
         for m,e,s in(('A',WE,1),('C',EE,-1)):
             S=lambda p,q:strip(sh(e,s*p),sh(e,s*q),a,b) if s>0 else strip(sh(e,s*q),sh(e,s*p),a,b)
-            FL.put(ln,S(0,.07),1.,m);FL.put(pl if k else 'zq_perf',S(.07,1.0),1.1 if k else 1.,m);FL.put('zq_tac',S(1.0,1.42),.3,m)
+            FL.put(ln,S(0,.07),1.,m);FL.put(pl if k else 'zq_perf',cutp(S(.07,1.0)),1.1 if k else 1.,m);FL.put('zq_tac',cutp(S(1.0,1.42)),.3,m)      # 끝이 좁은 곳에서는 줄이 계단 구멍에 걸친다
         FL.put(pl if k else flo,cutp(strip(sh(WE,1.42),sh(EE,-1.42),a,b)),1.75 if k else 1.6,'A' if k else 'xy')
 def solid_floor(WE,EE,a,b,H):
     _Y=np.arange(a-1,b+1.1,2.)

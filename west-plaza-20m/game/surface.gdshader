@@ -27,7 +27,7 @@ uniform vec3 look_gain[LOOK_MAX];   // 빛 배율의 로그
 uniform float look_pivot = 2.5;     // 명암을 줄일 때 그대로 두는 밝기
 uniform float emission_scale = 1.0;
 // 높이 맞춤표(data/lift.bin): 지은 높이로 만든 점을 실제 높이로 옮긴다. world.gd의 lift와 같은 셈
-const int LIFT_MAX = 24;
+const int LIFT_MAX = 32;
 uniform sampler2DArray lift_tex : filter_linear, repeat_disable;
 uniform int lift_n = 0;
 uniform float lift_k[LIFT_MAX];     // 지은 높이의 마디

@@ -85,4 +85,7 @@ for y in np.arange(-280.,-58.,5.):
         for q in(-.55,.55):F1.put('zq_red',Polygon([(float(e(y+q))+s*a,y+q+b) for a,b in((1.55,0),(2.1,0),(2.1,.05),(1.55,.05))]).buffer(0),1.,'xy',.003)
 for a in(46.35,46.9,47.5,48.1,48.65):F1.put('zq_tac',box(a-.3,-125.1,a+.3,-124.8).difference(SB.buffer(.02)),.3,'xy',.003)
 for y,s in((PY0+.05,1),(PY1-.05,-1)):
+    if s<0:                                                                  # 북쪽 끝은 계단 상자의 양옆만 막는다
+        for e,o in((WE,-1.65),(EE,1.65)):t=(y-SF6.o[1]-SF6.ex[1]*o)/SF6.ey[1];x=float(SF6.p((o,t,0))[0]);fence([(float(e(y)),y),(x,y)])
+        continue
     fence([(float(WE(y)),y),(float(EE(y)),y)]);F=PR.Fr(B,(float(M15(y)),y+s*.03),(0,s),Z0);pic(F,'danger',0,-.03,.45,.8,.47)

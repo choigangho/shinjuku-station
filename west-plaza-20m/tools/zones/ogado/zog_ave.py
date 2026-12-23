@@ -44,6 +44,19 @@ for a0,a1,b0,b1,z in json.load(open(ZDIR+'/side.json')):                        
     if F.L<1.6:F.q('zg_tilef',0,F.L,g-1.,z+.02,0.,res=.3,uvm=1.2);continue
     front(F,z+.02,'eswe' if big else 'rsds',int(abs(a1))%50,'zg_steel' if big else None,3.2 if big else 4.2)
 json.dump(OVL,open(ZDIR+'/overlay.json','w'))                                    # open_ogado.py가 같은 자리의 옛 벽을 뺄 때 씀
+# 가부키초 구역에 남는 배경 건물 둘(1055, 2139): 1층이 없이 창이 땅에 잘려 있어, 길 쪽 벽에 얇은 1층 앞면을 덧붙임(추정. 위 끝은 창 사이의 층 높이에 맞춤)
+for k,top,mt in(('1055',6.7,'zg_granite'),('2139',7.75,'zg_slab')):
+    c_=np.array(orient(polys(KEEPK[k].buffer(-.01).simplify(.1))[0]).exterior.coords)
+    for j,(a,b) in enumerate(zip(c_,c_[1:])):
+        F=Face(a,b);c=F.p(F.L/2,1.2,0)[:2]
+        if F.L<1.2 or not STREETS.buffer(1.5).contains(Point(c)) or any(KEEPK[q].contains(Point(c)) for q in KEEPK):continue
+        n=max(1,int(round(F.L/4.2)));w=F.L/n;z1=top;zs=min(z1-1.15,float(Fz(*c))+3.3);F.box(mt,0,F.L,-.05,.22,zs,z1,'flrtb',.3,2.4);print('1층 앞면',k,F.a.round(1),F.b.round(1),round(z1,2))
+        for i in range(n):
+            u0,u1=i*w,(i+1)*w;m=(u0+u1)/2;g=float(Fz(*F.p(m,.6,0)[:2]));[F.box(mt,x0,x1,-.05,.18,g-.8,zs,'flr',.25,2.4) for x0,x1 in((u0,u0+.3),(u1-.3,u1))];F.box(mt,u0+.3,u1-.3,-.05,.15,g-.8,g+.45,'ft',.25,2.4)
+            if w>2.2 and (i+j)%3!=2:
+                F.pan('win%d'%((i+j)%2),m,w-.6,zs-g-.45,g+.45,o=.05,lit=True,frame=None);F.q('kglasst',u0+.3,u1-.3,g+.45,zs,.11);[F.box('zg_metal',v-.03,v+.03,.05,.14,g+.45,zs,'flr') for v in np.linspace(u0+.33,u1-.33,3)]
+                key=S_[(i*5+j*3+int(k))%18];q=min(w-.5,4.6);F.pan(key,m,q,q/7.05,zs+.10+(.9-q/7.05)/2,o=.24,lit=True,frame=None)
+            else:F.q('zg_shut',u0+.3,u1-.3,g+.4,zs,.08,res=.3,uvm=1.9)
 # 1280번 건물(서쪽 광장 구역에 남는 큰 백화점 별관)의 아랫부분: 북쪽과 동쪽 앞면을 덧붙임
 hc=np.array(orient(polys(HALC.simplify(.2))[0]).exterior.coords)
 for a,b in zip(hc,hc[1:]):

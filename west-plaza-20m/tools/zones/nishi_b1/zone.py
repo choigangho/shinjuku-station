@@ -50,7 +50,7 @@ def bankdn(a,b,hb,ht,escs,e0,wx,st,wall,fb,ftop,ctop):
 DG_,DL_=ZG-ZB,ZL-ZB
 bankdn(AB,AT,DG_,0.,[-2.36,-.79,.79,2.36],2.05,(-3.15,3.15),None,'zi_grey','zi_floorg','zi_floorb',CD)
 bankdn(BB,BT,DG_,0.,[-.8,.8],1.85,(-4.05,1.6),(-4.05,-1.6,-2.75,[(-2.6,18),(5.1,19),(13.1,19)]),'zi_grey','zi_floorg','zi_floorb2',CL)
-bankdn(CB,CT,DL_,0.,[-.8,.8],1.85,(-3.75,1.65),(-3.75,-1.6,-1.95,[(-1.8,20),(6.3,20),(14.2,21)]),'zi_orange','zi_floorl','zi_floorb2',CL)
+bankdn(CB,CT,DL_,0.,[-.8,.8],4.4,(-3.75,1.65),(-3.75,-1.6,-1.95,[(3.6,16),(9.4,17),(15.5,17)]),'zi_orange','zi_floorl','zi_floorb2',CL)      # 위로 D4 통로(바닥 -7.0, y 429 북쪽)가 지나가므로 천장이 그 밑에 있도록 늦게 오른다
 for g1,g2,h_,c_,m_ in GAPS:poly('zi_ceild' if c_==CD else 'zi_ceil',g1,h_+c_,False,.14,2.4,6.,col=False);poly(m_,g2,h_,True,.12,3.6,6.,col=False)      # 비스듬한 이음매의 틈
 # ---------- 바닥, 천장
 NI=Polygon([(-9.45,12.02),(-7.45,11.95),(-6.6,18.4),(-6.5,20.),(-8.7,20.2)])                       # D2 출구 계단이 들어가는 오목한 곳

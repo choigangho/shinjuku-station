@@ -35,7 +35,7 @@ def tubes(WE,EE,y0,y1,step=2.5,z=3.40,w=1.05,cut=None):
             B.box('zw_white',(*c,Z0+z),n*.13,u*1.22,.06,bottom=True)
             for d in(-.06,.06):B.tube('tube',[(*(c+n*d-u*1.17),Z0+z-.03),(*(c+n*d+u*1.17),Z0+z-.03)],.018,8)
             lamp(*c,Z0+z-.05)
-# ---- 7·8번선의 지하로 내려가는 에스컬레이터 자리(b6RP 사진). 아래 통로는 만든 구역이 없어 바닥을 막아 둔다
+# ---- 7·8번선의 지하로 내려가는 에스컬레이터 자리(b6RP 사진). 아래에서 5·6번선 연결 통로(z_jr56link)로 이어진다
 use('p78');WD=-DR(-19.);WO=np.array([float(WE(-14.))+1.75+2.10,-14.]);WF=PR.Fr(B,WO,-WD,Z0);WHW,WL=1.95,10.8;HW_=sq(WF,-WHW,WHW,0,WL);PL['p78']['H']=HW_;WOUT=sq(WF,-WHW-WT,WHW+WT,0,WL+WT)
 # ---- 바닥
 for k,p in PL.items():

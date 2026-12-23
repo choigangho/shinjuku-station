@@ -13,6 +13,11 @@ def room(P,h,top,fm,cm,wm,skip=(),fl=True):
     if fl:poly(fm,P,h,True,.12,3.6,6.)
     if top:poly(cm,P,h+top,False,.14,2.4,6.,col=False)
     ring(P,(wm if callable(wm) else lambda x,y:wm),h,h+(top or 2.6),skip=[ends(s) for s in skip]);OUTS.append(P);LV.append((h,P));return P
+def side(mat,Q,x):
+    """계단 옆벽 한 조각. 무늬를 조각마다가 아니라 자리(앞뒤 거리와 높이)로 맞춰 줄눈이 이어지게 함"""
+    P=np.array([W.p(q) for q in Q]);q=np.array(Q,float);n=np.cross(P[1]-P[0],P[3]-P[0]);n/=np.linalg.norm(n);a=np.array([0,1,1,0.]);b=np.array([0,0,1,1.])
+    lu=max(np.linalg.norm(P[1]-P[0]),np.linalg.norm(P[2]-P[3]));lv=max(np.linalg.norm(P[3]-P[0]),np.linalg.norm(P[2]-P[1]));w,h=max(2,int(lu/.13)+1),max(2,int(lv/.13)+1);A=np.clip(np.linspace(0,1,w),.004,.996)[None,:,None];C=np.clip(np.linspace(0,1,h),.01,.99)[:,None,None]
+    ch=B.chart(P[0]*((1-A)*(1-C))+P[1]*(A*(1-C))+P[2]*(A*C)+P[3]*((1-A)*C)+n*.004,np.broadcast_to(n,(h,w,3)));s=np.sign(q[1,1]-q[0,1]);B.addfix(mat,P,np.tile(n,(4,1)),np.c_[s*q[:,1]/2.4,-q[:,2]/2.6],[[0,1,2],[0,2,3]],B.cuv(ch,a,b),False)
 def flight(o,d,xa,xb,parts,h0,rise,y0,y1,wall,cy=None,ma='zi_floorb',mb=None,st='zi_stepg',head=2.5,mid=False,cm='zi_ceilw',top=None,r0=None,r1=None):
     """계단 한 줄. parts는 [(시작 y, 단 수)], y0~y1은 앞뒤의 평평한 곳까지. cy부터는 천장이 없음(지상 지붕은 따로). 돌려주는 값은 높이 함수"""
     frame(o,d);S=stairs(xa,xb,parts,h0,rise,st);he=S[-1][1]
@@ -22,11 +27,11 @@ def flight(o,d,xa,xb,parts,h0,rise,y0,y1,wall,cy=None,ma='zi_floorb',mb=None,st=
     ye=cy if cy is not None else y1;K=sorted({y0,ye,*[q[0]-e for q in P for e in(0,.55) if y0<q[0]-e<ye]});K=[K[0]]+[b for a,b in zip(K,K[1:]) if b-a>.02]
     for g,h in zip(K,K[1:]):
         patch(cm,[(xa,h,hc(h)),(xb,h,hc(h)),(xb,g,hc(g)),(xa,g,hc(g))],.14,(2.4,2.4))
-        for x,s in((xa,-1),(xb,1)):Q=[(x,g,hf(g)-.2),(x,h,hf(h)-.2),(x,h,hc(h)),(x,g,hc(g))];patch(wall,Q[::-1] if s>0 else Q,.13,(2.4,2.6))
+        for x,s in((xa,-1),(xb,1)):Q=[(x,g,hf(g)-.2),(x,h,hf(h)-.2),(x,h,hc(h)),(x,g,hc(g))];side(wall,Q[::-1] if s>0 else Q,x)
     if cy is not None:
         for g,h in [(a,b) for a,b in zip(sorted({cy,y1,*[q[0] for q in P if cy<q[0]<y1]}),sorted({cy,y1,*[q[0] for q in P if cy<q[0]<y1]})[1:])]:
-            for x,s in((xa,-1),(xb,1)):Q=[(x,g,hf(g)-.2),(x,h,hf(h)-.2),(x,h,top),(x,g,top)];patch(wall,Q[::-1] if s>0 else Q,.13,(2.4,2.6))
-        patch(wall,[(xb,cy,hc(cy)),(xa,cy,hc(cy)),(xa,cy,top),(xb,cy,top)][::-1],.13,(2.4,2.4)) if hc(cy)<top else None
+            for x,s in((xa,-1),(xb,1)):Q=[(x,g,hf(g)-.2),(x,h,hf(h)-.2),(x,h,top),(x,g,top)];side(wall,Q[::-1] if s>0 else Q,x)
+        patch(wall,[(xb,cy,hc(cy)),(xa,cy,hc(cy)),(xa,cy,top),(xb,cy,top)],.13,(2.4,2.4)) if hc(cy)<top else None
     for y,h,r,s in((y0,h0,r0,-1),(y1,he,r1,1)):                                    # 앞뒤 방의 천장과 높이가 다를 때의 세로 면(r은 그 방의 천장 높이)
         if r is None:continue
         z0,z1=sorted((hc(y),h+r))

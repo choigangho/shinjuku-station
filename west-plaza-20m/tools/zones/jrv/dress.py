@@ -59,8 +59,8 @@ for k,p in PL.items():
     c1=(E0+E1)/2+u*(LH+.5);h=(E1-E0);hang('up','up',*c1,3.3,.367,2.72,.12,d=u) if 0 else None
     a,b=p['w'],p['e'];bs_(None,a,*(c1-np.array([u[1],-u[0]])*.9),1.7,.196,2.72,.10,d=u);bs_(None,b,*(c1+np.array([u[1],-u[0]])*.9),1.7,.196,2.72,.10,d=u);hang('south',None,*(c1+u*.6),3.2,.32,2.78,.12,d=u)
     Q=PR.Fr(B,(E0+E1)/2,-u,Z0);F.quad('zw_tac',(-1.55,1.35,.004),(3.1,0,0),(0,.30,0),res=.12,uvm=.3)
-# ---- 7·8번선: 지하로 내려가는 에스컬레이터 자리(b6RP 사진)
-use('p78');F=WF;hw,L=WHW,WL;r,t=.20,.346;NS_=17
+# ---- 7·8번선: 지하로 내려가는 에스컬레이터(자리는 b6RP 사진, 발판 수와 아래쪽은 추정). 아래에서 5·6번선 연결 통로(z_jr56link)와 만난다
+use('p78');F=WF;hw,L=WHW,WL;NS_=26;r,t=5.10/NS_,.346;YB=.9+NS_*t
 F.quad('zw_steel',(-hw,0,-.001),(2*hw,0,0),(0,.9,0),res=.12)
 for s in(-1,1):
     cx=s*(hw-.72);x0,x1=cx-.50,cx+.50
@@ -68,15 +68,20 @@ for s in(-1,1):
     for x in(x0-.07,x1+.07):
         P=[(-.15,-.4),(-.15,.75),(.0,.92),(.8,.92),(.9+NS_*t,.92-NS_*r),(.9+NS_*t,-.3-NS_*r),(.9,-.3)];F.prism('zw_steel',P[::-1],x-.05,x+.05);F.tube('zw_blue',[(x,-.12,.05),(x,-.20,.45),(x,-.12,.86),(x,.05,.95),(x,.8,.95),(x,.9+NS_*t,.95-NS_*r)],.04,8)
 F.quad('zw_steel',(-(hw-1.29),.9,-.05),(2*(hw-1.29),0,0),(0,NS_*t,-NS_*r),res=.2)
-for s in(-1,1):G=PR.Fr(B,W2p(F,s*hw,0),-s*F.ex[:2],Z0);sg=1 if G.ex[:2]@F.ey[:2]>0 else -1;wpoly(G,'zw_white',Polygon([(sg*a,z) for a,z in((0,-.3),(6.6,-3.7),(L,-3.7),(L,1.0),(0,1.0))]).buffer(0),0,3.2,.12);[G.box('zw_glow',sg*a-.45,sg*a+.45,-.04,0,-.9,-.80,'xXyzZ') for a in(6.4,9.)];[lamp(*G.p((sg*a,-.12,-.85)),3) for a in(6.4,9.)]
-F.box('zw_dark',-hw,hw,6.7,6.75,-3.9,-1.40,'y');F.quad('zw_white',(-hw,L,-1.4),(2*hw,0,0),(0,0,2.4),res=.12);F.box('zw_white',-hw,hw,6.7,L,-1.45,-1.40,'Z',res=.2)
+for s in(-1,1):G=PR.Fr(B,W2p(F,s*hw,0),-s*F.ex[:2],Z0);sg=1 if G.ex[:2]@F.ey[:2]>0 else -1;wpoly(G,'zw_white',Polygon([(sg*a,z) for a,z in((0,-.3),(.9,-.3),(YB,-5.1),(L,-5.1),(L,1.0),(0,1.0))]).buffer(0),0,3.2,.12);[G.box('zw_glow',sg*a-.45,sg*a+.45,-.04,0,-.9,-.80,'xXyzZ') for a in(6.4,9.)];[lamp(*G.p((sg*a,-.12,-.85)),3) for a in(6.4,9.)];lamp(*G.p((sg*(L-.5),-.5,-2.6)),3)
+F.quad('zw_white',(-hw,L,-1.85),(2*hw,0,0),(0,0,2.85),res=.12);F.quad('zw_steel',(-hw,YB,-5.10),(2*hw,0,0),(0,L-YB,0),res=.12)      # 아래 통로의 천장(+3.25)까지 내려온 벽, 발치의 철판
+_c=lambda x,y,z:F.p((x,y,z));B.col.append(np.array([[_c(-hw,0,0),_c(hw,0,0),_c(hw,.9,0)],[_c(-hw,0,0),_c(hw,.9,0),_c(-hw,.9,0)],[_c(-hw,.9,0),_c(hw,.9,0),_c(hw,YB,-5.10)],[_c(-hw,.9,0),_c(hw,YB,-5.10),_c(-hw,YB,-5.10)],[_c(-hw,YB,-5.10),_c(hw,YB,-5.10),_c(hw,L+.05,-5.10)],[_c(-hw,YB,-5.10),_c(hw,L+.05,-5.10),_c(-hw,L+.05,-5.10)]]))
+for x in(-hw,-(hw-1.29),hw-1.29,hw):                                          # 옆벽의 충돌면. 북쪽 4.5m는 밑으로 연결 통로(z_jr56link)가 지나가므로 밑면 높이까지만 내린다
+    y0,y1=(0.,L) if abs(x)>hw-.1 else(.2,YB+.3)
+    for a,b,z in((y0,2.5,Z0-1.4),(2.5,4.5,Z0-2.35),(4.5,y1,Z0-5.3)):ccl([W2p(F,x,a),W2p(F,x,b)],z,Z0+1.2)
 for s in(-1,1):
     x0,x1=(hw,hw+WT) if s>0 else(-hw-WT,-hw);F.box('zw_white',x0,x1,0,L+WT,0,1.0,'yXx'.replace('x' if s>0 else 'X',''),res=.12);F.tube('zw_steel',[((x0+x1)/2,0,1.06),((x0+x1)/2,L+WT/2,1.06)],.10,12)
     G=PR.Fr(B,W2p(F,s*(hw+WT),L/2),s*F.ex[:2],Z0)
     for i,kk in enumerate(('ad3','ad6','ad1','ad4','ad2')):pic(G,kk,-4.3+i*2.15,-.008,.06,2.0,.88)
 F.box('zw_blue',-hw-WT,hw+WT,L,L+WT,0,1.0,'Y',res=.12);F.tube('zw_steel',[(-hw-WT/2,L+WT/2,1.06),(hw+WT/2,L+WT/2,1.06)],.10,12)
 G=PR.Fr(B,W2p(F,0,L+WT),F.ey[:2],Z0);[pic(G,kk,x,-.008,.06,1.9,.88) for x,kk in((-1.,'ad5'),(1.,'ad7'))]
-F.box('zw_white',-1.8,1.8,-.72,-.67,.1,1.15,'xXyYzZ');[F.box('zw_steel',x-.02,x+.02,-.72,-.67,0,.1,'xXyY') for x in(-1.6,1.6)];pic(F,'danger',0,-.725,.2,1.3,.80);block(F,-hw-WT,hw+WT,-.75,L+WT,2.2)
+for x0,x1 in((hw,hw+WT),(-hw-WT,-hw)):block(F,x0,x1,0,L+WT,1.2)
+block(F,-hw-WT,hw+WT,L,L+WT,1.2);_q=SOLIDZ.pop();SOLIDZ.append(np.concatenate([[a_+(b_-a_)*i/12 for i in range(12)] for a_,b_ in zip(_q,np.roll(_q,-1,0))]))      # 이 난간벽 밑은 연결 통로로 트여 있어, 밀어 보기 검사에 걸리지 않게 잘게 나눔(kit.py의 입구와 같은 방법)
 # 계단 상자의 옆벽: 비스듬한 이음선, 광고판, 알림(LUjh 사진)
 def boxside(k,west):
     a=np.array(PL[k]['SN'].exterior.coords[:-1]);E0,E1,T1,T0=a;p,q=(E0,T0) if west else(T1,E1);G,L_=side(p,q);return G,L_/2,(1 if G.ex[1]>0 else -1)

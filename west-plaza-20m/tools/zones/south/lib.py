@@ -107,9 +107,9 @@ def swz(poly):
     return Polygon(r(poly.exterior),[r(i) for i in poly.interiors])
 # ---------- 계단과 에스컬레이터
 def sign(F,k,x,z,w,h,y=-.004,lit=False,sub=None):F.quad('zu_atlit' if lit else 'zu_at',(x-w/2,y,z),(w,0,0),(0,0,h),uv=AZ[k],sub=sub or (max(1,int(w/.5)),max(1,int(h/.5))))
-def stairs(sb,D,n0,n1,zb,zt,tr,lab=None,cols=()):
+def stairs(sb,D,n0,n1,zb,zt,tr,lab=None,cols=(),nr=None):
     """sb: 맨 아랫단 앞, D: 올라가는 방향(+1 서, -1 동), tr: 단 너비. cols: 충돌을 함께 넣을 목록"""
-    nr=int(round((zt-zb)/.161));rr=(zt-zb)/nr;s=lambda y:sb+D*y;f='W' if D>0 else 'E'
+    nr=nr or int(round((zt-zb)/.161));rr=(zt-zb)/nr;s=lambda y:sb+D*y;f='W' if D>0 else 'E'
     for i in range(nr):
         y=i*tr;z=zb+i*rr;q4('zu_step',[(s(y),n0,z),(s(y),n1,z),(s(y),n1,z+rr),(s(y),n0,z+rr)],(-D,0,0),.10,None,1.2)
         if i<nr-1:q4('zu_step',[(s(y),n0,z+rr),(s(y+tr),n0,z+rr),(s(y+tr),n1,z+rr),(s(y),n1,z+rr)],(0,0,1),.10,None,1.2)
@@ -119,6 +119,16 @@ def stairs(sb,D,n0,n1,zb,zt,tr,lab=None,cols=()):
     R=M([(s(-tr),n0,zb),(s(-tr),n1,zb),(s((nr-1)*tr),n1,zt),(s((nr-1)*tr),n0,zt)])
     for c in(B.col,)+tuple(cols):c.append(np.array([R[[0,1,2]],R[[0,2,3]]]))
     return (nr-1)*tr
+def flight2(S0,RUN,zb,nr,ld):
+    """참 하나를 둔 계단의 자리. 위 끝(S0,0)과 아래 끝(S0+RUN,zb)은 그대로 두고 nr단을 반씩 나눔. 돌려주는 값: 단 너비, 참의 시작과 끝, 참 높이, 바닥 높이 함수, 바닥선의 꺾이는 점"""
+    k=nr//2;tr=(RUN-ld)/(nr-2);a=S0+(k-1)*tr;b=a+ld;zm=zb*k/nr;P=[(S0,0),(a,zm),(b,zm),(S0+RUN,zb)]
+    return tr,a,b,zm,lambda s:float(np.interp(s,[p[0] for p in P],[p[1] for p in P])),P
+def stairs2(S0,RUN,n0,n1,zb,nr,ld,cols=()):
+    """동쪽(-1)으로 올라가는 계단 두 번과 그 사이의 참"""
+    tr,a,b,zm,_,_=flight2(S0,RUN,zb,nr,ld);k=nr//2
+    stairs(S0+RUN,-1,n0,n1,zb,zm,tr,cols=cols,nr=k);stairs(a,-1,n0,n1,zm,0,tr,cols=cols,nr=k)
+    q4('zu_step',[(a,n0,zm),(b,n0,zm),(b,n1,zm),(a,n1,zm)],(0,0,1),.10,None,1.2);R=M([(a,n0,zm),(b+.02,n0,zm),(b+.02,n1,zm),(a,n1,zm)])
+    for c in(B.col,)+tuple(cols):c.append(np.array([R[[0,1,2]],R[[0,2,3]]]))
 def rail(pts,n,side,brk=1.):
     """벽 손잡이 두 줄(스테인리스). pts: (s,z) 바닥선"""
     for h,r in((.86,.021),(.64,.017)):B.tube('steel',M([(s,n+side*.07,z+h) for s,z in pts]),r,8)

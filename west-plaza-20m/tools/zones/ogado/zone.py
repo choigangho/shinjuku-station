@@ -95,7 +95,7 @@ def wallrun(mat,P,z0,z1,op=None,uvm=2.,res=.4,o=0.,flip=False):
             g=(lambda x,y:np.full(np.shape(x),op[2])) if len(cu)==4 and i==1 else z0
             for p,q in seg(F.p(u0,o,0)[:2],F.p(u1,o,0)[:2],5.):side(mat,p,q,g,z1,res,uvm)
 TOP=5.1;WS_=[p for p in BW if 308<p[1]<419];WS_=[(-64.2,308.6)]+WS_+[CW];ES_=[p for p in BE if 306<p[1]<409]+[CE];tz=lambda x:float(Fz(x,TY(x)))+2.15
-wallrun('zog_pink',WS_,up(-.4),TOP,((-64.2,TY(-64)),1.25,tz(-64.5)),5.,flip=True);wallrun('zog_brw',ES_,up(-.4),TOP-.7,((-9,TY(-9)),1.25,tz(-9.)),2.6);wallrun('zg_conc',ES_,TOP-.7,TOP,None,2.,o=.06);sheet('zog_ball',unary_union([BANKS,BANKN,DECK]).intersection(box(-300,300,20,900)),TOP,3.)
+wallrun('zog_pink',WS_,up(-.4),TOP,((-64.2,TY(-64)),1.25,tz(-64.5)),5.,flip=True);wallrun('zog_brw',ES_,up(-.4),TOP-.7,((-9,TY(-9)),1.25,tz(-9.)),2.6);wallrun('zg_conc',ES_,TOP-.7,TOP,None,2.,o=.06);sheet('zog_ball',unary_union([BANKS,BANKN,DECK]).intersection(box(-300,300,20,900)),TOP,3.);sheet('zog_ball',box(-63.6,297.9,-1.4,300.),TOP-.02,3.)      # 남쪽 끝의 띠는 JR 승강장 구역의 자갈(y 298까지)과 잇는 것
 CO=lambda p:p[1]<352 or p[1]>366
 for a,b in zip(WS_,WS_[1:]):                                                   # 골목 쪽 둑 위의 골함석 울타리와 받침 기둥
     F=Face(b,a);F.q('zog_cor',0,F.L,TOP-1.0,TOP+1.15,.05,res=.4,uvm=1.4);F.box('zg_steel',0,F.L,0,.10,TOP+1.15,TOP+1.23,'ftb');P4('zog_cor',[F.p(F.L,.04,TOP),F.p(0,.04,TOP),F.p(0,.04,TOP+1.15),F.p(F.L,.04,TOP+1.15)],None)
@@ -182,9 +182,9 @@ def tk(f,y):return (xw(y)*(1-f)+xe(y)*f,y)
 for i in range(8):
     f=.07+.86*(i+.5)/8
     for o in(-.53,.53):
-        P=[(tk(f,y)[0]+o,y,TOP+.16) for y in np.arange(302,561,18.)]
+        P=[(tk(f,y)[0]+o,y,TOP+.16) for y in np.r_[298.,np.arange(302,561,18.)]]
         for a,b in zip(P,P[1:]):G=Face(a[:2],b[:2]);G.box('zog_rail',0,G.L,-.03,.03,TOP,TOP+.17,'flrtk'[0:1]+'kt')
-    P=[(tk(f,y)[0],y) for y in np.arange(302,561,18.)];sheet('zg_conc',path(P,2.4),TOP+.03,3.)
+    P=[(tk(f,y)[0],y) for y in np.r_[298.,np.arange(302,561,18.)]];sheet('zg_conc',path(P,2.4),TOP+.03,3.)
     for y0,y1 in zip(np.arange(308,540,32.),np.arange(340,572,32.)):a,b=tk(f,y0),tk(f,y1);tube('zg_dark',[(*a,TOP+5.1),(*b,TOP+5.1)],.015,4);m=tk(f,(y0+y1)/2);tube('zg_dark',[(*a,TOP+6.2),(*m,TOP+5.4),(*b,TOP+6.2)],.015,4)
 for y in np.arange(308,540,32.):
     a,b=np.array(tk(.015,y)),np.array(tk(.985,y));zt=TOP+6.9

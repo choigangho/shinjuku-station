@@ -6,8 +6,14 @@ NDIR=os.path.join(os.path.dirname(ZDIR),'nishi_p');ODIR=os.path.join(os.path.dir
 for q in(NDIR,ODIR):
     if q not in sys.path:sys.path.insert(0,q)
 exec(compile(open(ODIR+'/common.py').read(),'oedo_common','exec'))
+_patch=patch
+def patch(mat,P,*a,**k):
+    """한 변이 0인 네모(세모)는 꼭짓점 순서를 돌려 만들고, 넓이가 없으면 만들지 않는다. 법선이 NaN이 되면 같은 묶음의 빛이 모두 검게 된다"""
+    for i in range(4):
+        q=[np.array(p,float) for p in [*P[i:],*P[:i]]]
+        if np.linalg.norm(np.cross(q[1]-q[0],q[3]-q[0]))>1e-7:return _patch(mat,q,*a,**k)
 from zi_atlas import AI
-C0=np.array([-110.,340.]);NA=np.array([-.2166,.9763]);EA=np.array([.9763,.2166]);ZP,ZL,ZG,ZB,ZM=-21.,-16.8,-16.,-7.,-2.10     # 바닥 높이: 승강장, 북쪽 에스컬레이터 발치, 개찰구 층, 지하 1층, 메트로 통로
+C0=np.array([-110.,340.]);NA=np.array([-.2166,.9763]);EA=np.array([.9763,.2166]);ZP,ZL,ZG,ZB,ZM=-21.,-15.09,-16.,-7.,-2.10     # 바닥 높이: 승강장, 북쪽 에스컬레이터 발치, 개찰구 층, 지하 1층, 메트로 통로
 W=PR.Fr(B,C0,-NA,ZJ['floor']);DIR.update(E=EA,W=-EA,N=NA,S=-NA)
 D1=(.0925,.9957)                                                          # 지하 1층 통로와 남쪽 홀의 방향(실내지도의 동쪽 벽)
 def unframe():frame()

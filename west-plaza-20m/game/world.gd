@@ -92,6 +92,7 @@ var look := {}            # data/look.json: 구역별 빛 배율과 재질 색 �
 var lift_info := {}       # data/lift.json: 지은 높이를 실제 높이로 옮기는 표(tools/lift.py). 없으면 지은 높이 그대로
 var lift_raw := PackedByteArray()
 var lift_tex:Texture2DArray
+var lift_tex2:Texture2DArray       # JR 승강장과 열차가 쓰는 둘째 표(lift_info.jr에 적힌 구역)
 var parts := []           # 둘째 파일부터의 설명(keio_b2.json ...)
 func _load_lift()->void:
 	if not FileAccess.file_exists("res://data/lift.json"): return
@@ -99,8 +100,12 @@ func _load_lift()->void:
 	var nx := int(lift_info.nx); var ny := int(lift_info.ny); var im:Array[Image]=[]
 	for k in lift_info.knots.size(): im.append(Image.create_from_data(nx,ny,false,Image.FORMAT_RH,lift_raw.slice(k*nx*ny*2,(k+1)*nx*ny*2)))
 	lift_tex=Texture2DArray.new(); lift_tex.create_from_images(im)
+	if lift_info.has("jr"):
+		im=[]; var o:int=lift_info.knots.size()*nx*ny*2
+		for k in lift_info.knots.size(): im.append(Image.create_from_data(nx,ny,false,Image.FORMAT_RH,lift_raw.slice(o+k*nx*ny*2,o+(k+1)*nx*ny*2)))
+		lift_tex2=Texture2DArray.new(); lift_tex2.create_from_images(im)
 ## 지은 자리 p가 실제 높이에 맞추어 얼마나 올라가나(m)
-func lift(p:Vector3)->float:
+func lift(p:Vector3,jr:=false)->float:
 	if lift_info.is_empty(): return 0.0
 	var ks:Array=lift_info.knots; var n := ks.size()
 	if p.y<=ks[0] or p.y>=ks[n-1]: return 0.0
@@ -109,10 +114,10 @@ func lift(p:Vector3)->float:
 	var nx := int(lift_info.nx); var ny := int(lift_info.ny); var x := clampf(p.x-120.0-lift_info.x0,0.0,nx-1.001); var y := clampf(200.0-p.z-lift_info.y0,0.0,ny-1.001)
 	var i := int(x); var j := int(y); var a := x-i; var b := y-j; var r := [0.0,0.0]
 	for m in 2:
-		var o := ((k+m)*nx*ny+j*nx+i)*2
+		var o := ((k+m+(n if jr else 0))*nx*ny+j*nx+i)*2
 		r[m]=lerpf(lerpf(lift_raw.decode_half(o),lift_raw.decode_half(o+2),a),lerpf(lift_raw.decode_half(o+nx*2),lift_raw.decode_half(o+nx*2+2),a),b)
 	return lerpf(r[0],r[1],(p.y-ks[k])/(ks[k+1]-ks[k]))
-func lifted(p:Vector3)->Vector3: return Vector3(p.x,p.y+lift(p),p.z)
+func lifted(p:Vector3,jr:=false)->Vector3: return Vector3(p.x,p.y+lift(p,jr),p.z)
 ## 거꾸로: 실제 자리에서 지은 자리를 찾는다(거울이 어느 바닥인지 고를 때)
 func unlifted(p:Vector3)->Vector3:
 	if lift_info.is_empty(): return p
@@ -202,7 +207,7 @@ func _load(inf:Dictionary,b:PackedByteArray,part:int,exposure:float)->void:
 		if x.has("planar"): mats[k]+=[int(x.planar),float(x.get("blur_px",0.06)),float(x.get("bump",0.03 if int(x.planar)==1 else 0.0))]
 	var zn = inf.get("zone"); var zrec := {}
 	if zn!=null: zrec={inf=inf,zone=zn,nodes=[],floors=[],ceils=[],poly=PackedVector2Array(inf.outline.map(func(v): return Vector2(v[0],v[1])))}; zone_parts.append(zrec)
-	var nm:String = zn.name if zn!=null else ("plaza" if part==0 else info.parts[part-1]); var spl:Dictionary=lift_info.get("split",{}).get(nm,{}); var si := -1
+	var nm:String = zn.name if zn!=null else ("plaza" if part==0 else info.parts[part-1]); var spl:Dictionary=lift_info.get("split",{}).get(nm,{}); var jr:bool=nm in lift_info.get("jr",[]); var si := -1
 	for s in inf.surfaces:
 		si+=1
 		if phys_only: tri_total+=int(s.i[1])/12; continue
@@ -212,7 +217,7 @@ func _load(inf:Dictionary,b:PackedByteArray,part:int,exposure:float)->void:
 		var cb:PackedByteArray=cut.call(s.c); var cc:=PackedColorArray(); cc.resize(int(s.n))
 		for k in int(s.n): cc[k]=Color8(cb[k*4],cb[k*4+1],cb[k*4+2])
 		if s.name=="kglasst" and not lift_info.is_empty():      # 이 셰이더를 쓰지 않는 유리는 여기서 옮긴다
-			var gv:PackedVector3Array=a[Mesh.ARRAY_VERTEX]; for k in gv.size(): gv[k]=lifted(gv[k])
+			var gv:PackedVector3Array=a[Mesh.ARRAY_VERTEX]; for k in gv.size(): gv[k]=lifted(gv[k],jr)
 			a[Mesh.ARRAY_VERTEX]=gv
 		a[Mesh.ARRAY_COLOR]=cc; a[Mesh.ARRAY_INDEX]=cut.call(s.i).to_int32_array(); tri_total+=a[Mesh.ARRAY_INDEX].size()/3
 		if spl.has(str(si)): _split(a,spl[str(si)])
@@ -225,8 +230,8 @@ func _load(inf:Dictionary,b:PackedByteArray,part:int,exposure:float)->void:
 		mt.set_shader_parameter("tint",Vector3(d[1].r*lt[0],d[1].g*lt[1],d[1].b*lt[2]))
 		_set_look(mt,s.name)
 		if lift_tex!=null:
-			var kn := PackedFloat32Array(lift_info.knots); kn.resize(24)
-			mt.set_shader_parameter("lift_tex",lift_tex); mt.set_shader_parameter("lift_k",kn); mt.set_shader_parameter("lift_n",lift_info.knots.size()); mt.set_shader_parameter("lift_box",Vector4(lift_info.x0,lift_info.y0,lift_info.nx,lift_info.ny))
+			var kn := PackedFloat32Array(lift_info.knots); kn.resize(32)
+			mt.set_shader_parameter("lift_tex",lift_tex2 if jr else lift_tex); mt.set_shader_parameter("lift_k",kn); mt.set_shader_parameter("lift_n",lift_info.knots.size()); mt.set_shader_parameter("lift_box",Vector4(lift_info.x0,lift_info.y0,lift_info.nx,lift_info.ny))
 		if d.size()>2: mt.set_shader_parameter("emission",d[2])
 		if d.size()>3:
 			mt.set_shader_parameter("gloss",d[3]); mt.set_shader_parameter("f0",d[4]); mt.set_shader_parameter("env_blur",float(d[5]))
@@ -251,7 +256,7 @@ func _load(inf:Dictionary,b:PackedByteArray,part:int,exposure:float)->void:
 	var body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var sp := ConcavePolygonShape3D.new(); sp.backface_collision=true
 	var cf:PackedVector3Array=cut.call(inf.collision).to_vector3_array()
 	if spl.has("collision"): cf=_split_faces(cf,spl["collision"])
-	if not lift_info.is_empty(): for k in cf.size(): cf[k]=lifted(cf[k])
+	if not lift_info.is_empty(): for k in cf.size(): cf[k]=lifted(cf[k],jr)
 	sp.set_faces(cf); cs.shape=sp; body.add_child(cs); add_child(body)
 func _set_look(mt:ShaderMaterial,mat:String)->void:
 	var xz := PackedVector4Array(); var yy := PackedVector4Array(); var gg := PackedVector3Array()
