@@ -98,5 +98,5 @@ if __name__=='__main__':
     vc=np.zeros((len(V),3),'f4');vc[vi]=E[vmap[vi]]
     # 반사용 주변 그림(가운데 지점에서 본 360도)
     init();w,h=1024,512;th=(np.arange(w)+.5)/w*2*np.pi;ph=(.5-(np.arange(h)+.5)/h)*np.pi;T,PH=np.meshgrid(th,ph)
-    d=np.stack([np.cos(PH)*np.sin(T),np.cos(PH)*np.cos(T),np.sin(PH)],-1).reshape(-1,3);env=[gaussian_filter(np.minimum(trace(np.tile([o],(len(d),1)),d,E)[0],8).reshape(h,w,3),(1.2,1.2,0),mode=('nearest','wrap','nearest')) for o in((-120.2,200.8,1.5),(-134.0,108.5,-2.2),(6.,194.,1.6))]
+    d=np.stack([np.cos(PH)*np.sin(T),np.cos(PH)*np.cos(T),np.sin(PH)],-1).reshape(-1,3);env=[gaussian_filter(np.minimum(trace(np.tile([o],(len(d),1)),d,E)[0],8).reshape(h,w,3),(1.2,1.2,0),mode=('nearest','wrap','nearest')) for o in([D['zone']['env']] if 'zone' in D else ((-120.2,200.8,1.5),(-134.0,108.5,-2.2),(6.,194.,1.6)))]
     pickle.dump(dict(lm=[lm[A*p:A*p+H[p]] for p in range(NP)],vc=vc,env=env,lens=[len(M[m]['v']) for m in names],names=names),open(os.environ.get('WORK','/tmp/w')+'/bake.pkl','wb'));print('끝',time.time()-t0,lm.shape,H)

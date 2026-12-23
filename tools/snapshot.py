@@ -14,7 +14,7 @@ ZONES = {
     'props': ['README.md', 'props.py', 'props.json', 'prop_mats.json', 'npz/*.npz', 'tex/*.png', 'tex/*.json',
               'tools/*.py', 'preview/project.godot', 'preview/scene.json', 'preview/shot.gd',
               'preview/surface.gdshader', 'preview*.jpg'],
-    'west-plaza-20m': ['README.md', 'tools/*.py', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
+    'west-plaza-20m': ['README.md', 'tools/*.py', 'tools/*.sh', 'tools/zones/README.md', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
                        'game/project.godot', 'game/*.tscn', 'game/*.gd', 'game/*.uid', 'game/*.gdshader',
                        'game/data/*.json', 'game/data/*.bin', 'game/tex/*.png', 'game/tests/walk.gd'],
 }
@@ -23,7 +23,7 @@ MAX_MB = 50
 BAD_NAME = re.compile(r'(^|/)SV_|compare|private|streetview|\.(pdf|zip|tiff?|shp|dbf|laz|mp4|pyc)$', re.I)
 # 스트리트뷰 사진 번호, 비공개 폴더 경로, 개인 이메일
 BAD_TEXT = re.compile(r'SV_[\w-]{10,}|private-compare|shinjuku-source/|[\w.+-]+@(?!users\.noreply\.github\.com|anthropic\.com)[\w-]+\.(?:com|net|kr|jp)\b')
-TEXT = {'.py', '.md', '.json', '.gd', '.gdshader', '.godot', '.csv', '.tscn', '.txt'}
+TEXT = {'.py', '.sh', '.md', '.json', '.gd', '.gdshader', '.godot', '.csv', '.tscn', '.txt'}
 
 
 def pixels(b):

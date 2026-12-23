@@ -4,8 +4,8 @@ O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../game/data/')
 D=pickle.load(open(os.environ.get('WORK','/tmp/w')+'/scene.pkl','rb'));K=pickle.load(open(os.environ.get('WORK','/tmp/w')+'/bake.pkl','rb'));M=D['mesh']
 g=lambda v:np.stack([v[...,0]+120,v[...,2],-(v[...,1]-200)],-1).astype('<f4')
 gn=lambda v:np.stack([v[...,0],v[...,2],-v[...,1]],-1).astype('<f4')
-PARTS=('plaza','keio_b2','jr_north')            # 파일 이름: 기본 구역, 게이오 승강장, JR 북쪽 통로
-man={'parts':list(PARTS[1:]),'lamps':[[a+120,z,-(b-200)] for a,b,z,_ in D['lamps']],'tris':D['tri']}
+ZJ=D.get('zone');PARTS=(ZJ['name'],) if ZJ else ('plaza','keio_b2','jr_north')            # 파일 이름: 기본 구역, 게이오 승강장, JR 북쪽 통로
+man={'parts':list(PARTS[1:]),'zone':ZJ,'route':[[a+120,z,-(b-200)] for a,b,z in (ZJ or {}).get('route',[])],'lamps':[[a+120,z,-(b-200)] for a,b,z,_ in D['lamps']],'tris':D['tri']}
 pg=lambda q:[[float(x)+120,-(float(y)-200)] for x,y in q]
 def zone(d):return dict(columns=[[c[0]+120,-(c[1]-200),c[2],c[3] if len(c)>3 else 0.] for c in d['cols']],raised=[dict(z=z,slope=s,poly=pg(q)) for z,s,q in d['raised']],solids=[pg(q) for q in d['solids']],outline=pg(d['outline']))
 hf=lambda a:np.concatenate([a,np.ones(a.shape[:2]+(1,),a.dtype)],-1).astype('<f2')
@@ -14,7 +14,7 @@ for p,nm in enumerate(PARTS):
     def put(a):
         o=len(buf);buf.extend(a.tobytes());return [o,a.nbytes]
     if p:man={}
-    man.update(zone(D if p==0 else D['zones'][p-1]));man['surfaces']=[];o=0;H=K['lm'][p].shape[0]
+    man.update(zone(D if p==0 else D['zones'][p-1]));man['extra']=[zone(e) for e in (D.get('extra',[]) if p==0 else D['zones'][p-1].get('extra',[]))];man['surfaces']=[];o=0;H=K['lm'][p].shape[0]
     for m,n in zip(K['names'],K['lens']):
         base,_,q=m.partition('|');o+=n
         if int(q or 0)!=p:continue

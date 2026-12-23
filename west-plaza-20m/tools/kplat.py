@@ -1,23 +1,49 @@
 # 게이오선 승강장(지하 2층): 서쪽부터 3번선, 내리는 승강장, 2·1번선. 실내지도에 이 층이 없어 사진 열 곳(2017-01)으로 계산했다
 # 기둥은 위층과 같은 격자. 승강장 끝·벽 자리는 사진의 방위와 내려본 각도로 계산(오차 약 0.3m), 깊이(계단 28단)·남쪽 끝·선로 바닥은 추정
 from tex8 import A8
-W=PR.Fr(B,KO2,KS,PF)                                                               # W 좌표: u 동쪽, t 북쪽, h 승강장 바닥에서 위로
-CH=3.30;TS2,TWS,TE,TN2=-112.,-64.,42.5,49.                                         # 천장 높이, 모형의 남쪽 끝, 걷는 곳의 남쪽 끝, 선로 끝, 북쪽 벽
+# 남쪽(t -42부터)은 승강장이 휘어 있다: 승강장 끝 형광등 다섯 줄이 지나는 u. 사진 열세 곳을 함께 맞춘 계산값(t -160부터 -40까지 5m마다, 오차 약 0.15m)
+CURVE={'S3':[4.20,3.93,3.66,3.39,3.12,2.85,2.58,2.32,2.05,1.78,1.47,1.05,0.50,-0.15,-0.84,-1.58,-2.32,-3.07,-3.79,-4.48,-5.13,-5.71,-6.17,-6.48,-6.64],
+ 'SW':[8.15,7.88,7.61,7.34,7.07,6.80,6.53,6.25,5.97,5.70,5.41,5.03,4.46,3.80,3.10,2.37,1.63,0.89,0.16,-0.53,-1.17,-1.74,-2.21,-2.56,-2.81],
+ 'SE':[10.98,10.67,10.36,10.05,9.73,9.41,9.07,8.71,8.32,7.90,7.46,7.02,6.59,6.19,5.79,5.42,5.09,4.79,4.53,4.28,4.04,3.80,3.55,3.34,3.23],
+ 'S2':[15.13,14.81,14.50,14.20,13.88,13.56,13.22,12.85,12.46,12.04,11.61,11.18,10.75,10.35,9.95,9.56,9.20,8.90,8.66,8.45,8.23,7.98,7.72,7.48,7.38],
+ 'S1':[19.52,19.53,19.53,19.53,19.53,19.50,19.44,19.35,19.23,19.12,19.01,18.91,18.82,18.72,18.62,18.51,18.33,17.92,17.43,16.94,16.49,16.15,15.97,15.84,15.73],}
+from scipy.interpolate import CubicSpline
+_K=np.arange(-160,-39.9,5.);_CS={k:CubicSpline(_K,v,bc_type='natural') for k,v in CURVE.items()};_X=np.array([-6.64,-2.86,3.21,7.39,15.66]);THI=-57.   # THI: 이 남쪽은 천장이 2.87m로 낮다(사진)
+def wu(u,t):
+    """곧은 u를 휘어진 자리로"""
+    if t>-40 or u<=-17.4:return u
+    q=max(t,-160.);y=np.array([float(_CS[k](q))+(t-q)*float(_CS[k](-160.,1)) for k in('S3','SW','SE','S2','S1')])-_X;return u+float(np.interp(u,_X,y))*min(1.,(-40-t)/6)
+def wh(h,t):return float(np.interp(h,[2.5,3.2,3.42,3.8],[2.5,2.77,2.99,3.8])) if t<THI+5e-4 and 2.5<h<3.8 else h
+class Bend(PR.Fr):
+    """곧은 좌표로 적은 것을 휘어진 승강장에 맞춰 놓는다"""
+    def p(s,v):return PR.Fr.p(s,(wu(v[0],v[1]),v[1],wh(v[2],v[1])))
+    def quad(s,mat,o,du,dv,uv=None,res=None,uvm=1.,sub=None,collide=False):
+        o,du,dv=(np.asarray(k,float) for k in(o,du,dv));q=s.p(o);s.B.quad(mat,q,s.p(o+du)-q,s.p(o+dv)-q,res and (res*1.35 if o[1]<-42 else res),uvm,uv,collide,sub)
+T=PR.Fr(B,KO2,KS,PF);W=Bend(B,KO2,KS,PF)                                            # T: u 동쪽, t 북쪽, h 승강장 바닥에서 위로. W: 같은 좌표를 휘어진 승강장에 맞춘 것
+def wd(u,t,v):
+    """그 자리에서 끝선 방향에 맞춰 돌린 방향(2D)"""
+    k=wu(u,t+.5)-wu(u,t-.5);n=(KN_+KE*k)/np.hypot(1,k);e=np.array([n[1],-n[0]]);v=np.asarray(v,float);return e*(v@KE)+n*(v@KN_)
+CH=3.30;TS2,TWS,TE,TN2=-161.5,-160.6,42.5,49.;TSX=-178.;T3S=-152.                                       # 천장 높이, 모형의 남쪽 끝, 걷는 곳의 남쪽 끝, 선로 끝, 북쪽 벽
 E3,E0W,E0E,E2,E1,UW=-6.30,-3.20,3.55,7.05,16.0,19.5                                # 승강장 끝선 다섯과 동쪽 벽
 S1_,S2_=-13.5,-17.5;HU,HT0,HT1=-23.5,-1.,13.                                       # 3번선 서쪽 벽(북·남), 서쪽 홀
-wb=lambda a,b,c,d:Polygon([W.p((a,c,0))[:2],W.p((b,c,0))[:2],W.p((b,d,0))[:2],W.p((a,d,0))[:2]])
+def wb(a,b,c,d):
+    t=np.r_[np.arange(c,min(d,-38.),2.),d] if c<-40 else np.array([c,d]);return Polygon([W.p((b,q,0))[:2] for q in t]+[W.p((a,q,0))[:2] for q in t[::-1]])
+def tb(a,b,c,d):return Polygon([T.p((x,y,0))[:2] for x,y in((a,c),(b,c),(b,d),(a,d))])
+# 3번선 남쪽의 서쪽 벽(사진으로 계산). -13.55,-70.6 앞의 움푹한 곳에는 직원용 경사로
+W3=[(S2_,-42.),(S2_,-50.),(-15.9,-54.8),(-14.5,-57.1),(-13.45,-60.),(-13.55,-64.3),(-16.4,-64.3),(-16.4,-70.6),(-13.57,-70.6),(-10.2,-73.),(-9.15,-77.1),(-8.5,-80.4),(-7.66,-82.6),(-7.1,-85.3),(-7.2,-92.8),(-6.9,-93.),(-6.9,-104.7),(-6.7,-105.9),(-7.1,-111.8),(-4.1,-118.1),(-2.85,-118.7),(-2.3,-124.8),(-.77,-126.2),(-.77,T3S)]
 def P2z(polys_):return unary_union(polys_).buffer(.01,join_style=2).buffer(-.01,join_style=2)
-P3=P2z([wb(S1_,E3,-24,TN2),wb(S2_,E3,TS2,-22.3),wb(-19.6,S2_,-36,-26),wb(HU,S1_,HT0,HT1),wb(-18.,-16.15,-20.5,HT0)]);P0=wb(E0W,E0E,TS2,TN2);P1=wb(E2,E1,TS2,TN2);NH=wb(S1_,UW,TE,TN2)
-HALL=P2z([wb(HU,S1_,HT0,HT1),wb(-18.,-16.15,-20.5,HT0),wb(S2_,-13.2,TS2,-22.3),wb(-19.6,S2_,-36,-26)])      # 색 판이 섞인 바닥
-ALLP=P2z([P3,P0,P1,NH]);LIM=wb(-40,40,TWS,TN2+1);NEAR=wb(-40,40,-70,TN2+1);bb=lambda g:g.buffer(.1).bounds
+P3=P2z([wb(S1_,E3,-24,TN2),tb(S2_,E3,-42.,-22.3),Polygon([T.p((*q,0))[:2] for q in W3]+[W.p((E3,t,0))[:2] for t in np.arange(T3S,-41.9,2.)]),wb(-19.6,S2_,-36,-26),wb(HU,S1_,HT0,HT1),wb(-18.,-16.15,-20.5,HT0)]);P0=wb(E0W,E0E,TS2,TN2);P1=P2z([wb(E2,E1,TS2,TN2),Polygon([W.p((E2,TS2,0))[:2],T.p((15.3,-165.6,0))[:2],T.p((17.6,-165.6,0))[:2],W.p((E1,TS2,0))[:2]])]);NH=wb(S1_,UW,TE,TN2)
+HALL=P2z([wb(HU,S1_,HT0,HT1),wb(-18.,-16.15,-20.5,HT0),tb(S2_,-13.2,-50,-22.3),wb(-19.6,S2_,-36,-26)])      # 색 판이 섞인 바닥
+ALLP=P2z([P3,P0,P1,NH]);LIM=tb(-40,40,-166,TN2+1);NEAR=tb(-40,40,-40,TN2+1);FAR=tb(-40,40,-170,-40);bb=lambda g:g.buffer(.1).bounds
 for g in(P3,P2z([P0,NH]),P1.difference(NH)):
-    for reg,rs in((NEAR,.10),(wb(-40,40,TS2-1,-70),.20)):
+    for reg,rs in((NEAR,.10),(FAR,.16)):
         q=g.intersection(reg);f_=Flat(PF,True,bb(q),rs);f_.put('bfloor',q.difference(HALL),3.6,True);h_=q.intersection(HALL)
         if h_.area>.1:f_.put('bhall',h_,3.6,True)
 SLOT=[kr(min(a[0],b[0])-.05,max(a[1],b[1])+.05,TN,TS_) for a,b in zip(US,LS)]
-CEIL_=P2z([P3,P0,P1,NH,wb(-16.15,S1_,-22.3,-12.4)]).difference(SHAFT)
-for reg,rs in((NEAR,.12),(wb(-40,40,TS2-1,-70),.22)):q=CEIL_.intersection(reg);f_=Flat(PF+CH,False,bb(q),rs);f_.put('bceil',q,2.4)
+CEIL_=P2z([P3,P0,P1,NH,wb(-16.15,S1_,-22.3,-12.4)]).difference(unary_union([SHAFT,tb(-.78,1.,-125.5,-117.2),tb(14.39,15.76,-125.5,-117.2),tb(16.87,18.8,-146.5,-135.)]))
+for reg,rs,h_ in((tb(-40,40,THI,TN2+1),.12,CH),(tb(-40,40,-170,THI),.20,wh(CH,-60.))):q=CEIL_.intersection(reg);f_=Flat(PF+h_,False,bb(q),rs);f_.put('bceil',q,2.4)
 def seg(mat,u0,u1,t0,t1,h0,h1,faces,step=4.,res=None,**k):
+    if t0<THI-.01 and t1>THI+.01:seg(mat,u0,u1,THI+.001,t1,h0,h1,faces,step,res,**k);t1=THI
     n=max(1,int(round((t1-t0)/step)))
     for i in range(n):W.box(mat,u0,u1,t0+(t1-t0)*i/n,t0+(t1-t0)*(i+1)/n,h0,h1,faces,res=res,**k)
 def wall(u0,t0,u1,t1,mat='panelw',h0=0.,h1=CH,res=.12,uvm=2.,col=True,step=9.):
@@ -27,57 +53,64 @@ def wall(u0,t0,u1,t1,mat='panelw',h0=0.,h1=CH,res=.12,uvm=2.,col=True,step=9.):
     if col:solidq(W.p((u0,t0,0))[:2],W.p((u1,t1,0))[:2],PF,PF+2.6)
 # ---------- 바깥벽
 G8=.0
-for a in((S2_,TS2,S2_,-36),(S2_,-36,-19.6,-36),(-19.6,-36,-19.6,-26),(-19.6,-26,S2_,-26),(S2_,-26,S2_,-22.3),(S2_,-22.3,-16.05,-22.3),(-16.05,-22.3,-16.05,-12.4),(-13.6,-22.3,S1_,-22.3),(S1_,-22.3,S1_,HT0),(-18.,-20.5,-18.,HT0),
- (-18.,HT0,HU,HT0),(S1_,HT0,-16.15,HT0),(HU,HT0,HU,HT1),(HU,HT1,S1_,HT1)):wall(*a,res=.12 if min(a[1],a[3])>-70 else .3)
+for a in((S2_,-50,S2_,-36),(S2_,-36,-19.6,-36),(-19.6,-36,-19.6,-26),(-19.6,-26,S2_,-26),(S2_,-26,S2_,-22.3),(S2_,-22.3,-16.05,-22.3),(-16.05,-22.3,-16.05,-12.4),(-13.6,-22.3,S1_,-22.3),(S1_,-22.3,S1_,HT0),(-18.,-20.5,-18.,HT0),
+ (-18.,HT0,HU,HT0),(S1_,HT0,-16.15,HT0),(HU,HT0,HU,HT1),(HU,HT1,S1_,HT1)):wall(*a)
 wall(-16.15,HT0,-16.15,-20.5,h1=CH);wall(-13.6,-12.4,-13.6,-22.3,h1=CH);wall(-16.15,-20.5,-18.,-20.5,h1=CH) if 0 else None
-wall(S1_,HT1,S1_,TN2,'bbrown');wall(S1_,TN2,UW,TN2,'plaster');wall(UW,TN2,UW,TE,'plaster');wall(UW,TE,UW,TS2,'bwall',-1.15,3.78,res=.16,col=False)
-for u0,u1 in((S2_,E3),(E0W,E0E),(E2,E1)):W.quad('blackm',(u0,TS2,0),(u1-u0,0,0),(0,0,CH))
-wall(S2_,TS2,UW,TS2,'bcave',-1.15,4.3,None,col=False)
+wall(S1_,HT1,S1_,TN2,'bbrown');wall(S1_,TN2,UW,TN2,'plaster');wall(UW,TN2,UW,TE,'plaster');
+for p_ in np.arange(TE,-40,-9.):wall(UW,p_,UW,max(p_-9.,-40),'bwall',-1.15,3.78,res=.16,col=False)
+for p_ in np.arange(-40,TSX+.1,-3.):W.quad('bwall',(UW,p_,-1.15),(0,-3.,0),(0,0,4.93),res=.16,uvm=2.)
+for (a,b),(c,d) in zip(W3[1:],W3[2:]):
+    L_=np.hypot(c-a,d-b);k_=max(1,int(round(L_/6)));e_=np.array([c-a,d-b])/k_;[T.quad('panelw',(a+e_[0]*(i+1),b+e_[1]*(i+1),0),(*-e_,0),(0,0,CH),res=.12,uvm=2.) for i in range(k_)];solidq(T.p((a,b,0))[:2],T.p((c,d,0))[:2],PF,PF+2.6)
+W.quad('bcave',(E0W,TS2,-1.15),(E0E-E0W,0,0),(0,0,1.15)) if 0 else None
+W.quad('bcave',(UW+.5,TSX,-1.15),(-UW-12.,0,0),(0,0,5.6),sub=(12,3));T.quad('panelw',(wu(E3,T3S),T3S,0),(-wu(E3,T3S)-.77,0,0),(0,0,CH),res=.14,uvm=2.);solidq(T.p((-.8,T3S,0))[:2],W.p((E3,T3S,0))[:2],PF,PF+2.6);W.quad('bwall',(E3-.5,TSX,-1.15),(0,T3S-TSX,0),(0,0,5.5),sub=(8,4))
 # ---------- 선로: 바닥, 레일, 승강장 옆면, 천장 보
 TRK=[(E3,E0W),(E0E,E2),(E1,UW)]
 for k,(a,b) in enumerate(TRK):
     c=(a+b)/2 if k<2 else a+1.6
-    for t0,t1,top in(((TS2,-21.2,4.26),(-21.2,-3.6,3.30),(-3.6,28.,4.26),(28.,TE,3.76)) if k<2 else ((TS2,TE,3.76),)):      # 구멍 사이의 선로 위는 낮은 판(사진)
-        n=max(1,int((t1-t0)/10))
+    for t0,t1,top in(((TSX,-21.2,4.26),(-21.2,-3.6,3.30),(-3.6,28.,4.26),(28.,TE,3.76)) if k<2 else ((TSX,TE,3.76),)):      # 구멍 사이의 선로 위는 낮은 판(사진)
+        n=max(1,int((t1-t0)/(10 if t0>-60 else 4)))
         for i in range(n):
             p,q=t0+(t1-t0)*i/n,t0+(t1-t0)*(i+1)/n;W.quad('ballast',(a-.6,p,-1.15),(b-a+(1.2 if k<2 else .6),0,0),(0,q-p,0),res=.25);W.quad('bcave2',(a-.6,q,top),(b-a+(1.2 if k<2 else .6),0,0),(0,p-q,0),res=.22)
         for t in np.arange(t0+1.1,t1,2.31) if top>3.4 else []:W.box('bcave',a-.6,b+(.6 if k<2 else 0),t-.30,t+.30,top-.44,top,'yYz')
     if k<2:W.quad('bcave',(a-.6,28.,3.76),(b-a+1.2,0,0),(0,0,.5));W.quad('bwall',(a-.6,-3.6,3.3),(b-a+1.2,0,0),(0,0,.96)) if 0 else W.quad('bwall',(b+.6,-3.6,3.3),(-b+a-1.2,0,0),(0,0,.96));W.quad('bwall',(a-.6,-21.2,3.3),(b-a+1.2,0,0),(0,0,.96))
-    for s in(-.686,.686):seg('rail',c+s-.035,c+s+.035,TS2,TE-1.,-1.05,-.90,'xXZ',6.)
-    for t in np.arange(max(TS2,-60),TE-1,.65):W.box('bcave',c-1.1,c+1.1,t-.11,t+.11,-1.15,-1.05,'yYZ')
+    for s in(-.686,.686):seg('rail',c+s-.035,c+s+.035,TSX,TE-1.,-1.05,-.90,'xXZ',3.)
+    for t in np.arange(TSX,TE-1,.65):W.box('bcave',c-1.1,c+1.1,t-.11,t+.11,-1.15,-1.05,'yYZ')
     for u,s in((a,-1),(b,1))[:2 if k<2 else 1]:                                     # 승강장 밑: 얇은 바닥판과 안으로 들어간 벽, 받침 기둥
-        f='X' if s<0 else 'x';seg('bwall',min(u,u+s*.6),max(u,u+s*.6),TS2,TE,-.24,-.002,f+'z',5.);seg('bcave2',min(u+s*.6,u+s*.62),max(u+s*.6,u+s*.62),TS2,TE,-1.15,-.24,f,5.)
-        for t in np.arange(max(TS2,-66),TE,2.4):W.box('dback',min(u+s*.12,u+s*.26),max(u+s*.12,u+s*.26),t-.07,t+.07,-1.15,-.24,'xXyY')
+        f='X' if s<0 else 'x';seg('bwall',min(u,u+s*.6),max(u,u+s*.6),TS2,TE,-.24,-.002,f+'z',3.);seg('bcave2',min(u+s*.6,u+s*.62),max(u+s*.6,u+s*.62),TS2,TE,-1.15,-.24,f,3.)
+        for t in np.arange(TS2,TE,2.4):W.box('dback',min(u+s*.12,u+s*.26),max(u+s*.12,u+s*.26),t-.07,t+.07,-1.15,-.24,'xXyY')
         sl=.42;V0=lambda p,q:np.array([W.p((u,p,CH)),W.p((u,q,CH)),W.p((u-s*sl,q,CH+.46)),W.p((u-s*sl,p,CH+.46))])
-        for p,q in [(p_,min(p_+5.,e_)) for s_,e_ in (((TS2,-21.2),(-3.6,TE)) if k<2 else ((TS2,TE),)) for p_ in np.arange(s_,e_-.01,5.)]:V=V0(p,q);nn=W.d((-s*.74,0,-.67));B.addfix('panelw',V,np.tile(nn,(4,1)),np.zeros((4,2)),[[0,1,2],[0,2,3]]);W.quad('bcave2',(u-s*sl,q if s>0 else p,CH+.45),(0,(p-q) if s>0 else (q-p),0),(0,0,.56),sub=(3,1));nn=-nn;B.addfix('bcave2',V,np.tile(nn,(4,1)),np.zeros((4,2)),[[0,1,2],[0,2,3]])
+        for p,q in [(p_,min(p_+2.5,e_)) for s_,e_ in (((TS2,THI),(THI+.001,-21.2),(-3.6,TE)) if k<2 else ((TS2,THI),(THI+.001,TE))) for p_ in np.arange(s_,e_-.01,2.5)]:V=V0(p,q);nn=W.d((-s*.74,0,-.67));B.addfix('panelw',V,np.tile(nn,(4,1)),np.zeros((4,2)),[[0,1,2],[0,2,3]]);W.quad('bcave2',(u-s*sl,q if s>0 else p,CH+.45),(0,(p-q) if s>0 else (q-p),0),(0,0,.56),sub=(3,1));nn=-nn;B.addfix('bcave2',V,np.tile(nn,(4,1)),np.zeros((4,2)),[[0,1,2],[0,2,3]])
     wall(a-.0,TE,b+.0,TE,'bwall',-1.15,0,.2,col=False);W.box('yellowm',c-1.0,c+1.0,TE-1.5,TE-1.1,-.75,-.35,'xXyYZz');W.box('blackm',c-.8,c-.6,TE-1.52,TE-.3,-1.1,-.4,'xXyYZ');W.box('blackm',c+.6,c+.8,TE-1.52,TE-.3,-1.1,-.4,'xXyYZ')
     W.quad('bcave',(b,TE,3.3),(a-b,0,0),(0,0,.46)) if 0 else W.quad('panelw',(a,TE,CH),(b-a,0,0),(0,0,.46))
     for zz in(1.0,.55,.1):W.tube('steel',[(a-.0,TE+.12,zz),(b+.0,TE+.12,zz)],.02,8)
     for u in np.linspace(a,b,5):W.tube('steel',[(u,TE+.12,0),(u,TE+.12,1.0)],.02,8)
     solidq(W.p((a-.1,TE+.12,0))[:2],W.p((b+.1,TE+.12,0))[:2],PF,PF+1.8)
-seg('bwall',UW-.18,UW,TS2,TE,-1.15,-.10,'xZ',6.)                                      # 동쪽 벽 아래 턱
+seg('bwall',UW-.18,UW,TSX,TE,-1.15,-.10,'xZ',3.)                                      # 동쪽 벽 아래 턱
 # ---------- 천장의 검은 홈과 둥근 등, 승강장 끝의 두 줄 형광등
 def bdisc(u,t):
     if any(q.buffer(.35).contains(Point(W.p((u,t,0))[:2])) for q in SHG):return
-    c=W.p((u,t,CH-.004));B.lathe('trim',c[0],c[1],[(.15,c[2]),(.15,c[2]-.014),(.115,c[2]-.014)],18);k=np.linspace(0,2*np.pi,15)[:-1];V=np.c_[c[0]+.115*np.cos(k),c[1]+.115*np.sin(k),np.full(14,c[2]-.012)];B.addfix('lamp',np.r_[V,[[c[0],c[1],c[2]-.012]]],np.tile([0,0,-1.],(15,1)),np.zeros((15,2)),[[i,(i+1)%14,14] for i in range(14)]);LAMPS.append((c[0],c[1],c[2]-.03,1))
+    c=W.p((u,t,CH-.004))
+    if not CEIL_.buffer(-.35).contains(Point(c[:2])):return
+    B.lathe('trim',c[0],c[1],[(.15,c[2]),(.15,c[2]-.014),(.115,c[2]-.014)],18);k=np.linspace(0,2*np.pi,15)[:-1];V=np.c_[c[0]+.115*np.cos(k),c[1]+.115*np.sin(k),np.full(14,c[2]-.012)];B.addfix('lamp',np.r_[V,[[c[0],c[1],c[2]-.012]]],np.tile([0,0,-1.],(15,1)),np.zeros((15,2)),[[i,(i+1)%14,14] for i in range(14)]);LAMPS.append((c[0],c[1],c[2]-.03,1))
 SHG=polys(SHAFT);TC=lambda k:-1.76-6.93*k                                            # 기둥 줄의 t
 def groove(p,q,w=.26):
-    L=LineString([W.p((*p,0))[:2],W.p((*q,0))[:2]]).intersection(CEIL_.buffer(-.02))
-    for l in getattr(L,'geoms',[L]):
-        if l.geom_type!='LineString' or l.length<.4:continue
-        a,b=np.array(l.coords[0]),np.array(l.coords[-1]);d=b-a;m=np.array([-d[1],d[0]])/np.hypot(*d)*w/2;B.quad('kstrip',(*(a+m),PF+CH-.003),(*d,0),(*(-2*m),0),None,sub=(max(1,int(l.length/1.2)),1))
-for u in(-11.0,-8.6,-1.0,1.4,9.0,11.4,14.0):groove((u,TS2),(u,TN2),.16)
-for k in np.arange(-7,16,.5):
+    p,q=np.array(p,float),np.array(q,float);n_=max(1,int(abs(q[1]-p[1])/2.5));R_=[p+(q-p)*i/n_ for i in range(n_+1)];L=[x for x in[LineString([W.p((*a,0))[:2],W.p((*b,0))[:2]]).intersection(CEIL_.buffer(-.02)) for a,b in zip(R_,R_[1:])] if not x.is_empty];L=[y for x in L for y in getattr(x,'geoms',[x])]
+    for l in L:
+        if l.geom_type!='LineString' or l.length<.2:continue
+        a,b=np.array(l.coords[0]),np.array(l.coords[-1]);d=b-a;m=np.array([-d[1],d[0]])/np.hypot(*d)*w/2;B.quad('kstrip',(*(a+m),PF+wh(CH,((a+b)/2-KO2)@KN_)-.003),(*d,0),(*(-2*m),0),None,sub=(max(1,int(l.length/1.2)),1))
+for u in(-11.0,-8.6,-1.0,1.4,9.0,11.4,14.0):groove((u,TS2+.05),(u,TN2),.16)
+for k in np.arange(-7,23,.5):
     t=TC(k)
     if t>TN2-.4 or t<TS2:continue
     for a,b in((HU,E3-.5),(E0W+.5,E0E-.5),(E2+.5,UW if t>TE else E1-.5)):groove((a,t),(b,t))
-    if t<-85:continue
     for u in((-15.6,-12.4,-7.6) if t<-22 else (-21.5,-18.4,-15.4,-12.2,-7.6) if HT0<t<HT1 else (-12.2,-7.6))+(-2.3,2.6,8.0,12.6)+((-4.8,5.3,17.5) if t>TE else ()):bdisc(u,t)
 for u,s in((E3,-1),(E0W,1),(E0E,-1),(E2,1),(E1,-1)):
-    c=u+s*.34;seg('kstrip',c-.17,c+.17,TS2,TE,CH-.006,CH,'z',4.)
+    c=u+s*.34;seg('kstrip',c-.17,c+.17,TS2,TE,CH-.006,CH,'z',3.)
     for t in np.arange(TS2+.3,TE-.3,2.5):
+        if t<THI<t+2.45:continue
+        if u==E3 and t<T3S:continue
         for o in(-.075,.075):W.box('tube',c+o-.026,c+o+.026,t,t+2.42,CH-.055,CH-.010,'xXyYz')
-        if t>-90:p=W.p((c,t+.6,CH-.07));LAMPS.append((*p,8));p=W.p((c,t+1.85,CH-.07));LAMPS.append((*p,8))
+        if t>-1e3:p=W.p((c,t+.6,CH-.07));LAMPS.append((*p,8));p=W.p((c,t+1.85,CH-.07));LAMPS.append((*p,8))
         else:p=W.p((c,t+1.2,CH-.07));LAMPS.append((*p,3))
 # 계단 옆 통로의 천장등(사진)
 for u,t0,t1 in((-12.72,-21.5,-3.2),(-7.55,-19.5,-5.5)):
@@ -86,20 +119,20 @@ for u,t0,t1 in((-12.72,-21.5,-3.2),(-7.55,-19.5,-5.5)):
         for o in(-.075,.075):W.box('tube',u+o-.026,u+o+.026,t,t+2.42,CH-.055,CH-.010,'xXyYz')
         for q in(.6,1.85):LAMPS.append((*W.p((u,t+q,CH-.07)),8))
 # ---------- 기둥
-def bcol(i,k):
-    u,t=.19+10*i,TC(k)
-    W.box('panelw',u-.5,u+.5,t-.6,t+.6,.10,CH,'xXyY',res=.09,collide=True);W.box('blackm',u-.49,u+.49,t-.59,t+.59,0,.10,'xXyY');W.box('blackm',u-.51,u+.51,t-.61,t+.61,CH-.09,CH,'xXyYz')
+def bcol(i,k,u=None,t=None,W=T):
+    if u is None:u,t=.19+10*i,TC(k)
+    h1=wh(CH,t)
+    W.box('panelw',u-.5,u+.5,t-.6,t+.6,.10,h1,'xXyY',res=.09,collide=True);W.box('blackm',u-.49,u+.49,t-.59,t+.59,0,.10,'xXyY');W.box('blackm',u-.51,u+.51,t-.61,t+.61,h1-.09,h1,'xXyYz')
     for a in(-.5,.5):
-        for b in(-.6,.6):W.box('steel',u+a-.03,u+a+.03,t+b-.03,t+b+.03,.10,CH-.09,'xXyY')
+        for b in(-.6,.6):W.box('steel',u+a-.03,u+a+.03,t+b-.03,t+b+.03,.10,h1-.09,'xXyY')
     c=W.p((u,t,0));KCOLS.append((c[0],c[1],.55,PF)) if t>TWS+1 else None
 def onw(u,t,f,x,h0,w,h,uv,at='at8',fr='steel',th=.02):
     """면(f: x 서, X 동, y 남, Y 북)에 붙은 판"""
-    d={'x':-KE,'X':KE,'y':KS,'Y':KN_}[f];F=PR.Fr(B,W.p((u,t,0))[:2],d,PF);F.box(fr,x-w/2-.02,x+w/2+.02,-th,0,h0-.02,h0+h+.02,'xXyzZ');F.quad(at,(x-w/2,-th-.004,h0),(w,0,0),(0,0,h),uv=A8[uv],sub=(3,3))
+    F=PR.Fr(B,W.p((u,t,0))[:2],wd(u,t,{'x':-KE,'X':KE,'y':KS,'Y':KN_}[f]),PF);F.box(fr,x-w/2-.02,x+w/2+.02,-th,0,h0-.02,h0+h+.02,'xXyzZ');F.quad(at,(x-w/2,-th-.004,h0),(w,0,0),(0,0,h),uv=A8[uv],sub=(3,3))
 for i in(-1,0,1):
-    for k in range(-6,16):
+    for k in range(-6,7):
         if k in(1,2):continue
         bcol(i,k);u,t=.19+10*i,TC(k)
-        if t<-70:continue
         q=(k*3+i)%6
         onw(u,t-.61,'y',0,1.2,.56,.66,('guide','note','guide2','fare','note','guide')[q],'at8lit' if q in(0,2) else 'at8');onw(u,t+.61,'Y',0,1.35,.5,.58,('note','guide2','fare','guide','note','fare')[q])
         if q in(1,4):onw(u+.51,t,'X',0,1.15,.62,.72,'guide' if q==1 else 'note')
@@ -107,11 +140,16 @@ for i in(-1,0,1):
         W.box('panelw',u-.07,u+.07,t-.625,t-.60,2.62,2.80,'xXyzZ')
 # ---------- 승강장 문(높이 1.3m, 4.95m마다 문 하나)과 내리는 승강장의 울타리
 PD=4.95
+def sline(u,t0,t1):
+    q=np.r_[np.arange(t0,-38,2.),t1]
+    for a,b in zip(q,q[1:]):solidq(W.p((u,a,0))[:2],W.p((u,b,0))[:2],PF,PF+2.2)
 def doors(u,s,band,leaf,side,t0=TS2+.4,t1=TE-.6):
     """u 승강장 끝선, s 승강장 쪽(+1 동, -1 서)"""
     a=u+s*.14;b=u+s*.42;lo,hi=min(a,b),max(a,b);f,g=('X','x') if s>0 else ('x','X');n=int((t1-t0)/PD)
     for i in range(n):
-        t=t0+i*PD;far=t<-72
+        t=t0+i*PD
+        if u==E3 and t<T3S+.2:continue
+        far=False
         W.box('dwhite',lo,hi,t,t+2.45,0,1.24,'yY'+f,res=None if far else .14);W.box('dback',lo,hi,t,t+2.45,0,1.24,g,res=None if far else .16);W.box('dwhite',lo-.015,hi+.015,t-.01,t+2.46,1.24,1.30,'xXyYZz')
         q=b+s*.004;W.box(band,min(b,q),max(b,q),t+.02,t+2.43,.92,1.13,f)
         if not far:
@@ -121,33 +159,39 @@ def doors(u,s,band,leaf,side,t0=TS2+.4,t1=TE-.6):
             c=(a+b)/2;m=side if not k else leaf;[W.box(m,c-.035,c+.035,t+p_,t+q_,h0_,h1_,'xXyYZz',mats={g:'dback'}) for p_,q_,h0_,h1_ in(((x0+.01,x1-.01,.05,1.16),) if not k else ((x0+.01,x1-.01,.05,.38),(x0+.01,x1-.01,1.02,1.16),(x0+.01,x0+.13,.38,1.02),(x1-.13,x1-.01,.38,1.02)))]
             if k:
                 for v,fc in((c+.037,'X'),(c-.037,'x')):W.box('kglasst',v-.001,v+.001,t+x0+.13,t+x1-.13,.38,1.02,fc)
-    solidq(W.p((u+s*.30,t0-.5,0))[:2],W.p((u+s*.30,TE+.2,0))[:2],PF,PF+2.2);ed(u,s,True)
+    sline(u+s*.30,t0-.5,TE+.2);ed(u,s,True)
 def ed(u,s,door):
     """끝선에서 안쪽으로: 홈 파인 판, 노란 점자블록, 안내 띠"""
     x=lambda a,b:(min(u+s*a,u+s*b),max(u+s*a,u+s*b));B_=(('edgerib',.0,.60,.6),('bdots',.62,.92,.3)) if door else (('edgerib',.02,.62,.6),('bdots',.64,.94,.3))
     for m_,a,b,um in B_:
-        p,q=x(a,b);n=int((TE-TS2)/3.)
+        p,q=x(a,b);n=int((TE-TS2)/2.5)
         for i in range(n):t=TS2+(TE-TS2)*i/n;W.quad(m_,(q,t,.004),(0,(TE-TS2)/n,0),(p-q,0,0),uvm=um,sub=(4,1)) if m_=='edgerib' else W.quad(m_,(p,t,.004),(q-p,0,0),(0,(TE-TS2)/n,0),uvm=um,sub=(1,5))
 doors(E3,-1,'dred','dred','dorange');doors(E2,1,'dgreen','dgreen','dlime');doors(E1,-1,'dblue','dblue','dsky')
 def queue(u,s,ks):
     """문 앞의 줄 서는 선(사진)"""
     for i in range(int((TE-TS2)/PD)):
         t=TS2+.4+i*PD+3.7
-        if t<-68 or any(q.buffer(1.2).contains(Point(W.p((u+s*2,t,0))[:2])) for q in SLOT):continue
+        if t<-156 or (u==E3 and t<-117) or (u==E1 and -148<t<-116) or t>41:continue
+        if any(q.buffer(1.2).contains(Point(W.p((u+s*2,t,0))[:2])) for q in SLOT):continue
         m_=ks[i%2];a=u+s*.98
-        for o in(-1.15,-.55,.55,1.15):W.box('bluem' if m_=='qb' else 'dsky' if u<0 else 'orange',min(a,a+s*1.9),max(a,a+s*1.9),t+o-.03,t+o+.03,.0,.004,'Z')
-        for o in(-.95,.95):p=W.p((a+s*.17,t+o,0));F=PR.Fr(B,p[:2],KE*-s,PF);F.quad('at8',(-.16,-.17,.0045),(.32,0,0),(0,.62,0),uv=A8[m_])
+        if t<-42:                                                                    # 남쪽: 길고 촘촘한 줄(사진)
+            for j,o in enumerate((-1.75,-1.15,-.55,.55,1.15,1.75)):
+                g_=j in(0,5) or (j in(2,3) and u!=E1);L_=(4.2 if g_ else 3.4) if u==E3 else 2.2 if u==E2 else 1.7
+                while L_>.8 and not ALLP.buffer(-.15).contains(Point(W.p((a+s*L_,t+o,0))[:2])):L_-=.3
+                W.box('qgreen' if g_ else 'orange' if u==E1 and j in(1,4) else 'qblue',min(a,a+s*L_),max(a,a+s*L_),t+o-.035,t+o+.035,.0,.004,'Z')
+        else:
+          for o in(-1.15,-.55,.55,1.15):W.box('bluem' if m_=='qb' else 'dsky' if u<0 else 'orange',min(a,a+s*1.9),max(a,a+s*1.9),t+o-.03,t+o+.03,.0,.004,'Z')
+        for o in(-.95,.95):p=W.p((a+s*.17,t+o,0));F=PR.Fr(B,p[:2],wd(u,t,KE*-s),PF);F.quad('at8',(-.16,-.17,.0045),(.32,0,0),(0,.62,0),uv=A8[m_])
 queue(E3,-1,('qb','qo'));queue(E1,-1,('qo','qb'));queue(E2,1,('qb','qb'))
 def fence(u,s):
     ed(u,s,False);x=u+s*.24
     for i in range(int((TE-TS2)/PD)):
         t=TS2+.4+i*PD-.15;t1=t+2.8;n=8
-        if t<-75:n=0
         W.tube('dwhite',[(x,t,.0),(x,t,.92),(x,t+.08,1.0),(x,t1-.08,1.0),(x,t1,.92),(x,t1,0)],.024,8);W.tube('dwhite',[(x,t,.14),(x,t1,.14)],.016,6)
         for q in np.arange(t+.15,t1-.05,.15) if n else []:W.tube('dwhite',[(x,q,.17),(x,q,.55),(x,q,.965)],.009,5)
         if n:
             for q in(t+.75,t+2.05):onw(x-s*.03,q,'X' if s<0 else 'x',0,.70,.78,.24,'caution',th=.012);onw(x+s*.03,q,'x' if s<0 else 'X',0,.70,.78,.24,'caution',th=.012)
-    solidq(W.p((u+s*.22,TS2,0))[:2],W.p((u+s*.22,TE+.2,0))[:2],PF,PF+2.2)
+    sline(u+s*.22,TS2,TE+.2)
 fence(E0W,1);fence(E0E,-1)
 # ---------- 콩코스와 잇는 계단
 def face(mat,P,nu,nv,n_=None):
@@ -236,15 +280,16 @@ def esc2(u,t0,f):
 for u in(-15.42,-14.22):esc2(u,-12.4,KN_)
 esc2(13.12,TS_,KS)
 # ---------- 매달린 표지, 역 이름판, 발차 안내판
+A13_=('ex','tr','gate')
 def hang(u,t,w,h,h0,k,axis='t',k2=None,mat='panelw'):
     """axis t: 남북을 보는 판, u: 동서를 보는 판"""
     f=KS if axis=='t' else -KE
-    for s,kk in((1,k),(-1,k2 or k)):F=PR.Fr(B,W.p((u,t,0))[:2],np.array(f)*s,PF);F.quad('at8lit',(-w/2,-.066,h0),(w,0,0),(0,0,h),uv=A8[kk],sub=(5,2))
+    for s,kk in((1,k),(-1,k2 or k)):F=PR.Fr(B,W.p((u,t,0))[:2],wd(u,t,np.array(f)*s),PF);F.quad('at8lit',(-w/2,-.066,h0),(w,0,0),(0,0,h),uv=A8[kk],sub=(5,2)) if kk not in A13_ else F.quad('at13lit',(-w/2,-.066,h0),(w,0,0),(0,0,h),uv=A8[kk],sub=(5,2))
     F.box('mbase' if mat!='blackm' else 'blackm',-w/2-.03,w/2+.03,-.06,.06,h0-.03,h0+h+.03,'xXyYzZ')
-    for x in(-w*.36,w*.36):F.box('blackm',x-.03,x+.03,-.03,.03,h0+h+.03,CH,'xXyY')
-for t in(24.,1.5,-26.,-50.):hang(-8.0,t,2.3,.99,2.02,'dep3',mat='blackm') if t!=1.5 else hang(-9.0,t,2.3,.99,2.05,'dep3',mat='blackm')
-for t in(22.,1.6,-29.,-52.):hang(11.8,t,2.3,.99,2.05,'dep12',mat='blackm')
-for t in(33.,12.,-31.5,-44.,-58.):hang(-8.7,t,2.3,.40,2.45,'p3');hang(13.4,t+1.2,2.3,.40,2.45,'p1');hang(9.0 if t!=-31.5 else 8.6,t-1.6,2.3,.40,2.45,'p2');hang(.2,t+2.,2.3,.40,2.45,'p0')
+    for x in(-w*.36,w*.36):F.box('blackm',x-.03,x+.03,-.03,.03,h0+h+.03,wh(CH,t),'xXyY')
+for t in(24.,1.5,-26.):hang(-8.0,t,2.3,.99,2.02,'dep3',mat='blackm') if t!=1.5 else hang(-9.0,t,2.3,.99,2.05,'dep3',mat='blackm')
+for t in(22.,1.6,-29.):hang(11.8,t,2.3,.99,2.05,'dep12',mat='blackm')
+for t in(33.,12.,-31.5,-44.):hang(-8.7,t,2.3,.40,2.45,'p3');hang(13.4,t+1.2,2.3,.40,2.45,'p1');hang(9.0 if t!=-31.5 else 8.6,t-1.6,2.3,.40,2.45,'p2');hang(.2,t+2.,2.3,.40,2.45,'p0')
 for t in(15.,-34.):
     for u in(-12.0,1.2,10.2):hang(u+.2,t,2.9,.38,2.50,'exit')
 for t in(36.,14.8,-46.):hang(-11.3,t,1.5,.5,2.4,'wc')
@@ -254,12 +299,12 @@ for u,t in((-12.1,2.6),(13.6,5.2)):
     for s in(1,-1):G_=PR.Fr(B,c[:2],KS*s,PF);k=np.linspace(0,2*np.pi,25)[:-1];V=np.array([G_.p((.24*np.cos(a),-.05,2.55+.24*np.sin(a))) for a in k]+[G_.p((0,-.05,2.55))]);B.addfix('prop_glow',V,np.tile(G_.d((0,-1,0)),(25,1)),np.zeros((25,2)),[[i,(i+1)%24,24] for i in range(24)]);G_.box('blackm',-.008,.008,-.056,-.052,2.55,2.72,'xXyzZ');G_.box('blackm',0,.12,-.056,-.052,2.542,2.558,'xXyzZ')
     F.box('blackm',-.02,.02,-.02,.02,2.79,CH,'xXyY')
 # ---------- 동쪽 벽의 광고판과 역 이름판
-for i,t in enumerate(np.arange(TS2+3,TE-3,5.4)):
+for i,t in enumerate(np.arange(-161.6,TE-3,5.4)):
     k=i%7
-    if k==3:onw(UW-.01,t,'x',0,1.30,2.0,.55,'wname','at8lit')
-    elif k==5 and t>-75:onw(UW-.01,t,'x',0,1.0,4.6,1.05,'sup','at8lit','dred')
-    else:[W.box('steel',UW-.05,UW-.01,t+o-.70,t+o+.70,1.05,2.15,'xyYzZ') or W.box('dwhite',UW-.055,UW-.05,t+o-.67,t+o+.67,1.08,2.12,'x') for o in(-.71,.71)]
-for t in np.arange(-70,TE,5.4):W.box('blackm',UW-.03,UW-.01,t-.35,t+.35,2.95,3.15,'xyYzZ')
+    if k==3:onw(UW-(.01 if t>-46 else .055),t,'x',0,1.30,2.0,.55,'wname','at8lit')
+    elif k==5 and t>-46:onw(UW-.01,t,'x',0,1.0,4.6,1.05,'sup','at8lit','dred')
+    else:[W.box('steel',UW-(.05 if t>-46 else .085),UW-.01,t+o-.70,t+o+.70,1.05,2.15,'xyYzZ') or W.box('dwhite',UW-(.055 if t>-46 else .09),UW-.05,t+o-.67,t+o+.67,1.08,2.12,'x') for o in(-.71,.71)]
+for t in np.arange(-162.6,TE,5.4):W.box('blackm',UW-.03,UW-.01,t-.35,t+.35,2.95,3.15,'xyYzZ')
 # ---------- 가구
 def bench(u,t,axis='t',L=1.9):
     F=PR.Fr(B,W.p((u,t,0))[:2],KE if axis=='t' else KS,PF)
@@ -273,18 +318,17 @@ def bench(u,t,axis='t',L=1.9):
 def pt(name,u,t,f):
     """벽면(u,t) 앞에 놓기"""
     d={'x':-KE,'X':KE,'y':KS,'Y':KN_}[f];I=PP.INFO[name];pl(name,W.p((u,t,0))[:2]+d*(I['max'][1]-I['min'][1]+.02),d,PF)
-for k in(-6,-4,-3,-1,4,5,6,8):t=TC(k)-3.45;bench(10.1,t)
-for k in(-5,-2,3,7):t=TC(k)-3.45;bench(.2,t) if k in(-5,7) else None
-for k in(-5,-2,4,7):bench(-12.6 if k==-2 else -9.8,TC(k)-3.45)
+for k in(-6,-4,-3,-1,4,5,6):t=TC(k)-3.45;bench(10.1,t)
+for k in(-5,-2,3):t=TC(k)-3.45;bench(.2,t) if k in(-5,7) else None
+for k in(-5,-2,4):bench(-12.6 if k==-2 else -9.8,TC(k)-3.45)
 pt('vending_white',10.2,TC(-2)-.62,'y');pt('vending_red',10.2,TC(6)-.62,'y');pt('vending_white',10.2,TC(3)+.62,'Y');pt('bins_3',10.2,TC(-5)-.62,'y');pt('bins_2',-9.8,TC(-2)-.62,'y');pt('bins_3',-9.8,TC(5)+.62,'Y')
 for i,n in enumerate(('vending_white','vending_red','vending_white','vending_red')):pt(n,-19.58,-34.6+i*1.25,'X')
 pt('bins_3',-19.55,-28.6,'X');onw(-19.59,-27.2,'X',0,1.0,1.8,1.0,'vend','at8lit')
 # 3번선 남쪽: 흰 붙박이장(위는 세로살)과 붉은 광고판
 for t0,t1 in((-46.5,-37.2),):
-    W.box('panelw',S2_,S2_+1.6,t0,t1,0,1.95,'XyY',res=.10,collide=True);W.box('slats',S2_,S2_+1.6,t0,t1,1.95,2.85,'XyY',res=.12,uvm=.35);W.box('panelw',S2_,S2_+1.62,t0-.01,t1+.01,2.85,CH,'XyYz',res=.14)
-    for t in np.arange(t0+1.16,t1,1.16):W.box('mbase',S2_+1.600,S2_+1.604,t-.006,t+.006,0,1.95,'X')
-    SOLID2.append(np.array([W.p((*p,0))[:2] for p in((S2_-.1,t0),(S2_+1.55,t0),(S2_+1.55,t1),(S2_-.1,t1))]))
-onw(S2_+.01,-50.6,'X',0,.55,6.4,2.0,'sup','at8lit','dred');onw(S2_+.01,-56.4,'X',0,.7,3.4,1.75,'vend','at8lit','dgreen')
+    T.box('panelw',S2_,S2_+1.6,t0,t1,0,1.95,'XyY',res=.10,collide=True);T.box('slats',S2_,S2_+1.6,t0,t1,1.95,2.85,'XyY',res=.12,uvm=.35);T.box('panelw',S2_,S2_+1.62,t0-.01,t1+.01,2.85,CH,'XyYz',res=.14)
+    for t in np.arange(t0+1.16,t1,1.16):T.box('mbase',S2_+1.600,S2_+1.604,t-.006,t+.006,0,1.95,'X')
+    SOLID2.append(np.array([T.p((*p,0))[:2] for p in((S2_-.1,t0),(S2_+1.55,t0),(S2_+1.55,t1),(S2_-.1,t1))]))
 # 서쪽 홀: 유리 대합실, 화분, 물품 보관함, 자판기
 def groom(u0,u1,t0,t1):
     for a in((u0,t0,u0,t1),(u0,t1,u1,t1),(u1,t1,u1,t0),(u1,t0,u0,t0)):
@@ -334,19 +378,14 @@ def kiosk(u,t):
         solidq(p[:2],q[:2],PF,PF+2.2)
     F_=PR.Fr(B,W.p((u,t+1.66,0))[:2],KN_,PF);SOLID2.append(np.array([W.p((u+a,t+b,0))[:2] for a,b in((-1.15,-1.55),(1.15,-1.55),(1.15,1.55),(-1.15,1.55))]))
 kiosk(11.0,-40.1+.0)
-# 남쪽 끝: 걷는 곳은 여기까지. 이동식 울타리로 막음(그 너머는 배경)
-for a,b in((S2_,E3-.45),(E0W+.45,E0E-.45),(E2+.45,E1-.45)):
-    n=max(2,int((b-a)/1.6));solidq(W.p((a-.3,TWS,0))[:2],W.p((b+.3,TWS,0))[:2],PF,PF+2.2)
-    for i in range(n):
-        p,q=a+(b-a)*i/n+.05,a+(b-a)*(i+1)/n-.05;W.tube('orange',[(p,TWS,0),(p,TWS,1.0),(q,TWS,1.0),(q,TWS,0)],.02,8)
-        for h in(.35,.68):W.box('yellowm' if h>.5 else 'dwhite',p+.03,q-.03,TWS-.01,TWS+.01,h,h+.2,'yYzZ')
 # 노란 점자블록: 3번선 가운데 길(사진)
 def ttac(p,q):
     p,q=np.array(p,float),np.array(q,float);L=np.hypot(*(q-p));d=(q-p)/L
     for i in range(int(L/.3)):c=W.p((*(p+d*(.15+i*.3)),0));dd=W.d((*d,0))[:2];B.box('ktac',c,dd*.148,np.array([-dd[1],dd[0]])*.148,.004,uvm=.6)
 ttac((-12.4,14.5),(-12.4,44.));ttac((-12.4,14.5),(-12.4,-22.8));ttac((-12.4,3.0),(-7.4,3.0));ttac((-14.8,-23.6),(-7.4,-23.6));ttac((-12.4,44.),(14.,44.))
-for t in np.arange(-60,40,7.):                                                     # 환승 안내 띠(바닥)
+for t in np.arange(-46,40,7.):                                                     # 환승 안내 띠(바닥)
     if not -21<t<-3:F=PR.Fr(B,W.p((-13.05+.0 if t>-22 else -13.6,t,0))[:2],KS,PF);F.quad('at8',(-.24,-.41,.0045),(.48,0,0),(0,.82,0),uv=A8['nori'],sub=(1,2))
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kplats.py')).read())       # 휘어진 남쪽 부분의 벽 앞, 기둥, 계단, 위층 홀
 # ---------- 걷는 구역(보행 검사와 바닥 거울)
-WALKP=max(polys(ALLP.intersection(LIM)),key=lambda q:q.area);OUT2=np.array(WALKP.exterior.coords);RAISED2=[(PF,False,OUT2)]+[(0.,True,q) for q in STR2]
+WALKP=max(polys(ALLP.intersection(LIM)),key=lambda q:q.area);OUT2=np.array(WALKP.exterior.coords);RAISED2=RAISED2S+[(PF,False,OUT2)]+[(0.,True,q) for q in STR2]
 if len(WALKP.interiors):SOLID2+=[np.array(r_.coords) for r_ in WALKP.interiors]
