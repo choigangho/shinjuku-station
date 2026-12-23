@@ -4,7 +4,7 @@
 
 ## 시작
 1. 이 프로젝트를 자기 작업 폴더로 복사합니다.
-2. `tools/zones/sample/`을 `tools/zones/<구역>/`으로 복사하고, 재질 이름 앞머리와 `zone.json`의 name을 바꿉니다. 견본 폴더는 지웁니다.
+2. `tools/zones/oedo_b4/`(가장 작은 구역)를 견본 삼아 `tools/zones/<구역>/`으로 복사하고, 재질 이름 앞머리와 `zone.json`의 name을 바꿉니다.
 3. 짓고 검사하기:
    `PY=<파이썬> GODOT=<고도 4.8> SHP=<ShinjukuTerminal 폴더> bash tools/zone.sh tools/zones/<구역> .08 a b`
    빛 품질은 시험 .08, 마지막 .5입니다. 마지막의 a b는 `shots.json`에 적은 화면 이름이고 `$WORK/out`에 저장됩니다. 구역만 짓기 때문에 견본은 50초쯤 걸립니다.

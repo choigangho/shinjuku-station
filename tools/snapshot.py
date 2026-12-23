@@ -14,11 +14,12 @@ ZONES = {
     'props': ['README.md', 'props.py', 'props.json', 'prop_mats.json', 'npz/*.npz', 'tex/*.png', 'tex/*.json',
               'tools/*.py', 'preview/project.godot', 'preview/scene.json', 'preview/shot.gd',
               'preview/surface.gdshader', 'preview*.jpg'],
-    'west-plaza-20m': ['README.md', 'tools/*.py', 'tools/*.sh', 'tools/zones/README.md', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
+    'west-plaza-20m': ['README.md', 'tools/*.py', 'tools/*.sh', 'tools/zones/README.md', 'tools/zones/*/*.py', 'tools/zones/*/*.json', 'tools/zones/*/*.sh', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
                        'game/project.godot', 'game/*.tscn', 'game/*.gd', 'game/*.uid', 'game/*.gdshader',
-                       'game/data/*.json', 'game/data/*.bin', 'game/tex/*.png', 'game/tests/walk.gd'],
+                       'game/data/*.json', 'game/data/*.bin', 'game/tex/*.png', 'game/tests/walk.gd', 'game/tests/joins.json', 'game/tests/views.json'],
 }
-PACK = {'plaza.bin', 'keio_b2.bin', 'jr_north.bin'}   # GitHub 한도(100MB)를 넘어 .gz로 줄여 넣는 파일. 게임은 .gz를 그대로 읽는다.
+SKIP = re.compile(r'^(shots\.(gd|json)|mkjson.*)$')   # 사진과 비교하는 시점 파일
+PACK = '.bin'   # GitHub 한도(100MB)를 넘는 것이 있어 .gz로 줄여 넣는다. 게임은 .gz를 그대로 읽는다.
 MAX_MB = 50
 BAD_NAME = re.compile(r'(^|/)SV_|compare|private|streetview|\.(pdf|zip|tiff?|shp|dbf|laz|mp4|pyc)$', re.I)
 # 스트리트뷰 사진 번호, 비공개 폴더 경로, 개인 이메일
@@ -47,7 +48,7 @@ def pixels(b):
 
 def copy(src, zone):
     src, dst = Path(src) / zone, ROOT / zone
-    files = sorted({f for pat in ZONES[zone] for f in src.glob(pat) if f.is_file()})
+    files = sorted({f for pat in ZONES[zone] for f in src.glob(pat) if f.is_file() and not SKIP.match(f.name)})
     if not files:
         sys.exit(f'복사할 파일이 없음: {src}')
     old = {f.relative_to(dst): f.read_bytes() for f in dst.rglob('*') if f.suffix in ('.png', '.jpg')}
@@ -56,7 +57,7 @@ def copy(src, zone):
     for f in files:
         to = dst / f.relative_to(src)
         to.parent.mkdir(parents=True, exist_ok=True)
-        if f.name in PACK:
+        if f.suffix == PACK:
             to.with_name(to.name + '.gz').write_bytes(gzip.compress(f.read_bytes(), 9, mtime=0))
         elif (o := old.get(f.relative_to(src))) and pixels(o) == pixels(f.read_bytes()):
             to.write_bytes(o)   # 그림이 같으면 저장소의 파일을 그대로 둔다

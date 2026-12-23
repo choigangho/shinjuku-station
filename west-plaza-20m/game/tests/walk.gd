@@ -61,7 +61,8 @@ func run()->void:
 	var w := PlazaWorld.new(); root.add_child(w); w.setup(Vector2i(64,64))
 	var zo := OS.get_environment('ZONE_ONLY'); var wz := OS.get_environment('WALK_ZONE')       # ZONE_ONLY: 구역 하나만 불러 검사. WALK_ZONE: 전체를 불러 놓고 그 구역만 검사
 	if zo!='': wz=zo
-	var ROUTE := ROUTE; var zi := {}
+	var ROUTE := ROUTE; var zi := {}; var jn := OS.get_environment('WALK_JOIN')      # WALK_JOIN: 전체를 불러 놓고 구역이 만나는 자리만 걷기(tests/joins.json의 이름, 지도 좌표)
+	if jn!='': ROUTE=JSON.parse_string(FileAccess.get_file_as_string('res://tests/joins.json'))[jn].map(func(v): return Vector3(v[0]+120.0,v[2],200.0-v[1])); OS.set_environment('WALK_RANGE','0,%d'%(ROUTE.size()-1))
 	if wz!='':
 		for k in ([w.info]+w.parts): if k.get('zone')!=null and k.zone.name==wz: zi=k
 		ROUTE=zi.route.map(func(v): return Vector3(v[0],v[1],v[2]))
@@ -71,7 +72,7 @@ func run()->void:
 	var q := PhysicsShapeQueryParameters3D.new(); q.shape=sh; q.exclude=[p.get_rid()]
 	var only := OS.get_environment('WALK_ONLY')=='push'; var rg := OS.get_environment('WALK_RANGE').split(',')   # 여러 벌로 나눠 함께 돌릴 때: 'push'는 격자와 기둥만, '0,95'는 그 지점 사이만 걷기
 	var ra := 0 if rg.size()<2 else int(rg[0]); var rb := ROUTE.size()-1 if rg.size()<2 else int(rg[1]); p.position=ROUTE[ra]+Vector3(0,0.05,0)
-	if ra>0 or wz!='':                                          # 중간에서 시작할 때는 그 자리의 실제 바닥 높이에 세운다
+	if ra>0 or wz!='' or jn!='':                                          # 중간에서 시작할 때는 그 자리의 실제 바닥 높이에 세운다
 		var fr := PhysicsRayQueryParameters3D.create(ROUTE[ra]+Vector3(0,1.6,0),ROUTE[ra]-Vector3(0,6,0)); fr.exclude=[p.get_rid()]; var fh := sp.intersect_ray(fr); if fh: p.position.y=fh.position.y+0.05
 	if rg.size()<2 and wz=='': grid('위층',w.info,Vector2(1.0,3.2),[],p,sp,q)
 	if rg.size()<2 and wz!='': grid(wz,zi,Vector2(ROUTE[0].x,ROUTE[0].z),zi.zone.get('seeds',[]).map(func(v): return Vector2(v[0]+120.0,-(v[1]-200.0))),p,sp,q)
@@ -85,7 +86,7 @@ func run()->void:
 		while Vector2(p.position.x-g.x,p.position.z-g.z).length()>0.2 and n<1500:
 			p.auto_dir=Vector3(g.x-p.position.x,0,g.z-p.position.z).normalized(); await physics_frame; n+=1; len+=p.position.distance_to(last); last=p.position
 		steps+=n; check(n<1500,"지점 %d 도착 (%.1f, %.2f, %.1f) %.1f초"%[k,p.position.x,p.position.y,p.position.z,n/60.0])
-	if not only and rb==ROUTE.size()-1 and wz=='': check(p.position.y>1.2,"북쪽 계단을 올라감, 높이 %.2f m"%p.position.y)
+	if not only and rb==ROUTE.size()-1 and wz=='' and jn=='': check(p.position.y>1.2,"북쪽 계단을 올라감, 높이 %.2f m"%p.position.y)
 	if not only: print("걸은 거리 %.1f m"%len)
 	if rg.size()>=2: print('실패 ',fail); quit(1 if fail else 0); return
 	var thru := 0; var tried := 0

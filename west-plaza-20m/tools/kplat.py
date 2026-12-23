@@ -218,6 +218,10 @@ def rail(F,x,pts,h=1.02,glass=True,posts=True):
         n=max(1,int(abs(b-a)/.8))
         for s in(-1,1):face('panelw',[F.p((x+s*.03,a,za-.36)),F.p((x+s*.03,b,zb-.36)),F.p((x+s*.03,b,zb+.14)),F.p((x+s*.03,a,za+.14))],n,1,F.d((s,0,0)))
         face('steel',[F.p((x-.035,a,za+.14)),F.p((x+.035,a,za+.14)),F.p((x+.035,b,zb+.14)),F.p((x-.035,b,zb+.14))],1,n,np.array([0,0,1.]))
+        for q in np.arange(b-.30,a+.15,-.9):                                                    # 옆판의 이음매와 아래 테두리
+            z_=za+(zb-za)*(q-a)/(b-a);k_=(zb-za)/(b-a)*.006
+            for s in(-1,1):face('mbase',[F.p((x+s*.0325,q,z_-.35)),F.p((x+s*.0325,q+.006,z_+k_-.35)),F.p((x+s*.0325,q+.006,z_+k_+.135)),F.p((x+s*.0325,q,z_+.135))],1,1,F.d((s,0,0)))
+        for s in(-1,1):face('msteel',[F.p((x+s*.033,a,za-.36)),F.p((x+s*.033,b,zb-.36)),F.p((x+s*.033,b,zb-.325)),F.p((x+s*.033,a,za-.325))],n,1,F.d((s,0,0)))
         if glass:
             for s in(-1,1):V=np.array([F.p((x+s*.008,a+.03,za+.16)),F.p((x+s*.008,b-.03,zb+.16)),F.p((x+s*.008,b-.03,zb+h-.10)),F.p((x+s*.008,a+.03,za+h-.10))]);B.addfix('kglasst',V,np.tile(F.d((s,0,0)),(4,1)),np.zeros((4,2)),[[0,1,2],[0,2,3]])
         for q in np.arange(a,b,1.2) if posts else []:z_=za+(zb-za)*(q-a)/(b-a);F.tube('steel',[(x,q,z_+.12),(x,q,z_+h)],.016,6)
@@ -351,7 +355,7 @@ F=PR.Fr(B,W.p((-14.9,HT1,0))[:2],KS,PF);F.box('orange',-.85,.85,-.10,0,2.2,3.1,'
 # 화장실 앞(3번선 북쪽 갈색 벽): 유리 칸막이와 붉은 표지
 for t,k in((19.8,'wcm'),(23.6,'wcw')):
     W.box('steel',S1_,S1_+.06,t-1.0,t+1.0,0,2.75,'XyYZ');W.box('frost',S1_+.06,S1_+.065,t-.94,t+.94,.08,2.68,'X');F=PR.Fr(B,W.p((S1_+.07,t,0))[:2],KE,PF);F.quad('at8',(-.5,-.004,.75),(1.,0,0),(0,0,1.2),uv=A8[k],sub=(3,3))
-W.box('dred',S1_,S1_+.05,25.1,25.7,0,2.75,'XyYZ');W.box('doorg',S1_,S1_+.03,16.6,17.7,0,2.1,'XyYZ')
+W.box('dred',S1_,S1_+.05,25.1,25.7,0,2.75,'XyYZ');door(PR.Fr(B,W.p((S1_,17.15,0))[:2],KE,PF),-.55,.55,0,2.1)
 for t in(29.5,33.5,37.5):onw(S1_+.01,t,'X',0,1.0,2.6,1.25,('vend','sup','lock')[int(t)%3],'at8lit')
 for u in(-9.,14.):W.box('steel',u-1.6,u+1.6,TN2-.06,TN2,0,2.5,'xXyZ');W.box('shutterw',u-1.5,u+1.5,TN2-.07,TN2-.06,0,2.4,'y',res=.12,uvm=1.92);W.box('panelw',u-1.7,u+1.7,TN2-.10,TN2,2.5,3.0,'xXyzZ')
 for u in(-2.,4.,9.):onw(u,TN2-.01,'y',0,1.0,2.2,1.2,('guide','vend','sup')[int(u)%3],'at8lit')
@@ -386,6 +390,15 @@ ttac((-12.4,14.5),(-12.4,44.));ttac((-12.4,14.5),(-12.4,-22.8));ttac((-12.4,3.0)
 for t in np.arange(-46,40,7.):                                                     # 환승 안내 띠(바닥)
     if not -21<t<-3:F=PR.Fr(B,W.p((-13.05+.0 if t>-22 else -13.6,t,0))[:2],KS,PF);F.quad('at8',(-.24,-.41,.0045),(.48,0,0),(0,.82,0),uv=A8['nori'],sub=(1,2))
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kplats.py')).read())       # 휘어진 남쪽 부분의 벽 앞, 기둥, 계단, 위층 홀
+def west3(G):
+    """3번선 서쪽 벽의 빈 곳: 점검문, 소화전, 게시판(사진에 있음. 자리는 추정)"""
+    for t,k in((-10.6,'door'),(-8.6,'hydrant'),(-6.4,'poster'),(-13.6,'notice_board'),(-15.4,'poster'),(-17.6,'hydrant'),(-19.4,'door')):
+        p,n=aim(*W.p((-12.4,t,0))[:2],float(np.degrees(np.arctan2(-KE[0],-KE[1]))),G);u=(p-KO2)@KE
+        if n@KE<.9 or u<-14.2 or u>-12.7:print('서쪽 벽 없음',t,round(u,2));continue
+        F=PR.Fr(B,p+n*.004,n,PF)
+        if k=='door':door(F,-.5,.5,0,2.1)
+        elif k=='poster':onw(u+.004,t,'X',0,.85,1.7,1.15,'vend' if t<-9 else 'sup','at8lit')
+        else:pl(k,p+n*.02,n,PF)
 # ---------- 걷는 구역(보행 검사와 바닥 거울)
-WALKP=max(polys(ALLP.intersection(LIM)),key=lambda q:q.area);OUT2=np.array(WALKP.exterior.coords);RAISED2=RAISED2S+[(PF,False,OUT2)]+[(0.,True,q) for q in STR2]
+WALKP=max(polys(ALLP.intersection(LIM)),key=lambda q:q.area);OUT2=np.array(WALKP.exterior.coords);west3(WALKP);RAISED2=RAISED2S+[(PF,False,OUT2)]+[(0.,True,q) for q in STR2]
 if len(WALKP.interiors):SOLID2+=[np.array(r_.coords) for r_ in WALKP.interiors]

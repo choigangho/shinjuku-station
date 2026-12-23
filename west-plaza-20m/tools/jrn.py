@@ -57,11 +57,17 @@ for g,h,mt,um in ZN:flat(g.intersection(FREE),h,False,mt,um,.15)
 # ---------- 벽: 걷는 곳의 둘레를 따라 세운다
 edge_mat='panelw';WM=dict(booth='jclad',clad13='jclad',kiosk='shutterw',shops='panelw',store='wooddk',lit='white',room='panelw')
 MOUTH=unary_union([jb(64,90.3,-46.1,-45.9),jb(12.1,16.5,-.5,.2),jb(11.95,15.55,-18.8,-18.4),jb(102.9,103.1,-23,-12.4),jb(103,107,-12.6,-12.4),jb(106.9,107.1,-12.5,-9),jb(107,115.98,-9.1,-8.9),jb(115.9,116.1,-9,-7.5)]+[jb(c0+.05,c1-.05,-27.5,-27.1) for c0,c1 in(C10,C12)])
+JOIN=[(LineString([(38.04,220.02),(43.95,220.74)]),2.60),(LineString([(30.50,218.29),(35.06,218.85)]),2.60)]      # 마루노우치선 쪽 복도로 트인 곳과 그쪽 천장 높이
 def edge(a,b,ins):
     a,b=np.array(a),np.array(b);L=np.hypot(*(b-a))
     if L<.02:return
     m=(a+b)/2;t=(b-a)/L
     if a[0]<X1+.05 and b[0]<X1+.05:return                                          # 서쪽 개찰구 쪽으로 트인 곳
+    for g_,h_ in JOIN:
+        if g_.distance(Point(m))<.12:
+            h=hz(m+ins*.05)
+            if h>h_+.02:B.quad(edge_mat,(*b,h_),(*(a-b),0),(0,0,h-h_),.12,2.)
+            return
     if MOUTH.contains(Point(m)):return                                             # 계단 입구(막는 벽은 up에서)
     k=[n for n,g in MASS.items() if g.distance(Point(m))<.03];k=k[0] if k else '';mat=WM.get(k,edge_mat);n=max(1,int(np.ceil(L/11)))
     if k in('count','store','mach'):solidq(a,b,0,2.6);return
@@ -73,7 +79,7 @@ for ring in[FO.exterior]+list(FO.interiors):
     co=np.array(ring.coords)
     for p,q in zip(co,co[1:]):
         # 천장 높이가 바뀌는 곳에서 나눈다
-        L=LineString([p,q]);cut=[0.,L.length]
+        L=LineString([p,q]);cut=[0.,L.length]+[L.project(Point(w)) for g_,_ in JOIN for w in g_.coords if L.distance(Point(w))<.12]
         for g,_,_,_ in ZN:
             x=L.intersection(g.boundary)
             for c in getattr(x,'geoms',[x]):
@@ -209,7 +215,7 @@ jw(12.05,-2.6,'X',0,1.1,.9,1.15,'yel','at9lit')
 F=PR.Fr(B,J.p((14.3,-.34,0))[:2],JD['y'],0.);F.box('jgreen',-2.2,2.2,-.12,0,2.55,2.95,'xXyzZ');F.quad('at9lit',(-2.15,-.125,2.58),(2.6,0,0),(0,0,.34),uv=A9['west'],sub=(4,1));F.quad('at9lit',(.5,-.125,2.58),(1.6,0,0),(0,0,.34),uv=A9['kabuki'],sub=(3,1));F.quad('panelw',(-2.25,-.01,2.95),(4.5,0,0),(0,0,.9),res=.14)
 F=PR.Fr(B,J.p((22.3,-1.2,0))[:2],JD['y'],0.);F.box('redm',-3.0,3.0,-.42,0,2.28,2.62,'xXyzZ',res=.12);F.quad('at9lit',(-1.3,-.425,2.31),(2.6,0,0),(0,0,.28),uv=A9['kiosk'],sub=(4,1));F.box('panelw',-3.7,3.7,-.03,0,2.62,3.85,'y',res=.14)
 for x in(-3.45,3.3):F.box('white',x-.22,x+.22,-.04,0,0,2.28,'xXy');F.quad('at9',(x-.18,-.045,1.0),(.36,0,0),(0,0,.5),uv=A9['note']);F.quad('at9',(x-.18,-.045,1.6),(.36,0,0),(0,0,.45),uv=A9['menu'])
-J.box('shutter',27.0,30.2,-.80,-.76,0,2.5,'xXyZ',res=.12,uvm=1.92);jw(26.5,-.75,'y',0,1.2,.5,.7,'note');J.box('doorg',31.0,32.0,-.78,-.76,0,2.1,'xXyZ');J.box('doorg',32.4,33.4,-.78,-.76,0,2.1,'xXyZ');J.box('steel',31.85,31.93,-.84,-.78,.95,1.1)
+J.box('shutter',27.0,30.2,-.80,-.76,0,2.5,'xXyZ',res=.12,uvm=1.92);jw(26.5,-.75,'y',0,1.2,.5,.7,'note');[door(PR.Fr(B,J.p((a_,-.76,0))[:2],JD['y'],0.),-.5,.5,0,2.1,hinge=h_) for a_,h_ in((31.5,1),(32.9,-1))]
 for i,a in enumerate(np.arange(37.,71,4.55)):jw(a,-.3,'y',0,.72,4.1,1.62,f'a{(i*2+i//3)%6}' if i%4 else 'red','at9lit',th=.05,sub=(6,3))
 J.box('mbase',34,72.3,-.42,-.3,0,.22,'xXyZ',res=None)
 # 남쪽 흰 임시벽: 판 이음매, 공사 안내, 번호
@@ -311,7 +317,7 @@ SOLID3=[]
 glock(73.5,78.1,-29.9,'Y');glock(-33.4,-30.0,73.4,'x')
 for k,(nm,a) in enumerate((('locker_8',66.1),)):pl9(nm,a,-29.8,'Y')
 jw(67.4,-31.4,'X',0,.9,2.4,1.5,'a3','at9lit');jw(65.6,-17.6,'X',0,.8,2.6,1.5,'a1','at9lit')
-seams(-29.6,-21.8,65.6,'X',1.2,2.7);num(65.6,-24.9,'X',0,'8',1.35,1.);num(65.6,-25.75,'X',0,'7',1.35,1.);J.box('doorg',65.6,65.63,-28.4,-27.3,0,2.1,'yYXZ');jw(65.6,-23.4,'X',0,1.35,.5,.5,'note')
+seams(-29.6,-21.8,65.6,'X',1.2,2.7);num(65.6,-24.9,'X',0,'8',1.35,1.);num(65.6,-25.75,'X',0,'7',1.35,1.);door(PR.Fr(B,J.p((65.6,-27.85,0))[:2],JD['X'],0.),-.55,.55,0,2.1);jw(65.6,-23.4,'X',0,1.35,.5,.5,'note')
 pl9('hydrant',65.62,-29.0,'X') if 0 else None
 for k,(nm,n) in enumerate((('vending_white',-20.4),('vending_red',-21.7))):pl9(nm,65.6,n+1.2 if 0 else n,'X')
 for k,nm in enumerate(('vending_white','vending_red')):pl9(nm,84.1+k*1.15,-21.6,'y')
@@ -319,7 +325,7 @@ jw(84.7,-17.4,'Y',0,.8,2.1,1.5,'a2','at9lit');jw(83.4,-19.5,'x',0,.85,2.4,1.4,'r
 [J.box('white',a-.03,a+.03,-21.66,-21.6,.1,2.75,'xXy') for a in(71.1,73.4,75.6)]
 for a,k in((72.3,'a1'),(76.4,'a4'),(67.6,'a5')):jw(a,-50,'Y',0,.75,3.6,1.55,k,'at9lit',sub=(5,3))
 J.box('jlock',79.9,82.3,-28.41,-28.38,.12,2.1,'Y',res=.12);jw(81.1,-28.4,'Y',0,1.45,.75,.5,'adj','at9',th=.06);jw(79.9,-30,'x',0,.95,2.2,1.2,'map');jw(82.3,-30,'X',0,.95,2.2,1.3,'frostp' if 0 else 'a2')
-J.box('steel',84.3,84.34,-41.4,-38.9,.95,2.25,'XyYzZ');J.box('white',84.34,84.345,-41.33,-38.97,1.02,2.18,'X',res=.1);J.box('jlock',84.0,84.31,-38.75,-38.29,.12,2.0,'XY',res=.1);jw(82.2,-38.3,'Y',0,.95,2.4,1.2,'a5')
+J.box('steel',84.3,84.34,-41.4,-38.9,.95,2.25,'XyYzZ');J.box('white',84.34,84.345,-41.33,-38.97,1.02,2.18,'X',res=.1);pins(PR.Fr(B,J.p((84.345,-40.15,0))[:2],JD['X'],0.),2.36,1.02,1.16);J.box('jlock',84.0,84.31,-38.75,-38.29,.12,2.0,'XY',res=.1);jw(82.2,-38.3,'Y',0,.95,2.4,1.2,'a5')
 # 남쪽 통로 동쪽의 가게들: 붉은 가게, 덧문
 F=PR.Fr(B,J.p((90.2,-31.4,0))[:2],JD['x'],0.)                                        # 앞면은 서쪽, x는 남에서 북
 F.box('redm',-1.35,1.35,-.05,0,0,.32,'xXyZ',res=.12);F.box('white',-1.35,1.35,-.03,0,.32,3.0,'xXyZ',res=.12);F.box('steel',-1.2,1.2,-.05,-.03,1.0,2.15,'xXyzZ');F.quad('at9lit',(-1.15,-.055,1.04),(2.3,0,0),(0,0,1.07),uv=A9['menu'],sub=(4,3))
@@ -327,7 +333,7 @@ F=PR.Fr(B,J.p((90.2,-33.6,0))[:2],JD['x'],0.);F.box('steel',-.78,.78,-.05,0,0,2.
 F=PR.Fr(B,J.p((90.2,-36.65,0))[:2],JD['x'],0.);F.box('jivory',-1.9,1.9,-.12,0,0,2.55,'xXyZ',res=.12);F.quad('jivory',(-1.55,-.125,0),(3.1,0,0),(0,0,2.45),res=.10);[F.box('mbase',-1.55,1.55,-.128,-.125,z,z+.006,'y') for z in np.arange(.08,2.44,.08)]
 F.box('redm',-2.0,2.0,-.3,-.1,2.45,2.79,'xXyzZ',res=.12);F.quad('at9lit',(-1.2,-.305,2.48),(2.4,0,0),(0,0,.28),uv=A9['kiosk'],sub=(4,1));solidq(F.p((-2.,-.13,0))[:2],F.p((2.,-.13,0))[:2],0,2.4)
 F=PR.Fr(B,J.p((90.2,-39.6,0))[:2],JD['x'],0.);F.box('white',-.45,.45,-.03,0,.55,1.75,'xXyzZ',res=.1);F.box('redm',-.12,.12,-.07,-.03,1.42,1.62,'xXyzZ')
-F=PR.Fr(B,J.p((90.2,-41.55,0))[:2],JD['x'],0.);F.box('jivory',-.95,.95,-.04,0,0,2.15,'xXyZ',res=.1);F.box('mbase',-.004,.004,-.045,-.04,.05,2.1,'y');[F.box('steel',x-.3,x+.3,-.05,-.04,.25,.75,'xXyzZ') for x in(-.47,.47)];F.box('steel',.06,.10,-.10,-.04,1.0,1.15,'xXyzZ')
+F=PR.Fr(B,J.p((90.2,-41.55,0))[:2],JD['x'],0.);door(F,-.95,.95,0,2.15,'jivory',True);[F.box('steel',x-.3,x+.3,-.05,-.034,.30,.75,'xXyzZ') for x in(-.45,.45)]
 glock(-45.9,-43.7,90.2,'x')
 jw(103,-25.8,'x',0,.8,3.2,1.6,'red','at9lit',sub=(5,3))
 for a,k in((94.6,'menu'),(98.4,'red')):jw(a,-28,'Y',0,.7,3.0,1.7,k,'at9lit',sub=(5,3))
@@ -345,19 +351,18 @@ F=PR.Fr(B,J.p((120.5,-1.9,0))[:2],JD['y'],0.);[F.quad('shutterw',(-4.3+i*2.95,-.
 for (a0,a1,n1) in((97.7,102.3,4.),(105.4,113.1,4.8)):
     J.quad('jtan',(a0,-.3,.006),(a1-a0,0,0),(0,n1+.3,0),res=.14);F=PR.Fr(B,J.p(((a0+a1)/2,n1,0))[:2],JD['y'],0.);w=(a1-a0)/2;F.quad('shutter',(-w+.3,-.02,0),(2*w-.6,0,0),(0,0,2.35),res=.12,uvm=1.92);F.quad('at9lit',(-1.6,-.03,2.4),(3.2,0,0),(0,0,.26),uv=A9['kiosk'],sub=(4,1))
     for f,a in(('X',a0),('x',a1)):jw(a,1.8,f,0,.6,2.2,1.7,'a5' if f=='X' else 'a4','at9lit',sub=(4,3))
-F=PR.Fr(B,J.p((91.2,6,0))[:2],JD['y'],0.);F.box('doorg',-.6,.6,-.03,0,0,2.1,'xXyZ')
+F=PR.Fr(B,J.p((91.2,6,0))[:2],JD['y'],0.);door(F,-.6,.6,0,2.1)
 # ---------- 점자블록
+JTS=[]                                                                       # 선만 모으고, 놓는 일은 마지막에 polish.py의 lay가 한다
 def jtac(P):
-    for (a,n),(b,m) in zip(P,P[1:]):
-        p,q=J.p((a,n,0))[:2],J.p((b,m,0))[:2];L=np.hypot(*(q-p));d=(q-p)/L;e=np.array([-d[1],d[0]])
-        for i in range(int(L/.3)):
-            c=p+d*(.15+i*.3)
-            if not FREE.buffer(-.18).contains(Point(c)):continue
-            B.box('tactile2',(*c,0),d*.148,e*.148,.004,uvm=.6)
-            for j in range(4):
-                o=c+e*(-.1125+.075*j);w=.0085;B.quad('tactile2',(*(o-d*.135-e*w),.009),(*(d*.27),0),(*(e*2*w),0),uvm=.6);B.quad('tactile2',(*(o-d*.135-e*(w+.006)),.004),(*(d*.27),0),(*(e*.006),.005),uvm=.6);B.quad('tactile2',(*(o-d*.135+e*w),.009),(*(d*.27),0),(*(e*.006),-.005),uvm=.6)
+    for p,q in zip(P,P[1:]):JTS.append((J.p((*p,0))[:2],J.p((*q,0))[:2],1,FREE))
+def jlay():
+    G=unary_union(list({id(s[3]):s[3] for s in JTS}.values())).buffer(.05).buffer(-.23)
+    def st(c,d,e,h):
+        B.box('tactile2',(*c,0),d*h,e*.148,.004,uvm=.6);w=.0085;l=h-.013
+        for j in range(4):o=c+e*(-.1125+.075*j);B.quad('tactile2',(*(o-d*l-e*w),.009),(*(d*2*l),0),(*(e*2*w),0),uvm=.6);B.quad('tactile2',(*(o-d*l-e*(w+.006)),.004),(*(d*2*l),0),(*(e*.006),.005),uvm=.6);B.quad('tactile2',(*(o-d*l+e*w),.009),(*(d*2*l),0),(*(e*.006),-.005),uvm=.6)
+    print('JR 점자블록이 만나는 곳',lay([s[:3] for s in JTS],st,lambda c,d,e,h:B.box('bdots',(*c,0),d*(h-.002),e*(h-.002),.008,uvm=.3),lambda c:G.contains(Point(c))))
 jtac([(9.,-13.4),(82.,-10.35)]) if 0 else jtac([(9.,-13.6),(46.,-13.6),(56.,-10.4),(69.6,-10.4),(82.,-10.4),(82.,-5.6),(90.6,-4.35),(97.6,-4.4),(106.4,-4.5),(113.2,-4.6)]);jtac([(12.9,-.6),(13.5,-13.6),(13.7,-18.3)]);jtac([(69.6,-10.4),(69.8,-45.)]);jtac([(40.7,-13.6),(40.7,-27)]);jtac([(31.1,-13.6),(31.1,-27)]);jtac([(106.4,-4.5),(106.6,4.2)])
-for a,n in((13.5,-13.6),(82,-10.4),(82,-5.6),(69.6,-10.4),(106.4,-4.5),(40.7,-13.6),(31.1,-13.6)):J.box('bdots',a-.3,a+.3,n-.3,n+.3,.0,.011,'xXyYZ',uvm=.3)
 OUT3=np.array(FO.exterior.coords);SOLID3+=[np.array(r.coords) for r in FO.interiors]
 EXTRA.append(np.array(MASS['booth'].exterior.coords))
 print('JR 북쪽 통로 넓이',round(FREE.area),'구역',len(ZN),'걷는 곳 조각',len(polys(REG.difference(MU))))

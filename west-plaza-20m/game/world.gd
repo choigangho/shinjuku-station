@@ -122,7 +122,16 @@ func setup(size:Vector2i,exposure:=1.28)->void:
 	for n in zl:                                          # 따로 만들어 합친 구역들
 		var zi:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json"%n)); parts.append(zi)
 		_load(zi,_bytes(n),3,exposure)
+	if FileAccess.file_exists("res://data/temp_walls.json"):          # 아직 없는 구역으로 트인 곳을 막는 가림막. 그 구역을 합칠 때 줄을 지운다
+		for w in JSON.parse_string(FileAccess.get_file_as_string("res://data/temp_walls.json")): _temp_wall(w)
+func _temp_wall(w:Dictionary)->void:                          # a, b: 지도 좌표 두 점, z: [바닥, 위끝]
+	var p := Vector3(w.a[0]+120.0,w.z[0],200.0-w.a[1]); var q := Vector3(w.b[0]+120.0,w.z[0],200.0-w.b[1]); var d := q-p; var h:float=w.z[1]-w.z[0]
+	var mi := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size=Vector3(d.length()+0.1,h,0.06); mi.mesh=bm; mi.layers=L_MAIN<<(PART_SHIFT*4)      # 거울에는 비치지 않는다
+	var m := StandardMaterial3D.new(); m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color=Color(0.40,0.40,0.39); mi.material_override=m; mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.transform=Transform3D(Basis(Vector3.UP,atan2(-d.z,d.x)),(p+q)/2.0+Vector3(0,h/2.0,0)); add_child(mi)
+	var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size=bm.size; cs.shape=bs; sb.add_child(cs); mi.add_child(sb)
 func _load(inf:Dictionary,b:PackedByteArray,part:int,exposure:float)->void:
+	var phys_only := OS.get_environment("PHYS_ONLY")!=""        # 보행 검사용: 화면에 그리는 모형은 빼고 충돌면만(메모리와 시간을 아낌)
 	var cut := func(a): return b.slice(int(a[0]),int(a[0])+int(a[1]))
 	var lm:Texture2D = ImageTexture.create_from_image(Image.create_from_data(int(inf.lightmap.w),int(inf.lightmap.h),false,Image.FORMAT_RGBAH,cut.call(inf.lightmap.d)))
 	var ei := Image.create_from_data(int(inf.env.w),int(inf.env.h),false,Image.FORMAT_RGBAH,cut.call(inf.env.d)); ei.generate_mipmaps()
@@ -137,6 +146,7 @@ func _load(inf:Dictionary,b:PackedByteArray,part:int,exposure:float)->void:
 	var zn = inf.get("zone"); var zrec := {}
 	if zn!=null: zrec={inf=inf,zone=zn,nodes=[],floors=[],ceils=[],poly=PackedVector2Array(inf.outline.map(func(v): return Vector2(v[0],v[1])))}; zone_parts.append(zrec)
 	for s in inf.surfaces:
+		if phys_only: tri_total+=int(s.i[1])/12; continue
 		var a := []; a.resize(Mesh.ARRAY_MAX)
 		a[Mesh.ARRAY_VERTEX]=cut.call(s.v).to_vector3_array(); a[Mesh.ARRAY_NORMAL]=cut.call(s.nm).to_vector3_array()
 		a[Mesh.ARRAY_TEX_UV]=cut.call(s.uv).to_vector2_array(); a[Mesh.ARRAY_TEX_UV2]=cut.call(s.uv2).to_vector2_array()

@@ -112,7 +112,7 @@ F,L=seg((-60.22,65.3),(-61.55,65.11),True);F.box('j11pil',-L/2,L/2,-.05,0,0,2.55
 # ---------- 긴 광고 벽
 banner((1.9,.13),(10.3,.13),'ban0',.3);banner((20.3,.14),(27.3,.14),'ban1',.0);banner((35.5,.2),(45.1,.15),'ban0',.1)
 banner((4.7,8.82),(14.2,8.36),'ban1',.1);banner((22.2,7.99),(31.0,7.70),'ban0',.0);banner((32.2,7.68),(44.6,7.38),'ban1',.4)
-F,L=seg((14.3,8.35),(15.7,8.29));F.box('jdoor',-.45,.45,-.025,0,0,2.1,'xXyZ',res=.12)
+F,L=seg((14.3,8.35),(15.7,8.29));door(F,-.45,.45,0,2.1)
 # ---------- 13·14번 앞의 높은 칸: 강철 보, 형광등, 표지 띠
 for a in(21.2,22.15):J.box('msteel',a-.13,a+.13,-.3,8.1,HL-.10,HL,'xXz',res=.12)
 V=[J.p((20.6,-.3,HL)),J.p((20.6,8.1,HL)),J.p((19.5,8.1,HL+.75)),J.p((19.5,-.3,HL+.75))];face('msteel',V,6,3,J.d((-.55,0,-.83)))
@@ -207,7 +207,6 @@ wk=lambda *P:[tuple(kn(*p)) for p in P]
 jtac([(-1.0,1.35),(52.6,1.35)]);jtac(wk((-59.2,68.4),(-59.6,72.6),(-60.0,88.6)));jtac(wk((-59.6,73.4),(-69.2,73.9)));jtac(wk((-59.2,68.4),(-56.,69.)))
 for k,v in ST11.items():p=kn(*SF11[k].p((0 if k!='D' else -.6,1.3,0))[:2]);jtac([tuple(p),(p[0]+(1.35-p[1])*-.3,1.35)]) if k!='D' else jtac(wk((-58.4,66.4),(-59.2,68.4)))
 jtac([(15.9,7.1),(21.4,7.05)])
-for x,y in((-59.6,73.4),):a,n=kn(x,y);J.box('bdots',a-.3,a+.3,n-.3,n+.3,.0,.011,'xXyYZ',uvm=.3)
 # ---------- 마무리: 세 구역을 한 외곽으로
 UO=max(polys(unary_union([UO10.buffer(.03,join_style=2),FREE.buffer(.03,join_style=2)]).buffer(-.03,join_style=2)),key=lambda q:q.area);FO11=FO;FO=orient(UO);X1=X1S
 OUT3=np.array(FO.exterior.coords);SOLID3=[s for s in SOLID3 if not any(np.array_equal(s,r) for r in RG10)]+[np.array(r.coords) for r in FO.interiors]+EXTRA11

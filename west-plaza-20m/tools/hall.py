@@ -158,7 +158,7 @@ ds=(MS1-MS0)/np.hypot(*(MS1-MS0));machines(MS0+ds*1.7,MS1-ds*.2,(-1,0),[0,0,2,2,
 def brick(a,b,front,z1=ZI):return fascia('brick',a,b,0,z1,front,.10,th=.012)
 def bquad(a,b,front,z1):                                     # 벽돌 무늬 크기(1.6m에 20장)를 맞춘 면
     a,b=np.array(a,float),np.array(b,float);L=np.hypot(*(b-a));n_=np.array([(b-a)[1],-(b-a)[0]])/L;n_=n_ if n_@np.array(front,float)>0 else -n_;F=PR.Fr(B,(a+b)/2+n_*.012,n_);F.quad('brick',(-L/2,0,0),(L,0,0),(0,0,z1),res=.10,uvm=2.4);return F,L
-F,L=bquad((-78.2,201.6),(-72.1,200.4),(0,-1),ZI);F.box('doorg',-.6,.5,-.02,0,.02,2.1,'xXyZ');F.box('steel',.32,.42,-.08,-.02,.95,1.1);F.box('steel',-2.4,-1.3,-.04,0,1.2,2.0,'xXyZz');F.quad('at2',(-2.36,-.044,1.24),(1.02,0,0),(0,0,.72),uv=A2['notice'],sub=(3,2))
+F,L=bquad((-78.2,201.6),(-72.1,200.4),(0,-1),ZI);door(F,-.6,.5,.0,2.12,'doorg');F.box('steel',-2.4,-1.3,-.04,0,1.2,2.0,'xXyZz');F.quad('at2',(-2.36,-.044,1.24),(1.02,0,0),(0,0,.72),uv=A2['notice'],sub=(3,2))
 for k,nm in enumerate(('a2','a3')):F.box('blackm',1.1+k*.95,1.98+k*.95,-.06,0,.5,2.1,'xXyZz');F.quad('at3lit',(1.14+k*.95,-.064,.55),(.80,0,0),(0,0,1.5),uv=(A3[nm][0]+.02,A3[nm][1],A3[nm][0]+.105,A3[nm][3]),sub=(2,4))
 bquad((-78.4,203.9),(-78.2,201.6),(-1,0),ZI);bquad(MN0,(-78.4,203.9),(0,1),ZI)
 bquad(MS0,MS0+ds*1.6,(-1,0),ZI);F,L=bquad(MS0,(-79.3,179.0),(0,1),ZI)

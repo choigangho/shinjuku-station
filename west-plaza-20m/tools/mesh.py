@@ -6,7 +6,7 @@ class Builder:
     def __init__(s):
         s.v=defaultdict(list);s.n=defaultdict(list);s.uv=defaultdict(list);s.lm=defaultdict(list);s.f=defaultdict(list)
         s.cnt=defaultdict(int); s.charts=[]   # 차트: (x,y,w,h, P(h,w,3), N(h,w,3))
-        s.part=0;s.sys=[0,0,0];s.shelves=[[],[],[]]; s.col=[]   # part: 어느 파일·라이트맵에 넣을지(0 기본, 1 게이오 승강장, 2 JR 북쪽 통로). col: 충돌용 삼각형
+        s.part=0;s.sys=[0,0,0];s.shelves=[[],[],[]];s.walls=[]; s.col=[]   # part: 어느 파일·라이트맵에 넣을지(0 기본, 1 게이오 승강장, 2 JR 북쪽 통로). col: 충돌용 삼각형
     @property
     def sy(s):return s.sys[0]
     def chart(s,P,N):
@@ -41,6 +41,7 @@ class Builder:
         """법선은 du x dv. res가 있으면 라이트맵, 없으면 정점 조명. uv=(u0,v0,u1,v1)이면 그림 붙이기."""
         o,du,dv=(np.asarray(k,float) for k in (o,du,dv)); n=np.cross(du,dv);n/=np.linalg.norm(n)
         lu,lv=np.linalg.norm(du),np.linalg.norm(dv)
+        if res is not None and abs(n[2])<.02 and max(abs(du[2]),abs(dv[2]))>.85:s.walls.append((s.part,mat,o,du,dv))      # 큰 세로 면을 적어 두었다가 polish.py가 이음매를 넣는다
         nu,nv=sub or (1,1)
         a,b=np.meshgrid(np.linspace(0,1,nu+1),np.linspace(0,1,nv+1));a=a.ravel();b=b.ravel()
         V=o+a[:,None]*du+b[:,None]*dv

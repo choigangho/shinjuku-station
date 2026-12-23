@@ -144,15 +144,16 @@ F.box('panelw',-L/2,L/2,-.50,0,zt+2.02,zt+3.95,'xXyzZ',res=.12);F.quad('at5lit',
 for k in range(9):
     x=-L/2+3.4+k*1.18;PP.place(B,('odq_ticket_blue','odq_ticket_white','odq_ticket_blue2')[k%3],*F.p((x,-.012,0))[:2],PP.facing(*KE),KZ);p=F.p((x,-.7,0));LAMPS.append((p[0],p[1],KZ+1.98,2)) if k%2==0 else 0
 for x in np.arange(-L/2+1,L/2,1.8):p=F.p((x,-.85,0));LAMPS.append((p[0],p[1],KZ+3.92,2))
-F.box('doorg',-L/2+.9,-L/2+2.0,-.03,0,zt,zt+1.95,'xXyZ')
+door(F,-L/2+.9,-L/2+2.0,zt,1.98)
 pl('rack_mag',F.p((-L/2+.35,-.05,0))[:2],KE,KZ)
 F,L=fascia('darkrib',(-146.28,75.5),(-145.05,69.65),KZ,KC2,KE,.12,th=.03) if 0 else fascia('darkrib',(-145.62,74.85),(-145.02,69.75),KZ,KC2,KE,.12,th=.03)
 F.box('panelw',-1.9,-.9,-.05,0,zt+.8,zt+2.0,'xXyzZ');F.quad('at7',(-1.85,-.055,zt+.85),(.9,0,0),(0,0,1.1),uv=A7['note'],sub=(2,2))
 for u,t in((-9.7,-26.4),):plant(u-.3,t,'panelw',1.4)
-F,L=fascia('panelw',(-153.6,74.8),(-146.4,75.45),KZ,ZL,KN_,.12,th=.03);F.box('doorg',-.2,.75,-.03,0,zt,zt+2.1,'xXyZ');F.quad('at7',(-.45+1.6,-.02,zt+1.4),(.5,0,0),(0,0,.36),uv=A7['note']);F.box('panelw',1.5,3.4,-.5,0,zt,zt+1.35,'xXyZ',res=.12,collide=True)
+F,L=fascia('panelw',(-153.6,74.8),(-146.4,75.45),KZ,ZL,KN_,.12,th=.03);door(F,-.2,.75,zt,2.1);F.quad('at7',(-.45+1.6,-.02,zt+1.4),(.5,0,0),(0,0,.36),uv=A7['note']);F.box('panelw',1.5,3.4,-.5,0,zt,zt+1.35,'xXyZ',res=.12,collide=True);cab(F,1.5,3.4,-.5,zt,1.35)
 def blank(a,b,front,mat='shutterw',z1=2.6):
     F,L=fascia('panelw',a,b,KZ,ZL,front,.14,th=.03);F.quad(mat,(-L/2+.15,-.02,KZ),(L-.3,0,0),(0,0,z1),res=.14,uvm=1.92);return F,L
-blank((-149.55,47.6),(-149.15,42.1),KE);F,L=fascia('panelw',(-137.4,43.45),(-127.9,44.5),KZ,ZL,KN_,.12,th=.03)
+fascia('panelw',(-149.55,47.6),(-149.15,42.1),ZL,3.60,-KE,.14);                                # 서쪽 끝: 게이오몰 구역(천장 3.60)으로 이어지고 낮은 천장의 턱만 남김
+F,L=fascia('panelw',(-137.4,43.45),(-127.9,44.5),KZ,ZL,KN_,.12,th=.03)
 for x in(-2.6,.4):F.box('steel',x-.75,x+.75,-.05,0,zt,zt+2.25,'xXyZ');F.box('msteel',x-.62,x-.01,-.058,-.05,zt,zt+2.12,'y');F.box('msteel',x+.01,x+.62,-.058,-.05,zt,zt+2.12,'y')      # 승강기 문(사진)
 F.quad('at7lit',(2.2,-.03,zt+.9),(1.7,0,0),(0,0,.62),uv=A7['wb'],sub=(3,2))
 F,L=fascia('panelw',(-128.25,48.85),(-123.45,49.35),KZ,KC2,KN_,.12,th=.03);F.box('steel',-L/2+.3,L/2-.3,-.05,0,zt,zt+2.5,'xXyZ');F.quad('shutterw',(-L/2+.4,-.055,zt),(L-.8,0,0),(0,0,2.4),res=.12,uvm=1.92);F.quad('at5lit',(-1.6,-.06,zt+2.6),(3.2,0,0),(0,0,.36),uv=A5['up'],sub=(6,1))
@@ -182,10 +183,10 @@ for zz in(1.95,2.12):F.box('tube',-L/2+.1,L/2-.1,-.36,-.30,KZ+zz,KZ+zz+.05,'xXyY
 for x in np.arange(-L/2+.6,L/2,1.3):p=F.p((x,-.6,0));LAMPS.append((p[0],p[1],KZ+1.93,2))
 F,L=eface(77.2,83.4);F.box('stone',-L/2+.2,L/2-1.6,-.62,0,KZ+.70,KZ+.82,'xXyzZ',res=.12,collide=True);F.box('panelw',-L/2+.2,L/2-1.6,-.50,0,KZ,KZ+.70,'xXy',res=.12)
 for k in range(3):x=-L/2+.95+k*1.28;PP.place(B,('odq_ticket_blue','odq_ticket_blue2','odq_ticket_white')[k],*F.p((x,-.10,0))[:2],PP.facing(*-KE),KZ+.08);F.quad('at7lit',(x-.58,-.02,KZ+1.86),(1.16,0,0),(0,0,.60),uv=A7['sale'],sub=(3,2))
-F.box('doorg',L/2-1.35,L/2-.35,-.03,0,KZ,KZ+2.05,'xXyZ')
+door(F,L/2-1.35,L/2-.35,KZ,2.05)
 F,L=eface(73.6,76.9);F.quad('mshut',(-L/2+.2,-.02,KZ),(L-.4,0,0),(0,0,2.2),res=.12,uvm=1.92)
 pl('vending_white',ew(91.0)-KE*.02,-KE,KZ);pl('vending_red',ew(92.3)-KE*.02,-KE,KZ);pl('extinguisher',ew(94.2)-KE*.02,-KE,KZ) if PP.INFO['extinguisher']['kind']!='ceiling' else None
-F,L=eface(95.5,106.2);F.box('doorg',-2.2,-1.1,-.03,0,KZ,KZ+2.05,'xXyZ')
+F,L=eface(95.5,106.2);door(F,-2.2,-1.1,KZ,2.05)
 for x in(-.2,2.2):F.box('steel',x-.06,x+1.96,-.05,0,KZ+.8,KZ+2.12,'xXyzZ');F.quad('at7lit',(x,-.055,KZ+.86),(1.9,0,0),(0,0,1.20),uv=A7['wb' if x>1 else 'wa'],sub=(4,3))
 # ---------- 서쪽 통로: 광고판과 긴 등, 산 이름판과 골판 띠
 WA=np.array([-155.1,88.2]);WB_=np.array([-153.75,75.0])

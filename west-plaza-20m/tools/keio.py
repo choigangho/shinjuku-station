@@ -43,6 +43,7 @@ MOUTH=LineString([PO-PN*3.2,PO+PN*3.2]).buffer(.3)
 for a,b in bwalls(NEWR):
     m=(a+b)/2;M_=Point(m);L=np.hypot(*(b-a))
     if L<.03 or OLDW.distance(M_)<.05 or MOUTH.distance(M_)<.1 or ROADL.distance(M_)<.35 or STW.distance(M_)<.12:continue
+    if max(abs(a[0]+164.2),abs(b[0]+164.2))<.05 or LineString([(-149.6,47.7),(-149.2,42.0)]).distance(M_)<.05:continue      # 광장 남서쪽 끝, 백화점 쪽 홀의 서쪽 끝: 게이오몰 구역의 광장으로 이어짐
     ink=KREG.buffer(.1).contains(M_) and not RAMP.buffer(.12).contains(M_)
     mat='panelw' if ink else('walltile' if a[0]<-140 else 'white')
     k_=max(1,int(L/8))
@@ -96,7 +97,7 @@ def kbox(c,hw,mat,z1,z0=KZ):B.box(mat,(*c,z0),KE*hw,-KS*hw,z1-z0,.12,2.,True);KC
 def kscreen(c):
     """네 면에 화면이 달린 흰 상자를 두른 기둥(사진)"""
     kbox(c,.50,'panelw',KC2 if not LOWK.contains(Point(c)) else KC1);B.box('panelw',(*c,KZ+.12),KE*.74,-KS*.74,1.78,.10,2.,True);B.box('steel',(*c,KZ),KE*.70,-KS*.70,.12);KCOLS[-1]=(c[0],c[1],.74,KZ)
-    for j,f in enumerate((KE,KS,-KE,-KS)):F=PR.Fr(B,c+f*.742,f,KZ);F.box('blackm',-.48,.48,-.03,0,.28,1.76,'xXyZz');F.quad('gloss2',(-.44,-.032,.32),(.88,0,0),(0,0,1.40),sub=(3,4)) if (j+int(c[1]))%3==0 else F.quad('at5lit',(-.44,-.032,.38),(.88,0,0),(0,0,1.26),uv=A5[f's{(j+int(c[1]))%4}'],sub=(3,4))
+    for j,f in enumerate((KE,KS,-KE,-KS)):F=PR.Fr(B,c+f*.742,f,KZ);F.box('blackm',-.48,.48,-.03,0,.28,1.76,'xXyZz');(F.quad('gloss2',(-.44,-.032,.32),(.88,0,0),(0,0,1.40),sub=(3,4)),[F.box('msteel',*q,'xXyzZ') for q in((-.48,-.45,-.045,-.03,.28,1.76),(.45,.48,-.045,-.03,.28,1.76),(-.45,.45,-.045,-.03,.28,.31),(-.45,.45,-.045,-.03,1.73,1.76))],pdisc(F,'redm',.40,.335,.005,-.034,8)) if (j+int(c[1]))%3==0 else F.quad('at5lit',(-.44,-.032,.38),(.88,0,0),(0,0,1.26),uv=A5[f's{(j+int(c[1]))%4}'],sub=(3,4))
 HALLP=[np.array(p) for p in((-139.25,132.52),(-138.55,125.68),(-137.85,118.82),(-137.13,111.96))]
 for c in HALLP:kscreen(c)
 kbox(np.array([-139.94,139.42]),.52,'plaster',KC1);kbox(np.array([-139.82,138.62]),.50,'panelw',KC1);PL_E=[np.array([-127.88,119.86]),np.array([-127.20,112.97])]
@@ -174,21 +175,23 @@ def kglass(a,b,z0=KZ,h=1.12):
 # (구멍과 안쪽 벽은 kpaid.py)
 F=PR.Fr(B,(-148.6,102.3),KS,KZ)
 # ---------- 점자블록(게이오 쪽): 위치는 실내지도, 개찰구 안은 사진
-def ktac(a,b,w=1):
-    a,b=np.array(a,float),np.array(b,float);L=np.hypot(*(b-a));d=(b-a)/L;m=np.array([-d[1],d[0]])
-    for i in range(int(L/.3)):
-        for j in range(w):
-            c=a+d*(.15+i*.3)+m*(j-(w-1)/2)*.3
-            if not KFLOOR.buffer(-.1).contains(Point(c)) or WU.contains(Point(c)) or any(np.hypot(*(c-p[:2]))<p[2]*.9 for p in KCOLS):continue
-            B.box('ktac',(*c,KZ),d*.148,m*.148,.004,uvm=.6)
-            for q in range(4):o=c+m*(-.1125+.075*q);B.quad('ktac',(*(o-d*.135-m*.012),KZ+.0085),(*(d*.27),0),(*(m*.024),0),uvm=.6)
+KTS=[]                                                                       # 선만 모으고, 놓는 일은 kpaid.py 뒤에 polish.py의 lay가 한다
+def ktac(a,b,w=1):KTS.append((np.array(a,float),np.array(b,float),w))
+def klay():
+    G=KFLOOR.buffer(-.1).difference(WU);SQ=[(np.array(p[:2]),p[2]+.14) for p in KCOLS if abs(p[3]-KZ)<.1]
+    ok=lambda c:G.contains(Point(c)) and not any(abs((c-p)@KE)<r and abs((c-p)@KS)<r for p,r in SQ)      # 기둥은 네모로 비켜 간다
+    def st(c,d,m,h):
+        B.box('ktac',(*c,KZ),d*h,m*.148,.004,uvm=.6)
+        for q in range(4):o=c+m*(-.1125+.075*q);l=h-.013;B.quad('ktac',(*(o-d*l-m*.012),KZ+.0085),(*(d*2*l),0),(*(m*.024),0),uvm=.6)
+    print('게이오 점자블록이 만나는 곳',lay(KTS,st,lambda c,d,m,h:B.box('bdots',(*c,KZ),d*(h-.002),m*(h-.002),.008,uvm=.3),ok))
 for p in tw:
     for a,b in zip(p,p[1:]):
         L=LineString([a,b]).intersection(KFLOOR)
         for l in getattr(L,'geoms',[L]):
             if not l.is_empty and l.length>.35:ktac(l.coords[0],l.coords[-1])
-g_=u1+m*1.0;ktac(u1+e*.4+m*.75,u2-e*.3+m*.75,2);ktac((-129.4+-.9,127.7),(-130.9-.4,132.2),2)
-ktac(ku(-17,-.75),ku(12.5,-.75));ktac(ku(.95,5.2),ku(2.1,-.6));ktac(ku(2.9,-.9),ku(2.9,-2.2));ktac(ku(-2.1,-.9),ku(-2.1,-2.2));ktac((-138.6,97.0),(-136.8,97.2),2);ktac((-134.8,97.4),(-133.0,97.6),2)
+g_=u1+m*1.0;R_=[(.4,.75),(5.5,.75),(5.5,2.2),(9.2,2.2),(9.2,.75),(np.hypot(*(u2-u1))-.3,.75)];[ktac(u1+e*p[0]+m*p[1],u1+e*q[0]+m*q[1],2) for p,q in zip(R_,R_[1:])]      # 네모 기둥 둘을 벽 쪽으로 비켜 감(사진)
+ktac((-129.4+-.9,127.7),(-130.9-.4,132.2),2)
+ktac(ku(-17,-.75),ku(12.5,-.75));ktac(ku(.95,5.2),ku(2.9,-.6));ktac(ku(2.9,-.9),ku(2.9,-2.2));ktac(ku(-2.1,-.9),ku(-2.1,-2.2));ktac((-138.6,97.0),(-136.8,97.2),2);ktac((-134.8,97.4),(-133.0,97.6),2)
 # ---------- 매달린 안내와 광장 쪽 소품
 F=PR.Fr(B,(-137.6,144.2),-_n,0);F.box('blackm',-3.3,3.3,-.06,.06,2.30,2.72,'xXyYzZ')
 for Q in(F,PR.Fr(B,F.p((0,.0,0))[:2],_n,0)):Q.quad('at5lit',(-3.2,-.064,2.33),(2.2,0,0),(0,0,.36),uv=A5['yel'],sub=(4,1));Q.quad('at5lit',(.4,-.064,2.33),(2.2,0,0),(0,0,.36),uv=A5['yel2'],sub=(4,1))

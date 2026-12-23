@@ -19,6 +19,7 @@ for a,b in bwalls(MFLOOR):
     M_=Point((a+b)/2);L=np.hypot(*(b-a))
     if L<.03 or STL.distance(M_)<.15:continue
     MW.append((b,a));k_=max(1,int(L/9))
+    if abs(M_.x+50)<.1 and L>12:continue                                          # 동쪽 끝(x -50): 마루노우치선 구역의 동서 통로로 이어짐
     for i in range(k_):p,q=b+(a-b)*i/k_,b+(a-b)*(i+1)/k_;mwallq('mwall',p,q)
 MWL=[LineString(w) for w in MW]
 def wfr(x,y,off=.0):
@@ -75,7 +76,7 @@ def mlight(p,q,w=.30):
 at=lambda u,t:MO+ME*u+MS*t
 ew=lambda u,t:np.array([-92.0,279.0])+MD*u+MN*t
 mlight(at(-1.6,1.6),at(-1.6,38.));mlight(at(1.7,22.),at(1.7,38.));mlight(at(8.1,1.6),at(8.1,37.));mlight(at(15.6,1.2),at(15.6,38.));mlight(at(1.6,1.6) if 0 else at(3.5,1.7),at(13.0,1.7));mlight(at(4.4,24.5),at(14.,24.5));mlight(at(10.2,30.),at(17.2,30.))
-for a,b in(((-30,10.9),(-4.,10.9)),((-.5,11.3),(30,11.3)),((-30,6.6),(-4.5,6.6)),((-30,1.),(-9.,1.)),((-3.2,13.8),(-3.2,19.5)),((3.,1.4),(19.,1.4)),((3.,6.6),(15.5,6.6)),((-3.6,-6.),(-3.6,8.5)),((-30,-5.2),(-7.,-5.2)),((20.,-4.2),(41.,-4.2)),((7.5,-2.6),(17.,-2.6)),((-2.,-5.4),(19.,-5.4)),((-3.,-12.),(17.,-12.))):mlight(ew(*a),ew(*b))
+for a,b in(((-30,10.9),(-4.,10.9)),((-.5,11.3),(30,11.3)),((-30,6.6),(-4.5,6.6)),((-30,1.),(-9.,1.)),((-3.2,13.8),(-3.2,19.5)),((3.,1.4),(19.,1.4)),((3.,6.6),(15.5,6.6)),((-3.6,-6.),(-3.6,8.5)),((-30,-5.2),(-7.,-5.2)),((20.,-4.2),(41.,-4.2)),((7.5,-2.6),(17.,-2.6)),((-2.,-5.4),(19.,-5.4)),((-3.,-12.),(17.,-12.)),((22.,3.0),(41.5,3.0)),((24.,8.2),(41.5,8.2))):mlight(ew(*a),ew(*b))
 # ---------- 기둥: 흰 판으로 감싼 네모 기둥, 둥근 기둥
 def mpil(c,hx,hy,ax,sq=True):
     c=np.array(c,float);ay=np.array([-ax[1],ax[0]]);cs=[c-ax*hx-ay*hy,c+ax*hx-ay*hy,c+ax*hx+ay*hy,c-ax*hx+ay*hy]
@@ -96,7 +97,7 @@ def onp(k,f,x,z,w,h,uv,lit=True,fr='steel'):
     F.quad('at6lit' if lit else 'at6',(x-w/2,-.038 if fr else -.004,z),(w,0,0),(0,0,h),uv=A6[uv],sub=(3,3));return F
 onp(0,2,-.35,.75,.62,.86,'p1',0);onp(0,2,.4,.75,.62,.86,'p2',0);onp(0,3,.55,.72,.62,.95,'p3',0);onp(0,3,0,2.18,1.7,.40,'purp');onp(0,1,0,.62,1.5,.95,'wide');onp(0,0,0,2.18,1.7,.40,'navy2')
 for k in(1,2,3):onp(k,3,0,2.02,1.35,.42,'east',0,None);onp(k,1,-.35,.8,.7,1.0,f'p{k}',0);onp(k,0,0,.8,.7,1.0,f'p{(k+1)%4}',0);onp(k,2,0,.75,1.3,.72,'wide')
-c,hx,hy,ax=MP[2];F=PR.Fr(B,c-MN*(hy+.004),-MN,MZ);F.box('msteel',-.38,.42,-.05,0,.02,1.38,'xXyZ',res=.1);F.lathe if 0 else None;F.quad('redm',(-.22,-.054,1.14),(.14,0,0),(0,0,.14));F.quad('redm',(0,-.054,1.17),(.08,0,0),(0,0,.08));F.box('blackm',-.38,.42,-.052,-.05,1.06,1.07,'y')
+c,hx,hy,ax=MP[2];F=PR.Fr(B,c-MN*(hy+.004),-MN,MZ);fbox(F,.02)
 # ---------- 가게: 덧문 내린 앞면, 주황 띠와 간판(이름은 모두 지어냄)
 def mshop(x,y,w,sg,mat='mshut',band=True,x0=0.,z1=2.12):
     F,n=wfr(x,y);F.quad(mat,(x0-w/2,-.02,0),(w,0,0),(0,0,z1),res=.12,uvm=1.92 if 'shut' in mat else 1.6)
@@ -120,13 +121,13 @@ def mp(name,x,y,o=.02):F,n=wfr(x,y);pl(name,F.p((0,-o,0))[:2],n,MZ)
 mp('vending_white',-78.6,238.6);mp('vending_red',-78.4,239.8);mshop(-77.1,245.7,2.9,None,'shutterw',False);F,n=wfr(-77.1,245.7);F.quad('at6lit',(-1.3,-.07,2.2),(2.6,0,0),(0,0,.42),uv=A6['purp'],sub=(5,2))
 F,n=wfr(-77.75,242.0);F.box('orange',-.45,.45,-.05,0,0,2.1,'xXyZ');F.quad('at6lit',(-.38,-.054,.35),(.76,0,0),(0,0,1.6),uv=A6['eat'],sub=(3,4))
 for y in(251.2,253.6,255.6):                                                              # 승강기 문 세 짝
-    F,n=wfr(-74.7+(y-253.6)*.19,y);F.box('msteel',-.62,.62,-.05,0,0,2.2,'xXyZ',res=.1);F.box('doorg',-.5,.5,-.056,-.05,0,2.1,'y');F.box('blackm',-.004,.004,-.058,-.056,0,2.1,'y');F.box('steel',.72,.86,-.02,0,.95,1.35,'xXyzZ')
+    F,n=wfr(-74.7+(y-253.6)*.19,y);F.box('msteel',-.62,.62,-.05,0,0,2.2,'xXyZ',res=.1);lift(F,1.0,2.1,-.05);F.box('steel',.72,.86,-.02,0,.95,1.35,'xXyzZ')
 for y,s in((259.5,None),(263.2,'s4'),(267.2,'s1'),(270.7,None)):mshop(-74.2+(y-262)*.195,y,3.3,s,'shutterw',False)
 # 서쪽 벽: 찻집, 닫힌 출입구, 관광 안내판, 발매기
 mshop(-100.6,236.6,4.4,'s4','mshut',False);F,n=wfr(-99.3,243.2);F.quad('shutterw',(-1.4,-.02,0),(2.8,0,0),(0,0,2.3),res=.12,uvm=1.92);F,n=wfr(-99.2,247.0);F.quad('shutterw',(-2.4,-.02,0),(4.8,0,0),(0,0,2.3),res=.12,uvm=1.92)
 for s in(-.8,1.5):F.box('msteel',s-.45,s+.45,-.04,-.02,0,2.05,'xXyZ',res=.1)
 F,n=wfr(-99.0,247.0);F.quad('at6lit',(-1.4,-.05,2.34),(2.8,0,0),(0,0,.34),uv=A6['yA'],sub=(5,1))
-F,n=wfr(-96.95,254.3);F.box('msteel',-.6,.6,-.05,0,0,2.2,'xXyZ',res=.1);F.box('doorg',-.45,.45,-.056,-.05,.05,2.08,'y')
+F,n=wfr(-96.95,254.3);F.box('msteel',-.6,.6,-.05,0,0,2.2,'xXyZ',res=.1);door(PR.Fr(B,F.p((0,-.05,0))[:2],n,MZ),-.5,.5,.02,2.12)
 F,n=wfr(-96.0,258.8);F.box('redm',-2.85,2.85,-.10,0,.12,2.62,'xXyzZ',res=.12);F.quad('at6lit',(-2.8,-.104,.16),(5.6,0,0),(0,0,2.42),uv=A6['board'],sub=(12,6));F.box('steel',-2.8,.2,-.24,-.10,.86,.90,'xXyzZ')
 for q in(-2.2,-1.4,-.6):pl('rack_mag',F.p((q,-.30,0))[:2],n,MZ) if 0 else None
 F,n=wfr(-94.55,266.5);F.box('bluem',-3.1,3.1,-.03,0,.0,2.1,'xXy',res=.12);F.box('panelw',-3.1,3.1,-.42,0,.0,.74,'xXyZ',res=.12,collide=True);F.quad('at6lit',(-3.0,-.30,2.0),(6.0,0,0),(0,.16,.60),uv=A6['fare'],sub=(12,2));F.box('white',-3.1,3.1,-.46,0,2.60,MH,'xXyz',res=.14);F.box('tube',-3.0,3.0,-.40,-.35,2.56,2.59,'xXyYz')
@@ -171,18 +172,7 @@ F=PR.Fr(B,(-89.4,285.0),(-.70,.72),MZ);F.box('panelw',-1.2,1.2,0,.7,0,1.04,'xXyY
 for q in(-1.2,1.2):F.box('steel',q-.03,q+.03,.3,.36,1.08,2.3,'xXyY')
 # 개찰구 안: 승강장 계단(막힘), 파란 기계, 포스터
 wc=np.array(WELLM.exterior.coords)[:4];EXTRA.append(wc);r=np.array(orient(WELLM).exterior.coords)
-for a,b in zip(r,r[1:]):
-    if np.hypot(*((a+b)/2-(wc[0]+wc[3])/2))<.2:continue
-    B.quad('mwall',(*b,MZ-3.4),(*(a-b),0),(0,0,3.4+(MH if a[0]>-70 or 1 else 0)),.16,2.6,collide=True)
-F=PR.Fr(B,(wc[0]+wc[3])/2,-MD,MZ);w=np.hypot(*(wc[0]-wc[3]))/2
-for i in range(20):F.quad('mstone',(-w,i*.3,-(i+1)*.165),(2*w,0,0),(0,.3,0),res=.16,uvm=1.2);F.quad('yellowm',(-w,i*.3-.01,-i*.165+.003),(2*w,0,0),(0,.04,0),sub=(8,1))
-F.quad('mfloor',(-w,6.,-3.3),(2*w,0,0),(0,2.6,0),res=.18,uvm=1.6);F.quad('mceil2',(-w,0,MH),(0,8.6,-2.6),(2*w,0,0),res=.16,uvm=1.68)
-B.col.append(np.array([[F.p((-w,.05,-.1)),F.p((w,.05,-.1)),F.p((w,.05,2))],[F.p((-w,.05,-.1)),F.p((w,.05,2)),F.p((-w,.05,2))]]))
-for x in(-w+.07,0,w-.07):
-    for h_,r_ in((.86,.021),(.62,.017)):F.tube('steel',[(x,-.5,h_),(x,0,h_),(x,6.,h_-3.3)],r_)
-    for t in(0,1.5,3.,4.5):F.tube('steel',[(x,t,-.55*t),(x,t,-.55*t+.86)],.017)
-F.quad('at6lit',(-1.6,.9,2.0),(3.2,0,0),(0,0,.36),uv=A6['navy'],sub=(6,1));[LAMPS.append((*F.p((x_,y_,2.3-y_*.33)),1)) for x_ in(-1.2,1.2) for y_ in(1.5,4.,6.5)]
-for x in(-1.2,1.2):F.quad('tube',(x-.05,3.0,MH-.93),(0,1.2,-.363),(.10,0,0),sub=(3,1))
+# 계단과 벽은 마루노우치선 구역(z_marunouchi)이 채운다. 여기는 바닥과 천장의 구멍만 둔다
 for x,y,m_ in((-85.6,283.6,'bluem'),(-84.6,283.75,'bluem'),(-88.6,280.9,'mnavy')):F=PR.Fr(B,(x,y),-MN,MZ);F.box(m_,-.42,.42,0,.6,0,1.75,'xXyYZ',res=.1,collide=True);F.box('gloss2',-.32,.32,-.01,0,.95,1.5,'y');F.box('plastic',-.3,.3,-.012,0,.4,.8,'y')
 # ---------- 개찰구 바깥 북쪽·서쪽 벽
 F,n=wfr(-88.4,292.6);F.box('steel',-1.5,.1,-.05,0,.62,1.92,'xXyzZ');F.quad('at6lit',(-1.47,-.054,.65),(1.54,0,0),(0,0,1.24),uv=A6['wide'],sub=(4,3))
@@ -196,7 +186,6 @@ for x,y,w in((-97.8,282.0,1.5),(-96.0,280.2,2.9),(-99.3,280.0,2.4),(-97.3,278.3,
 F,n=wfr(-97.2,278.1);F.box('plastic',-.55,.55,-.65,0,0,1.95,'xXyZ',res=.1,collide=True);F.quad('at6lit',(-.5,-.655,1.62),(1.0,0,0),(0,0,.24),uv=A6['tix'],sub=(3,1));F.box('gloss2',-.35,.35,-.66,-.65,.95,1.4,'y')
 for k,x in enumerate((-123.4,)):pass
 for y in np.arange(275.,299.,4.6):F,n=wfr(-123.95,y);F.quad('shutterw',(-2.2,-.02,0),(4.4,0,0),(0,0,2.3),res=.14,uvm=1.92) if MFLOOR.buffer(.1).contains(Point(-123.5,y)) else None
-for y in np.arange(278.,293.,4.6):F,n=wfr(-50.05,y);F.quad('shutterw',(-2.2,-.02,0),(4.4,0,0),(0,0,2.3),res=.14,uvm=1.92) if MFLOOR.buffer(.1).contains(Point(-50.5,y)) else None
 for x in(-117.,-112.,-107.5):F,n=wfr(x,271.3);F.box('steel',-1.05,1.05,-.05,0,.7,1.95,'xXyzZ');F.quad('at6lit',(-1.02,-.054,.73),(2.04,0,0),(0,0,1.19),uv=A6['wide'] if int(-x)%2 else A6['mural'],sub=(4,3))
 for k,x in enumerate((-66.5,-62.,-57.5)):
     for y in(276.,293.3):F,n=wfr(x,y);F.box('steel',-.75,.75,-.05,0,.7,1.95,'xXyzZ');F.quad('at6lit',(-.72,-.054,.73),(1.44,0,0),(0,0,1.19),uv=A6['wide'] if (k+int(y))%2 else A6['mural'],sub=(4,3))
