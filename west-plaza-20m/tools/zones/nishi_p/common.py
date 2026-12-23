@@ -92,3 +92,24 @@ def stairs(x0,x1,R0,h0=0.,rise=.1613,mat='zi_step',noseL='yellowm'):
         p=[W.p(q) for q in((x0,a,ha),(x1,a,ha),(x1,b,hb),(x0,b,hb))]
         if b>a+1e-6:B.col.append(np.array([[p[0],p[1],p[2]],[p[0],p[2],p[3]]]))
     return K
+
+# ---------- 지하 1층 통로와 출구 구역이 함께 쓰는 도구
+def fr(a,b):a,b=np.array(a),np.array(b);L=float(np.hypot(*(b-a)));frame(tuple(a),(b-a)/L);return L
+def tr(P):Q=[W.p((*p,0)) for p in P];return Polygon([((q[:2]-C0)@EA,(q[:2]-C0)@NA) for q in Q])
+def ccol(x,P):
+    """경사 옆벽의 충돌면. P는 (y, 바닥 높이)"""
+    for (a,ha),(b,hb) in zip(P,P[1:]):k=[W.p(z) for z in((x,a,ha-.3),(x,b,hb-.3),(x,b,hb+2.4),(x,a,ha+2.4))];B.col.append(np.array([[k[0],k[1],k[2]],[k[0],k[2],k[3]]]))
+def slabs(xa,xb,P,h0=0.):
+    """경사를 1m보다 얇은 판으로 나눠 걷기 검사에 알림"""
+    for (a,ha),(b,hb) in zip(P,P[1:]):
+        if abs(hb-ha)<.01:
+            if b-a>.05:RAISEDZ.append((Z+ha,False,R2(xa,xb,a,b)))
+            continue
+        n=int(np.ceil(abs(hb-ha)/.92));RAISEDZ.extend([(Z+ha+(hb-ha)*(i+1)/n,True,R2(xa,xb,a+(b-a)*i/n,a+(b-a)*(i+1)/n)) for i in range(n)])
+def fine(c):
+    """경사로와 맞닿은 면은 잘게 나눔(벽 밀기 검사가 경사의 높이를 읽지 못함)"""
+    c=[np.array(q[:2],float) for q in c];o=[]
+    for a,b in zip(c,c[1:]):n=int(np.ceil(np.hypot(*(b-a))/.4)) if np.hypot(*(b-a))>.45 and LineString([a,b]).intersects(SLP) else 1;o+=[a+(b-a)*i/n for i in range(n)]
+    return np.array(o+[c[-1]])
+UU=lambda g:unary_union(g).buffer(.02,join_style=2).buffer(-.02,join_style=2)
+TX=lambda P:Polygon([W.p((*p,0))[:2] for p in orient(P).exterior.coords],[[W.p((*p,0))[:2] for p in r.coords] for r in P.interiors])
