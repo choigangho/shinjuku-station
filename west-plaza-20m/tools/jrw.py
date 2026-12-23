@@ -8,7 +8,7 @@ J=PR.Fr(B,(-55.3,68.1),(.3714,-.9285),0.);JK=J                                  
 JDK=lambda:{'x':-J.ex[:2],'X':J.ex[:2],'y':-J.ey[:2],'Y':J.ey[:2]}
 JD=JDK();W2=lambda *P:Polygon(P).buffer(0);kn=lambda x,y:np.array([(x+55.3)*.9285+(y-68.1)*.3714,-(x+55.3)*.3714+(y-68.1)*.9285])
 # 승강장 계단 넷: 발치 가운데(x,y), 반너비, 발치에서 통로까지, 1차 단 수, 표지, 번호(동, 서)
-ST11=dict(D=(-57.85,65.0,2.28,2.6,14,12,'h1516','15','16'),C=(-41.0,71.2,2.40,3.6,14,12,'h1314','13','14'),B=(-24.5,78.9,1.70,2.6,14,12,'h1112','11','12'),A=(-8.25,73.7,1.72,14.0,14,12,'h910','9','10'))
+ST11=dict(D=(-57.85,65.0,2.28,2.6,14,12,'h1516','15','16'),C=(-41.0,71.2,2.40,3.6,14,12,'h1314','13','14'),B=(-24.5,78.9,1.70,2.6,14,12,'h1112','11','12'),A=(-8.93,81.23,1.72,6.4,14,12,'h910','9','10'))
 SF11={k:PR.Fr(B,(x,y),(.0905,-.9959),0.) for k,(x,y,*_) in ST11.items()}
 sbx=lambda k,a0,a1,n0,n1:W2(*[SF11[k].p((a,n,0))[:2] for a,n in((a0,n0),(a1,n0),(a1,n1),(a0,n1))])
 NK={k:sbx(k,-v[2],v[2],0,v[3]) for k,v in ST11.items()}
@@ -26,7 +26,7 @@ zn(unary_union([NK['C'],jb(12.3,20.6,-.4,8.3)]),HB,'jpanel',2.4);zn(jb(15.7,21.6
 zn(W2((-72,60),(-60.4,60),(-60.4,93),(-72,93)),2.55,'jpanel',2.4)
 zn(jb(-1.2,70,10.1,30),HN,'jpanel',2.4);zn(jb(45.6,70,8.7,30),HN,'jpanel',2.4);zn(jb(-20,90,-30,30),HL,'plaster',3.)
 # ---------- 바닥: 크림색 돌판, 계단 앞의 짙은 돌판, 에스컬레이터 앞의 자주색
-DK=unary_union([NK[k] for k in'DCB']+[sbx('A',-2,2,-.1,14.2)]).intersection(FREE);PUR=jb(15.9,21.4,7.75,9.6).intersection(FREE)
+DK=unary_union([NK[k] for k in'DCB']+[sbx('A',-2,2,-.1,6.6)]).intersection(FREE);PUR=jb(15.9,21.4,7.75,9.6).intersection(FREE)
 flat(FREE.difference(DK).difference(PUR),0,True,'j11floor',4.8,.14,True);flat(DK,0,True,'jrdark',4.8,.14,True);flat(PUR,0,True,'jrdark',2.4,.14,True)
 for g,h,mt,um in ZN:flat(g.intersection(FREE),h,False,mt,um,.17)
 # ---------- 벽
@@ -68,19 +68,20 @@ def sign(F,x,z,w,h,k,d=.02):F.quad('at11lit',(x-w/2,-d,z),(w,0,0),(0,0,h),uv=A11
 def bignum(F,x,k,z=.62,h=2.1,d=.02):F.quad('at11',(x-.55,-d,z),(1.1,0,0),(0,0,h),uv=A11['n'+k],sub=(6,8))
 # ---------- 승강장 계단
 for k,(cx,cy,w,Lm,k1,k2,hd,ne_,nw_) in ST11.items():
-    J=SF11[k];JD=JDK();up(-w,w,0,-1,k1,k2,1.4,mat='j11side')
+    J=SF11[k];JD=JDK();up(-w,w,0,-1,k1,k2,1.4,mat='j11side') if k not in 'DCBA' else None      # 네 계단은 모두 승강장 구역(z_jrp15)이 만든다
     r,t=.16,.31;H_=hz(J.p((0,.2,0))[:2]);x0,x1=(-w+.03,w*.33) if k=='D' else(-w*.33,w-.03)
-    for i in range(k1+k2):                                                             # 절반 넘게 노란 디딤판
+    for i in range(k1+k2 if k not in 'DCBA' else 0):                                            # 절반 넘게 노란 디딤판
         y=-(i*t+(1.4-t if i>=k1 else 0));dy=1.4 if i==k1-1 else t;J.quad('yellowm',(x0,y-.05,(i+1)*r+.004),(x1-x0,0,0),(0,-(dy-.10),0)) if 0 else J.quad('yellowm',(x0,y-.06,(i+1)*r+.004),(x1-x0,0,0),(0,.05,0),sub=(2,1));J.quad('yellowm',(x0,y-min(dy,t)+.02,(i+1)*r+.004),(x1-x0,0,0),(0,min(dy,t)-.09,0),sub=(3,1));J.quad('yellowm',(x0,y+.004,i*r+.10),(x1-x0,0,0),(0,0,.055),sub=(3,1))
     P=[(0,0),(k1*t-t,k1*r),(k1*t-t+1.4,k1*r),((k1+k2-1)*t+1.4-t,(k1+k2)*r)]
     for s in(-1,1):                                                                    # 옆벽의 장미색 띠
         for z0,z1 in((.98,1.26),(1.86,2.10)):
-            for (y0,b0),(y1,b1) in zip(P,P[1:]):
+            for (y0,b0),(y1,b1) in zip(P,P[1:]) if k not in 'DCBA' else ():
                 x=s*(w-.012);V=np.array([J.p((x,-y0,b0+z0)),J.p((x,-y1,b1+z0)),J.p((x,-y1,b1+z1)),J.p((x,-y0,b0+z1))]);B.addfix('j11rose',V,np.tile(J.d((-s,0,0)),(4,1)),np.zeros((4,2)),[[0,1,2],[0,2,3],[2,1,0],[3,2,0]])
     xm=w*.33 if k=='D' else -w*.33                                                     # 가운데 난간
-    for z in(.86,.45):B.tube('steel',[J.p((xm,.55,z)),J.p((xm,-.1,z+.05)),J.p((xm,-(k1-1)*t,z+k1*r))],.02,8)
-    for y in(.55,-.1):B.tube('steel',[J.p((xm,y,0)),J.p((xm,y,.88))],.02,8)
-    solidq(J.p((xm,.58,0))[:2],J.p((xm,-.1,0))[:2],0,1.2);solidq(J.p((xm-.03,.58,0))[:2],J.p((xm+.03,.58,0))[:2],0,1.2)
+    if k not in 'DCBA':
+        for z in(.86,.45):B.tube('steel',[J.p((xm,.55,z)),J.p((xm,-.1,z+.05)),J.p((xm,-(k1-1)*t,z+k1*r))],.02,8)
+        for y in(.55,-.1):B.tube('steel',[J.p((xm,y,0)),J.p((xm,y,.88))],.02,8)
+        solidq(J.p((xm,.58,0))[:2],J.p((xm,-.1,0))[:2],0,1.2);solidq(J.p((xm-.03,.58,0))[:2],J.p((xm+.03,.58,0))[:2],0,1.2)
     # 발치의 노란 점자판, 바닥 화살표, 짙은 초록 문틀과 표지
     for a in np.arange(-w+.3,w-.2,.3):
         for n in(.45,.75,1.05):
@@ -89,12 +90,12 @@ for k,(cx,cy,w,Lm,k1,k2,hd,ne_,nw_) in ST11.items():
         c=J.p((a,min(Lm-.45,1.75),.006));q=np.linspace(0,2*np.pi,25)[:-1];V=np.array([c]+[c+J.d((.17*np.cos(u),.17*np.sin(u),0)) for u in q]);B.addfix('white',V,np.tile([0,0,1.],(25,1)),np.zeros((25,2)),[[0,i+1,(i+1)%24+1] for i in range(24)]);J.quad('yellowm',(a-.045,c0:=min(Lm-.45,1.75)-.10,.009),(.09,0,0),(0,.13,0))
     for s_ in(-1,1):                                                                   # 옆벽: 앞쪽은 짙은 문틀, 안쪽은 계단과 같은 크림색과 장미색 띠
         if k=='D' and s_<0:continue                                                    # 16번 쪽은 홀로 트여 있다
-        y1=(1.72 if k=='D' else Lm-.02) if k!='A' else 13.9;yd=.42 if k=='D' else .85;hh=min(H_-.002,2.86);f_='x' if s_>0 else 'X';e_=-1 if s_>0 else 1
+        y1=(1.72 if k=='D' else Lm-.02) if k!='A' else 6.3;yd=.42 if k=='D' else .85;hh=min(H_-.002,2.86);f_='x' if s_>0 else 'X';e_=-1 if s_>0 else 1
         Q=FJ(s_*w,y1-yd/2,f_);Q.box('j11pil',-yd/2,yd/2,-.05,0,0,H_-.002,'xXy',res=.12);Q=FJ(s_*w,(y1-yd)/2,f_);L=(y1-yd)/2;Q.quad('j11side',(-L,-.012,.12),(2*L,0,0),(0,0,H_-.125),res=.12);[Q.quad('j11rose',(-L,-.015,z0),(2*L,0,0),(0,0,z1-z0),res=.12) for z0,z1 in((.98,1.26),(1.86,2.10))]
         if k in'DC':Q=FJ(s_*w,.45,f_);Q.quad('at11',(-.42,-.02,1.05),(.84,0,0),(0,0,1.0),uv=A11['juice'],sub=(2,2))
     if k=='D':P0,P1=J.p((-w-.02,.35,0))[:2],J.p((w+.02,2.25,0))[:2];hl,ht=2.76,3.38                       # 문틀 보는 통로 방향으로 비스듬하다(사진)
     elif k=='C':P0,P1=J.p((-w,.55,0))[:2],J.p((w,1.1,0))[:2];hl,ht=2.98,HB-.002
-    else:y=Lm-.8 if k=='B' else 11.7;P0,P1=J.p((-w,y,0))[:2],J.p((w,y,0))[:2];hl,ht=2.10,H_-.002
+    else:y=Lm-.8 if k=='B' else 4.1;P0,P1=J.p((-w,y,0))[:2],J.p((w,y,0))[:2];hl,ht=2.10,H_-.002
     e=P1-P0;L=np.hypot(*e);Q=PR.Fr(B,(P0+P1)/2,np.array([-e[1],e[0]])/L,0.);Q.box('j11pil',-L/2,L/2,-.30,.30,hl,ht,'xXyYzZ',res=.12);Q.quad('at11lit',(-L/2+.12,-.306,hl+.06),(L-.24,0,0),(0,0,min(.46,ht-hl-.07)),uv=A11[hd],sub=(6,2))
     if ht<H_-.05 and k!='D':Q.quad('panelw',(-L/2,-.02,ht),(L,0,0),(0,0,H_-ht),res=.14)
     Q2=PR.Fr(B,(P0+P1)/2,-np.array([-e[1],e[0]])/L,0.);Q2.quad('panelw',(-L/2,-.306,hl),(L,0,0),(0,0,ht-hl),res=.14)

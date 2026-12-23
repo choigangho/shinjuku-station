@@ -14,7 +14,7 @@ WX,EX=-21.57,21.33                                                         # 북
 HA=[scibox(GF,'S'),scibox(GF,'L')]                                         # 지하로 내려가는 계단 구멍: 2·3번, 4·5번
 off=lambda f,o:(lambda t:f(t)+o);avg=lambda f,g:(lambda t:(f(t)+g(t))/2)
 # ---------- 바닥
-flat('zd_stone',GW,B6,TS,TC,Z);flat('zd_stone',A1,GE,TS,TC,Z)
+flat('zd_stone',GW,B6,TS,TC,Z);flat('zd_stone',A1,off(GE,.06),TS,TC,Z)
 for (a,b),(ha,hm,hb,h0,h1) in zip(ISL,HA):
     flat('zd_stone',a,b,TS,h0,Z);flat('zd_stone',a,ha,h0,h1,Z);flat('zd_stone',hb,b,h0,h1,Z);flat('zd_stone',a,b,h1,TC,Z)
 for a,b in SL_:flat('zd_stone',off(a,-.04),off(b,.04),TN+.12,TC,Z-.003)
@@ -23,7 +23,7 @@ flat('zd_stone',WX,EX,TC,TG+3.6,Z)
 for f,s in((A1,-1),(B2,1),(A2,-1),(B4,1),(A4,-1),(B6,1)):edge(f,TS,TN-6.,Z,s);cwu(f,TS,TN-6.,Z,Z+2.4);wall('bwall',f,TN-6.,TN,Z-.28,Z,'E' if s>0 else 'W',.2,(2.,2.))
 TX=TS-10.
 for a,b in SL_:
-    c=avg(a,b);track(c,TX,TN,Z,GS/2);flat('zd_panc',off(a,-.02),off(b,.02),TX,TL,HT,.16,1.2,False,False);cross('blackm',float(a(TX))-.2,float(b(TX))+.2,TX,Z-1.1,HT,'N',None)
+    c=avg(a,b);track(c,TX,TN,Z,GS/2);flat('zd_panc',off(a,-.16),off(b,.16),TX,TL,HT,.16,1.2,False,False);[wall('zd_grey',q_,TX,TS+.02,Z-.3,HT+.02,g_,.3) for q_,g_ in((off(a,-.01),'E'),(off(b,.01),'W'))];cross('blackm',float(a(TX))-.2,float(b(TX))+.2,TX,Z-1.1,HT,'N',None)
     for o in(-.16,.16):
         for x,y in br(TX,TN-1.5,10.):B.tube('zd_wire',[XP(c(t)+o,t,HT-.42) for t in np.linspace(x,y,4)],.011,5);B.tube('zd_wire',[XP(c(t)+o,t,HT-.26) for t in np.linspace(x,y,4)],.008,5)
     for t in np.arange(TS+3,TN-2,7.5):
@@ -44,8 +44,8 @@ for a,b in SL_:
     # 선로 바닥이 아래층 홀(천장 5.0m)로 내려오는 곳은 아래에서 큰 보로 보이게 감쌈
     y0,y1=78.,TN+.1;bx('zd_beam',off(a,-.25),off(b,.25),y0,y1,Z-1.16,Z-.02,'xXyYz',None)
 # ---------- 천장
-for a,b in SL_:flat('zd_panc',off(a,-2.55),off(b,2.55),TL,TC,HT,.16,1.2,False,False)
-flat('zd_panc',GW,off(B6,-2.54),TL,TC,HT,.16,1.2,False,False);flat('zd_panc',off(A1,2.54),GE,TL,TC,HT,.16,1.2,False,False)
+for a,b in SL_:flat('zd_panc',off(a,-2.60),off(b,2.60),TL,TC,HT,.16,1.2,False,False)
+flat('zd_panc',GW,off(B6,-2.50),TL,TC,HT,.16,1.2,False,False);flat('zd_panc',off(A1,2.50),GE,TL,TC,HT,.16,1.2,False,False)
 for a,b in ISL:
     flat('zd_panc',off(a,2.55),off(b,-2.55),TL,TC,HC,.16,1.2,False,False);wall('zd_white',off(a,2.55),TL,TC,HC,HT,'W',.2);wall('zd_white',off(b,-2.55),TL,TC,HC,HT,'E',.2);flat('zd_rib',off(a,.12),off(b,-.12),TS-2,TL,HS,.15,1.,False,False)
     for f,s in((a,1),(b,-1)):
@@ -262,8 +262,8 @@ for u0,u1,m,k in((GX0+.75,1.55,'zdg_o','west1'),(2.95,6.9,'zdg_b2','west1')):
     c=(u0+u1)/2;bx('zd_white',u0-.4,u1+.4,TG-.16,TG+.16,Z+2.35,HG,'xXyYz',.14)
     for f,t in(('S',TG-.16),('N',TG+.16)):panel(c,t,f,k,min(u1-u0+.3,5.4),min(u1-u0+.3,5.4)*.14,Z+2.42,lit=True,frm=None,th=.01)
 OX=7.3;bx('zd_woodp',OX,GX1-.42,TG-.6,TG+3.6,Z,Z+1.05,'xXyY',.12,(1.,1.));bx('zd_step',OX-.05,GX1-.42,TG-.66,TG+3.6,Z+1.05,Z+1.1,'xXyYzZ',.12,(1.2,1.2));bx('zd_woodp',OX+1.1,GX1-.42,TG+.9,TG+3.6,Z+1.1,HG,'xy',.12,(1.,1.));colbox(OX,GX1,TG-.6,TG+3.6,Z,Z+2.4);solidbox(OX,GX1+.1,TG-.6,TG+3.6);panel(8.6,TG-.6,'S','lost',.8,.6,Z+.25,frm=None,th=.004);lamp(9.2,TG+.2,HG-.05,5)
-TE=TG+3.5;cross('shutterw',GX0-.4,EX,TE,Z,HG,'S',.13,(1.9,1.9));cwt(GX0-.4,EX,TE,Z,Z+2.4);wall('zd_pan',GX0-.4,TW,TE,Z,HG,'E',.12,(1.8,1.8));cwu(GX0-.4,TW,TE,Z,Z+2.4);cross('zd_white',GX0-.4,GX1,TE-.02,Z+2.5,HG,'S',.14)
-for u in(-5.,-.6,4.8):panel(u,TE,'S',('a0','ad_long','a2')[int(u>-4)+int(u>0)],(.8,2.6,.8)[int(u>-4)+int(u>0)],(1.15,.42,1.15)[int(u>-4)+int(u>0)],Z+1.,lit=True)
+TE=TG+3.5;cross('shutterw',GX1,EX,TE,Z,HG,'S',.13,(1.9,1.9));cwt(GX1,EX,TE,Z,Z+2.4);wall('zd_pan',GX0-.4,TW,TE,Z,HG,'E',.12,(1.8,1.8));cwu(GX0-.4,TW,TE,Z,Z+2.4);
+for u in():panel(u,TE,'S',('a0','ad_long','a2')[int(u>-4)+int(u>0)],(.8,2.6,.8)[int(u>-4)+int(u>0)],(1.15,.42,1.15)[int(u>-4)+int(u>0)],Z+1.,lit=True)
 for t in np.arange(TC+1.4,TH,2.6):
     for u in np.arange(-18.,12.,3.):down(u,t,HT,.10,5)
 for t in np.arange(TH+1.3,TE,2.6):

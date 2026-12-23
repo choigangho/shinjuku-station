@@ -31,7 +31,7 @@ for a,b in((RU,BK[0]),(BK[1],14.38)):
 zr=lambda t:LOW*np.clip((R1-np.asarray(t,float))/(R1-R0),0,1)
 for a,b in br(R0,R1):P4('zd_grip',[XP(UJ,a,zr(a)),XP(RU,a,zr(a)),XP(RU,b,zr(b)),XP(UJ,b,zr(b))],.12,uv=[(0,-a/.6),(1.6/.6,-a/.6),(1.6/.6,-b/.6),(0,-b/.6)],col=True)
 RAISEDZ.append((0.,True,rz(UJ,RU,R0,R1)));flat('zd_plank',UJ,RU,R1,R1+.01,0.)
-P4('zd_step',[XP(RU,t,z) for t,z in((R0,LOW),(TB,LOW),(TB,zr(TB)+.06),(R0,LOW+.06))],.13,uvm=(1.2,1.2));cwu(RU,R0,R1,LOW,1.3)
+P4('zd_step',[XP(RU,t,z) for t,z in((R0,LOW),(TB,LOW),(TB,zr(TB)+.06),(R0,LOW+.06))],.13,uvm=(1.2,1.2));P4('zd_step',[XP(RU,t,z) for t,z in((TB,LOW),(R1,LOW),(R1,.002),(TB,zr(TB)+.06))],.13,uvm=(1.2,1.2));cwu(RU,R0,R1,LOW,1.3)
 for t in np.arange(R0,R1+.1,.14):B.tube('steel',[XP(RU+.03,t,zr(t)+.06),XP(RU+.03,t,zr(t)+1.)],.008,5)
 B.tube('steel',[XP(RU+.03,t,zr(t)+1.02) for t in(R0-.05,R0,51.,R1)],.024,10)
 for u,w in((RU-.05,-1),(UJ+.07,-1)):
@@ -52,7 +52,7 @@ for t in np.arange(OF[2],OF[3]+.1,(OF[3]-OF[2])/4):bx('steel',OF[0]-.01,OF[0]+.0
 panel(OF[0],71.1,'W','lost',.8,.42,2.07,lit=True);bx('steel',OF[0]-.35,OF[0],69.,73.2,.92,.96,'xyYzZ')
 for k,n in enumerate(('odq_ticket_white','odq_ticket_blue','odq_ticket_blue2','odq_ticket_pink','odq_ticket_white')):put(n,UE-.012,75.2+k*1.0,'W',0.)
 panel(UE,77.2,'W','fare',2.6,.45,2.04,lit=True);panel(UE,80.9,'W','ticket',1.3,.28,2.1,lit=True)
-wall('zd_tilew',UE,TGS,TGN,0,C0,'W',.12,(1.2,1.2));cwu(UE,TGS,TGN,0,2.4);cross('zd_tilew',14.38,UE,TGS-.4,0,C0,'N',.12,(1.2,1.2));cwt(14.38,UE,TGS-.4,0,2.4)
+wall('zd_tilew',UE,TGS-.42,TGN,0,C0,'W',.12,(1.2,1.2));cwu(UE,TGS,TGN,0,2.4);cross('zd_tilew',14.38,UE,TGS-.4,0,C0,'N',.12,(1.2,1.2));cwt(14.38,UE,TGS-.4,0,2.4)
 cross('zd_grey',OF[0],UE,TGN-.02,0,C0,'S',.13);cross('zd_grey',UG_,OF[0],TGN,0,C0,'S',.13);cross('zd_tilew',UG_,OF[0],TGN+.12,0,C0,'N',.12,(1.2,1.2));wall('zd_tilew',UG_-.1,TGN-.1,TGN+.12,0,C0,'W',.12,(1.2,1.2));colbox(UG_-.1,OF[0],TGN,TGN+.12,0,2.4);solidbox(UG_-.1,OF[0]+.05,TGN,TGN+.12)
 for a in(58.0,61.2):bx('zd_grey',UE-.05,UE,a,a+3.1,0,2.2,'xyYZ',.13);[bx('mbase',UE-.056,UE-.05,a,a+3.1,z,z+.012,'x') for z in np.arange(.12,2.2,.12)]
 wall('zd_tilew',WE,TS,TB,LOW,CL,'W',.12,(1.2,1.2));cwu(WE,TS,TB,LOW,LOW+2.4);wall('zd_tilew',14.38,TB-.2,TGS-.4,LOW,C0,'W',.12,(1.2,1.2));cwu(14.38,TB-.2,TGS-.4,LOW,2.4)
@@ -108,7 +108,7 @@ for f,t,o in((S1,B1,1),(S2,B2,1)):                                              
         P4('steel',[XP(a,b,LOW-1.1),XP(c,d,LOW-1.1),XP(c,d,LOW+.86),XP(a,b,LOW+.86)],.12)
         g=lambda u_,t_,k_:(float(f(t))+(u_-float(f(t)))*k_,t+(t_-t)*k_);A,D=g(a,b,1.075),g(c,d,1.075);P4('steel',[XP(*D,LOW),XP(*A,LOW),XP(*A,LOW+.86),XP(*D,LOW+.86)],.12);P4('steel',[XP(a,b,LOW+.86),XP(c,d,LOW+.86),XP(*D,LOW+.86),XP(*A,LOW+.86)],.12);cw(LN.p(*A),LN.p(*D),LOW,LOW+2.4)
     for s in(-1,1):                                                             # 막이의 곧은 부분(선로 양옆 3m)
-        x=lambda q,o_=0:f(q)+s*(SW+o_);wall('steel',lambda q:x(q,.12),t-3.,t,LOW,LOW+.86,'E' if s>0 else 'W',.12);wall('steel',x,t-3.,t,LOW-.1,LOW+.86,'W' if s>0 else 'E',.12);flat('steel',*((x,lambda q:x(q,.12)) if s>0 else (lambda q:x(q,.12),x)),t-3.,t,LOW+.86,.12,1.,False);cross('steel',*sorted((float(x(t-3.)),float(x(t-3.,.12)))),t-3.,LOW,LOW+.86,'S',.12)
+        x=lambda q,o_=0:f(q)+s*(SW+o_);wall('steel',lambda q:x(q,.12),t-3.,t,LOW,LOW+.86,'E' if s>0 else 'W',.12);wall('steel',x,t-3.,t,LOW-.30,LOW+.86,'W' if s>0 else 'E',.12);flat('steel',*((x,lambda q:x(q,.12)) if s>0 else (lambda q:x(q,.12),x)),t-3.,t,LOW+.86,.12,1.,False);cross('steel',*sorted((float(x(t-3.)),float(x(t-3.,.12)))),t-3.,LOW,LOW+.86,'S',.12)
 flat('zd_tile',lambda t:S1(t)-SW,lambda t:S1(t)+SW,B1+SW,52.7,LOW,.10)
 def fan(f,t):
     """둥근 막이 옆의 바닥 모서리"""
@@ -118,7 +118,7 @@ fan(S1,B1);fan(S2,B2);flat('zd_tile',lambda t:S2(t)-SW,lambda t:S2(t)+SW,52.6,52
 TX=TS-9.
 for u,s,tb in((W1,1,B1-3),(E1,-1,B1-3),(W2,1,B2-3),(E2,-1,B2-3)):
     edge(u,TS,tb,LOW,s);o=lambda q,u=u,s=s:u(q)-s*.15
-    wall('zd_rib',o,TX,tb+3,CL,CT,'E' if s>0 else 'W',.16,(1.,1.));line_lamp(lambda q,u=u,s=s:u(q)-s*.50,TS+.5,tb+2.5,CL,.16,8,.05,1.5);wall('bwall',u,TX,TS,LOW-.3,LOW,'E' if s>0 else 'W',.4,(2.,2.))
+    wall('zd_rib',o,TX,tb+3,CL,CT,'E' if s>0 else 'W',.16,(1.,1.));line_lamp(lambda q,u=u,s=s:u(q)-s*.50,TS+.5,tb+2.5,CL,.16,8,.05,1.5);wall('bwall',u,TX,TS,LOW-.3,CL+.02,'E' if s>0 else 'W',.3,(2.,2.))      # 남쪽 끝 너머 터널의 옆벽(추정)
 def ceil(a,b,t0,t1):flat('zd_rib',a,b,t0,t1,CL,.14,1.,False,False)
 SA,SB=-41.,-33.6                                                                # 막아 둔 계단의 자리
 stA=lambda t:mid(t)-1.35;stB=lambda t:mid(t)+1.35;pA=lambda t:WE(t)-2.5
@@ -127,7 +127,7 @@ flat('zd_rib',UJ,RU,48.,54.3,C0,.14,1.,False,False);cross('zd_rib',UJ,RU,48.,CL,
 for a,b in((RU,BK[0]),(BK[1],14.38)):                                           # 콩코스와 승강장 천장이 만나는 턱과 연기 막이 유리
     cross('zd_rib',a,b,54.3,CL,C0,'N',.13);bx('steel',a,b,54.27,54.31,CL-.34,CL-.30,'yYzZ');cross('kglasst',a,b,54.29,CL-.30,CL,'N',None);[bx('steel',x-.015,x+.015,54.27,54.31,CL-.30,CL,'xXyY') for x in np.arange(a+.02,b,1.5)]
 for f,t in((S1,B1),(S2,B2)):
-    flat('zd_tceil',lambda q:f(q)-SW-.15,lambda q:f(q)+SW+.15,TX,t,CT,.25,2.,False,False);cross('zd_rib',float(f(t))-SW-.15,float(f(t))+SW+.15,t,CL,CT,'S',.2);track(f,TX,t-.6,LOW,SW);cross('blackm',float(f(TX))-SW-.2,float(f(TX))+SW+.2,TX,LOW-1.1,CT,'N',None)
+    flat('zd_tceil',lambda q:f(q)-SW-.15,lambda q:f(q)+SW+.15,TX,t,CT,.25,2.,False,False);cross('zd_rib',float(f(t))-SW-.15,float(f(t))+SW+.15,t,CL,CT,'S',.2);track(f,TX,t-.6,LOW,SW);flat('zd_bed',lambda q:f(q)-SW,lambda q:f(q)+SW,t-.61,t+.01,LOW-1.1,.25,2.,False);[wall('zd_pit',(lambda q,s=s:f(q)+s*SW),t-.61,t+.01,LOW-1.1,LOW-.28,'E' if s<0 else 'W',.2,(2.,2.)) for s in(-1,1)];cross('blackm',float(f(TX))-SW-.2,float(f(TX))+SW+.2,TX,LOW-1.1,CT,'N',None)
     bx('zd_dark',lambda q:f(q)-.03,lambda q:f(q)+.03,TX,t-1.,CT-.32,CT-.26,'xXz')
     for q in np.arange(TS+2,t-1,5.):bx('zd_dark',float(f(q))-.09,float(f(q))+.09,q-.16,q+.16,CT-.26,CT-.02,'xXyY')
     bx('zd_dark',float(f(t-2.))-.55,float(f(t-2.))+.55,t-2.2,t-1.4,LOW-1.1,LOW-.25,'xXyYZ',.2);[lamp(f,q,CT-.06,2) for q in np.arange(TS,t,6.)]

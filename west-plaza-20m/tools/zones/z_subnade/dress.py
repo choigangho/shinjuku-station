@@ -11,7 +11,7 @@ a_,b_,c_,d_=PS(-SW-.06,-.02,0),PS(SW+.06,-.02,0),PS(SW+.06,SL,DZ),PS(-SW-.06,SL,
 # 가운데 흰 받침과 유리 진열장 둘(사진)
 zz=lambda y:-y/SL*(-DZ)
 for x,s in((-.95,-1),(.95,1)):Q=[PS(x,.55,zz(.55)-.5),PS(x,SL,DZ),PS(x,SL,zz(SL-.6)+.62),PS(x,.55,zz(.55)+.95)];q4('zsn_white',Q if s>0 else Q[::-1],res=.14);wcl(PS(x,.55,0)[:2],PS(x,SL+.95,0)[:2],ZS,ZU+2.4)
-q4('zsn_white',[PS(-.95,.55,zz(.55)+.95),PS(-.95,SL,zz(SL-.6)+.62),PS(.95,SL,zz(SL-.6)+.62),PS(.95,.55,zz(.55)+.95)],res=.14);q4('zsn_white',[PS(-.95,.55,-1.),PS(-.95,.55,zz(.55)+.95),PS(.95,.55,zz(.55)+.95),PS(.95,.55,-1.)],res=.14)
+q4('zsn_white',[PS(-.95,.55,zz(.55)+.95),PS(.95,.55,zz(.55)+.95),PS(.95,SL,zz(SL-.6)+.62),PS(-.95,SL,zz(SL-.6)+.62)],res=.14);q4('zsn_white',[PS(-.95,.55,-1.),PS(-.95,.55,zz(.55)+.95),PS(.95,.55,zz(.55)+.95),PS(.95,.55,-1.)],res=.14)
 for y in(.55,SL+.95):wcl(PS(-.95,y,0)[:2],PS(.95,y,0)[:2],ZS,ZU+2.4)
 for x,x2 in((-.95,.95),(.95,-.95)):wcl(PS(x,.55,0)[:2],PS(x2,SL+.95,0)[:2],ZS,ZU+2.4)
 def case(y0,y1,z,h):
@@ -26,7 +26,7 @@ for s in(-1,1):                                                                 
     x0,x1=(SW,ESC[1][0]) if s>0 else (ESC[0][1],-SW);e=ESC[1] if s>0 else ESC[0];o=lambda y:zz(np.clip(y,0,SL));ys=[-.0,SL,SE]
     for y0,y1 in zip(ys,ys[1:]):
         for x,f in((x0,-1),(x1,1)):Q=[PS(x,y0,min(o(y0),0)-(.0 if y0>=SL else .4)),PS(x,y1,o(y1)),PS(x,y1,o(y1)+.95),PS(x,y0,o(y0)+.95)];q4('zsn_white',Q if f>0 else Q[::-1],res=.14);B.col.append(np.array([[Q[0],Q[1],Q[2]+[0,0,1.2]],[Q[0],Q[2]+[0,0,1.2],Q[3]+[0,0,1.2]]]))
-        q4('zsn_white',[PS(x0,y0,o(y0)+.95),PS(x0,y1,o(y1)+.95),PS(x1,y1,o(y1)+.95),PS(x1,y0,o(y0)+.95)],res=.14)
+        q4('zsn_white',[PS(x0,y0,o(y0)+.95),PS(x1,y0,o(y0)+.95),PS(x1,y1,o(y1)+.95),PS(x0,y1,o(y1)+.95)],res=.14)
         xs=x0 if s>0 else x1;q4('zsn_spot',[PS(xs-s*.01,y0,o(y0)+.80),PS(xs-s*.01,y1,o(y1)+.80),PS(xs-s*.01,y1,o(y1)+.90),PS(xs-s*.01,y0,o(y0)+.90)][::-s],sub=(4,1))
     q4('zsn_white',[PS(x1,SE,DZ),PS(x0,SE,DZ),PS(x0,SE,DZ+.95),PS(x1,SE,DZ+.95)],res=.14);q4('zsn_white',[PS(x0,0,0),PS(x1,0,0),PS(x1,0,.95),PS(x0,0,.95)],res=.14)
     for y in(0,SE):wcl(PS(x0,y,0)[:2],PS(x1,y,0)[:2],ZS if y else ZU,ZS+2.4 if y else ZU+2.2);wcl(PS(e[0],y,0)[:2],PS(e[1],y,0)[:2],ZS if y else ZU,ZS+2.4 if y else ZU+2.2)
@@ -36,8 +36,11 @@ for s in(-1,1):                                                                 
         a,b=Y0+(Y1-Y0)*i/n,Y0+(Y1-Y0)*(i+1)/n;za,zb=ez(a),ez(b);q4('kstrip',[PS(g1,a,zb),PS(g0,a,zb),PS(g0,a,za),PS(g1,a,za)]);q4('msteel',[PS(g0,a,zb),PS(g1,a,zb),PS(g1,b,zb),PS(g0,b,zb)]);q4('yellowm',[PS(g0,b-.03,zb+.003),PS(g1,b-.03,zb+.003),PS(g1,b,zb+.003),PS(g0,b,zb+.003)])
     for x,f in((g0,1),(g1,-1)):
         for a,b in((0,Y0),(Y0,Y1),(Y1,SE)):
-            Q=[PS(x,a,ez(a)-.05),PS(x,b,ez(b)-.05),PS(x,b,ez(b)+.9),PS(x,a,ez(a)+.9)];q4('steel',Q if f>0 else Q[::-1],sub=(3,1))
+            Q=[PS(x,a,ez(a)-(.05 if b==Y0 else .34)),PS(x,b,ez(b)-(.05 if b==Y0 else .34)),PS(x,b,ez(b)+.9),PS(x,a,ez(a)+.9)];q4('steel',Q if f>0 else Q[::-1],sub=(3,1))
             q4('msteel',[PS(x,a,ez(a)+.9),PS(x-f*.18,a,ez(a)+.9),PS(x-f*.18,b,ez(b)+.9),PS(x,b,ez(b)+.9)] if f<0 else [PS(x-f*.18,a,ez(a)+.9),PS(x,a,ez(a)+.9),PS(x,b,ez(b)+.9),PS(x-f*.18,b,ez(b)+.9)],sub=(1,3))
+            Q=[np.array(PS(x-f*.18,v,ez(v)+h_)) for v,h_ in((a,-.34),(b,-.34),(b,.9),(a,.9))];q4('msteel',Q[::-1] if f>0 else Q,sub=(3,1))      # 난간 바깥 면
+        for y,z in((0,0),(SE,DZ)):                                                       # 난간 양 끝의 마구리(앞뒤)
+            Q=[PS(min(x,x-f*.24),y,z-.02),PS(max(x,x-f*.24),y,z-.02),PS(max(x,x-f*.24),y,z+.9),PS(min(x,x-f*.24),y,z+.9)];q4('msteel',Q);q4('msteel',[Q[1],Q[0],Q[3],Q[2]])
         B.tube('blackm',[PS(x,y,ez(y)+.93) for y in(.02,Y0,Y1,SE-.02)],.035,8)
     for y,z in((.12,0),(SE-.12,DZ)):F=PR.Fr(B,PS((g0+g1)/2,y,0)[:2],-SF.ey[:2] if y<1 else SF.ey[:2],ZU+z);F.box('zsn_navy',-(g1-g0)/2,(g1-g0)/2,-.02,.02,.1,.95,'xXyYzZ')      # 멈춤 표시 판
     X_=XL if s<0 else XR;Q=[PS(X_,0,-1.0),PS(X_,SE,DZ),PS(X_,SE,SFC(SE)),PS(X_,0,SFC(0))];q4('zsn_marble',Q if s<0 else Q[::-1],res=.14,UV=[(0,0),(SE/1.6,0),(SE/1.6,-1.9),(0,-2.3)] if s<0 else [(0,-2.3),(SE/1.6,-1.9),(SE/1.6,0),(0,0)]);q4('zsn_marble',([PS(X_,0,-1.0),PS(X_,SE,DZ-.0),PS(X_,0,DZ)] +[PS(X_,0,DZ)])[:4] if s>0 else [PS(X_,0,DZ),PS(X_,0,DZ),PS(X_,SE,DZ),PS(X_,0,-1.)]) if 0 else None
@@ -47,6 +50,9 @@ for x in(-3.3,-1.2,1.2,3.3):
 for s in(-1,1):
     for x in(s*(SW-.10),s*1.06):
         for h_ in(.86,.64):B.tube('steel',[PS(x,-.3,h_),PS(x,0,h_),PS(x,SL-TR_,DZ+RS_*1+h_-RS_),PS(x,SL+.25,DZ+h_)],.018,8) if abs(x)>2 else None
+q4('zsn_dark',[PS(-SW-.02,SL-.02,DZ-.001),PS(SW+.02,SL-.02,DZ-.001),PS(SW+.02,SL+.06,DZ-.001),PS(-SW-.02,SL+.06,DZ-.001)],res=.1)      # 계단 아래쪽 끝의 틈
+rflat('zsn_ceilp',spoly(XL,XR,-1.6,.02).difference(PL),ZUC,False,(134,297),e_,.15,3.)      # 비스듬한 천장이 시작하는 곳의 빈 천장
+for y0_,y1_,z_,u_ in((SL-.05,SE+1.3,ZS-.004,True),(SE-.05,SE+1.3,ZSC+.004,False)):rflat('zsn_dark' if u_ else 'zsn_ceilr',spoly(XL-.1,XR+.1,y0_,y1_),z_,u_,(143.,303.),E3,.16,2.)      # 에스컬레이터 아래쪽 끝 둘레의 빈 바닥과 천장
 # ---------- 광장과 통로의 벽
 def nbu(m,n):
     P=Point(m-n*.35)
@@ -59,6 +65,8 @@ MFLOOR=PL.buffer(0);BLKD=PRO.buffer(-.35)
 for p,q,n,i,kl,kr in PRUN:
     w=np.hypot(*(q-p));m=(p+q)/2;M_=Point(m);c=NB[i][0] if i>=0 else None;F=PR.Fr(B,m,n,ZU);pro=PLA.distance(M_)>.05
     if w<.02 or EN_.distance(M_)<.12 or STP.distance(M_)<.05:continue
+    if m[0]>150 and w>6:                                                               # 동쪽 끝: 신주쿠산초메 통로(z_sanchome_up)로 이어짐. 겹치는 충돌 바닥만 둠
+        P_=[np.array([*v,ZU]) for v in(p,q,q-n*.7,p-n*.7)];B.col.append(np.array([[P_[0],P_[1],P_[2]],[P_[0],P_[2],P_[3]]]));print('동쪽 끝 틈',np.round(p,2),np.round(q,2));continue
     if STRIP.distance(M_)<.05:
         continue
     if any(f.exterior.distance(M_)<.03 for f in COLQ):

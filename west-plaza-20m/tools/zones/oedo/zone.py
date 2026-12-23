@@ -46,12 +46,12 @@ def side(a,b,hb):
         sweep('zo_blue',[(s*(hb+x),z) for x,z in WP],a,b,-s,.12,(1.83,2.7),9.15);seg('mbase',*sorted((s*(hb-.005),s*(hb+.012))),a,b,0,.09,'X' if s>0 else 'x');wallc(s*hb,a,s*hb,b)
 def endw(t,face,hb,u0=None,u1=None,h0=0.,h1=3.12):
     a,b=(-hb if u0 is None else u0),(hb if u1 is None else u1);wallq=[(a,t,h0),(b,t,h0),(b,t,h1),(a,t,h1)] if face=='S' else [(b,t,h0),(a,t,h0),(a,t,h1),(b,t,h1)];patch('zo_bluec',wallq,.10);wallc(a,t,b,t)
-side(1.1,3.8,1.5);side(3.8,TB,HB);side(-64,TM,HM);side(-98,-86,HB)
+side(1.1,3.8,1.5);[quad3('zo_bluec',[(s_*1.79,a_,2.55),(s_*1.79,b_,2.55),(s_*1.79,b_,3.12),(s_*1.79,a_,3.12)],(s_,0,0)) for s_,a_,b_ in((1,1.1,3.8),(-1,3.8,1.1))];side(3.8,TB,HB);side(-64,TM,HM);side(-98,-86,HB)
 endw(1.1,'S',1.5+.3);endw(3.8,'S',HB+.3);endw(TB,'N',HB+.3);endw(TM,'N',HM+.3);endw(-86.,'N',HB+.3);endw(-98.,'S',HB+.3)
 SO=1.75;[endw(-64.,'S',0,a,b) for a,b in((-HM-.3,-SO),(SO,HM+.3))];patch('zo_bluec',[(-SO,-64.,2.5),(SO,-64.,2.5),(SO,-64.,3.12),(-SO,-64.,3.12)],.10)
 for t,f in((1.1,'S'),(TB,'N'),(TM,'N'),(-86.,'N'),(-98.,'S')):
     e=-.006 if f=='S' else .006;[W.box('zo_steel',u-.006,u+.006,min(t,t+e),max(t,t+e),.0,2.9,'y' if f=='S' else 'Y') for u in(-1.0,1.0)];W.box('mbase',*((-1.5,1.5) if t==1.1 else (-HM,HM) if t==TM else (-HB,HB)),min(t,t+2*e),max(t,t+2*e),0,.09,'y' if f=='S' else 'Y')
-W.box('zo_steel',-.25,.72,1.05,1.1,0,2.05,'xXyZ',res=.1);W.box('mbase',.62,.65,1.02,1.05,.95,1.08,'xXyzZ');[W.box('mbase',.0,.55,1.044,1.05,.15+i*.04,.165+i*.04,'y') for i in range(10)];panel(.22,1.05,1.5,.26,.12,'door','S',fr=None,th=.003)
+pdoor(.235,1.1,'S',.97,2.08,kick=False);[W.box('mbase',-.02,.50,1.058,1.066,.15+i*.04,.165+i*.04,'xXyzZ') for i in range(10)]
 W.box('zo_steel',-.80,-.35,.90,1.1,.25,1.75,'xXyzZ',res=.1);W.box('blackm',-.72,-.36,.98,1.1,1.95,2.2,'xXyzZ');panel(-.54,.98,1.99,.32,.17,'led7','S',True,fr=None,th=.003);SOLIDZ+=[np.array(R2(-1.5,1.5,1.1,3.8).exterior.coords),np.array(R2(-HB,HB,3.8,TB).exterior.coords),np.array(R2(-HB,HB,-98,-86).exterior.coords)]
 def solid(u0,u1,t0,t1,soft):
     """격자에서 빼는 덩어리. soft에 적은 면(W E S N)은 0.4m보다 잘게 나눠 밀기 검사에서 뺀다: 경사로 쪽이나 다음 구역으로 열린 면"""
@@ -107,7 +107,7 @@ for s in(-1,1):
 RW=[(9.10,-.02),(9.27,.6),(9.32,1.2),(9.22,1.85),(8.98,2.45),(8.55,3.02)]
 for s in(-1,1):
     f='x' if s>0 else 'X';sweep('bwall',[(s*UE,-1.1),(s*UE,-.001)],GS,GN,-s,.25);sweep('zo_psd',[(s*UE,-.1),(s*UE,-.001)],TS,TN,-s,.3);x=sorted((s*UE,s*8.75));floor('bcave2',*x,GS,GN,-1.1,.25,2.,12.,False)
-    sweep('bwall',[(s*8.75,-1.1),(s*8.75,-.06)],GS,GN,s,.2);sweep('bwall',[(s*8.75,-.06),(s*9.12,-.06)],GS,GN,s,.25);sweep('zo_wall',mi(RW,s),GS,GN,s,.14,(2.2,3.6));sweep('zo_cave',mi([(8.55,3.02),(7.4,3.6),(5.3,3.7)],s),GS,GN,s,.35)
+    sweep('bwall',[(s*8.75,-1.1),(s*8.75,-.06)],GS,GN,s,.2);sweep('bwall',[(s*8.75,-.06),(s*9.60,-.06)],GS,GN,s,.25);sweep('zo_wall',mi(RW,s),GS,GN,s,.14,(2.2,3.6));sweep('zo_cave',mi([(8.55,3.02),(7.4,3.6),(5.3,3.7)],s),GS,GN,s,.35)
     for t in np.arange(GS+1,GN,4.4):W.box('zo_cave',*sorted((s*8.55,s*8.75)),t-.13,t+.13,-1.1,-.06,'yY'+f)
     c=s*7.2
     for o in(-.7175,.7175):seg('rail',c+o-.032,c+o+.032,GS,GN,-.97,-.82,'xXZ',11.);seg('msteel',c+o-.030,c+o+.030,GS,GN,-.822,-.818,'Z',11.)
@@ -206,7 +206,7 @@ for s in(-1,1):                                                                 
     put('hydrant',s*(HM+.12),-45.,f)
 hang(0,-66.,'xfer',.92,.44,2.26)
 # 남쪽 끝의 엘리베이터 문
-W.box('zo_steel',-.75,.75,-98.06,-98.,0,2.25,'xXyZ',res=.1);W.box('msteel',-.5,.5,-98.075,-98.06,0,2.08,'xXyZ',res=.1);W.box('mbase',-.004,.004,-98.08,-98.075,0,2.08,'y');panel(1.15,-98.,1.35,.34,.36,'ev','S',True);W.box('zo_steel',.86,.98,-98.03,-98.,.95,1.2,'xXyzZ')
+ZP.lift(PR.Fr(B,W.p((0,-98.,0))[:2],DIR['S'],ZJ['floor']),1.,2.1,'zo_steel');panel(1.15,-98.,1.35,.34,.36,'ev','S',True);
 SN=1.75;patch('zo_bluec',[(-SN,TN,2.6),(SN,TN,2.6),(SN,TN,3.12),(-SN,TN,3.12)],.10);panel(0,TN-.12,2.22,2.2,.34,'exitn','S',True,fr='mbase',th=.05);lamp(0,33.2,2.5,3);put('vending_white',-.7,TB+.4,'N');put('bins_2',.4,TB+.3,'N');panel(1.35,TB,.95,.8,.95,'map','N',True,fr='zo_boardg')
 OUTZ=unary_union([R2(-UP,UP,TS+.35,TN-.35),R2(-SN,SN,TN-.36,TN)])      # 북쪽 끝 가운데는 z_oedo_n으로 열린다
 D3=(E1-E0)/3;RAISEDZ=[(Z7,False,OUTZ)]+[(Z7+RISE*(i+1)/3,True,R2(-SO,SO,E0+D3*i,E0+D3*(i+1))) for i in range(3)]+[(Z4,False,R2(-SO,SO,E1,TOPT))]

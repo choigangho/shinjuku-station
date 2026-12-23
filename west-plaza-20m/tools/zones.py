@@ -19,14 +19,17 @@ MN0,MN1=np.array([-77.7,204.0]),np.array([-75.6,218.0])                       # 
 blockN=Polygon([MN0,(-78.4,203.9),(-78.2,201.6),(-72.1,200.4),(-71.4,202.6),(X1+1,204.6),(X1+1,Y1),(-70.5,Y1),(-71.1,222),(-75.4,222.6),MN1])
 MS0,MS1=np.array([-81.0,179.3]),np.array([-84.1,167.9])
 blockS=Polygon([MS0,(-66.5,176.9),(X1+1,178.2),(X1+1,161.),(-84.6,161.),(-85.4,161.5),MS1])
-stairE=Polygon([(-61.6,180.),(-61.6,188.5),(X1+1,188.5),(X1+1,180.)])        # 승강장 계단이 붙은 안쪽 벽
+stairE=Polygon([(-60.15,176.5),(-60.15,188.5),(X1+1,188.5),(X1+1,176.5)])      # 승강장 계단 옆의 안쪽 벽
+SBO,SBD=np.array([-62.2,172.8]),np.array([.03,.9995]);SBE=np.array([-.9995,.03])      # 15·16번선 계단(승강장 구역 z_jrp15의 B): 위 끝, 내려가는 방향, 서쪽
+sbp=lambda a,b:SBO+SBD*a+SBE*b
+SBH=Polygon([sbp(4,-1.70),sbp(10.08,-1.70),sbp(10.08,1.68),sbp(4,1.68)]);SBW=Polygon([sbp(4,1.68),sbp(10.08,1.68),sbp(10.08,1.84),sbp(4,1.84)])      # 계단 자리(천장을 비움)와 서쪽 벽
 CA=np.array([-83.3,203.2]);CC=np.array([-78.1,188.8]);CJ=np.array([-74.1,189.2])      # 콘크리트 기둥, 지도 기둥, 초록 표지 기둥
-lowE,lowN,jrc,zoneI,low=[g.difference(blockN).difference(blockS) for g in(lowE,lowN,jrc,zoneI,low)]
+lowE,lowN,jrc,zoneI,low=[g.difference(blockN).difference(blockS).difference(SBH) for g in(lowE,lowN,jrc,zoneI,low)]
 PAID=box(-110,80,-70,97.2)              # 개찰구 안쪽: 실내지도에 바닥이 없어 막히므로 열어 둠
 ESO=np.array([-95.05,121.7]);ESD=np.array([.099,-.995]);ESX=np.array([-.995,-.099])      # 식품 매장으로 내려가는 에스컬레이터: 사진의 방위로 계산
 esr=lambda y0,y1,w:Polygon([ESO+ESX*sx*w+ESD*y for sx,y in((-1,y0),(1,y0),(1,y1),(-1,y1))])
 ESH=esr(.42,7.0,1.70);ESB=esr(-.4,8.2,2.2);solid[:]=[(q_,c_) for q,c_ in solid for q_ in polys(q.difference(ESB))]
-for q in(blockN,blockS,stairE):solid.append((q.intersection(WORLD),'void'))
+for q in(blockN,blockS,stairE,SBW):solid.append((q.intersection(WORLD),'void'))
 # 바닥: 동심원 타일, 개찰구의 흰 타일과 검은 띠, 남쪽 분홍 타일, 누런 테라초 길
 jrf=Polygon([(-79.6,178.),(-78.3,190.),(-74.6,202.),(X1,206),(X1,Y0),(-79.6,Y0)]).intersection(hall)
 pink=Polygon([(-110,184.2),(-79.4,178.6),(-79.4,Y0),(-110,Y0)]).intersection(hall).difference(jrf)

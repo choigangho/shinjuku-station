@@ -6,6 +6,7 @@
 작업 폴더는 읽기만 한다. 검사에 걸리면 종료 코드 1.
 """
 import gzip, re, shutil, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -14,7 +15,7 @@ ZONES = {
     'props': ['README.md', 'props.py', 'props.json', 'prop_mats.json', 'npz/*.npz', 'tex/*.png', 'tex/*.json',
               'tools/*.py', 'preview/project.godot', 'preview/scene.json', 'preview/shot.gd',
               'preview/surface.gdshader', 'preview*.jpg'],
-    'west-plaza-20m': ['README.md', 'tools/*.py', 'tools/*.sh', 'tools/zones/README.md', 'tools/zones/*/*.py', 'tools/zones/*/*.json', 'tools/zones/*/*.sh', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
+    'west-plaza-20m': ['README.md', 'tools/*.py', 'tools/*.sh', 'tools/zones/README.md', 'tools/zones/*/NOTES.md', 'tools/zones/*/*.py', 'tools/zones/*/*.json', 'tools/zones/*/*.sh', 'tools/zones/*/ground.npz', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
                        'game/project.godot', 'game/*.tscn', 'game/*.gd', 'game/*.uid', 'game/*.gdshader',
                        'game/data/*.json', 'game/data/*.bin', 'game/tex/*.png', 'game/tests/walk.gd', 'game/tests/joins.json', 'game/tests/views.json'],
 }
@@ -54,7 +55,8 @@ def copy(src, zone):
     old = {f.relative_to(dst): f.read_bytes() for f in dst.rglob('*') if f.suffix in ('.png', '.jpg')}
     if dst.exists():
         shutil.rmtree(dst)
-    for f in files:
+
+    def put(f):
         to = dst / f.relative_to(src)
         to.parent.mkdir(parents=True, exist_ok=True)
         if f.suffix == PACK:
@@ -63,6 +65,9 @@ def copy(src, zone):
             to.write_bytes(o)   # 그림이 같으면 저장소의 파일을 그대로 둔다
         else:
             shutil.copyfile(f, to)
+
+    with ThreadPoolExecutor() as ex:
+        list(ex.map(put, files))
     print(f'{zone}: {len(files)}개 복사')
 
 

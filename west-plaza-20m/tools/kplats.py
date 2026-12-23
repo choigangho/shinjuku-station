@@ -18,9 +18,7 @@ def upright(mat,P,res=.12):
     """곧게 선 네모(윗변이 비스듬해도 됨)에 라이트맵. P: 아래 두 점, 위 두 점(보는 쪽에서 반시계)"""
     P=np.asarray(P,float);e=P[1]-P[0];e[2]=0;L=np.hypot(*e[:2]);z0,z1=P[:,2].min(),P[:,2].max();o=np.array([*P[0][:2],z0]);ch=B.plane_chart(o,e,(0,0,z1-z0),res);a=((P-o)@e)/L**2;b=(P[:,2]-z0)/(z1-z0);n=np.cross(e,[0,0,1.]);n/=np.linalg.norm(n);B.addfix(mat,P,np.tile(n,(4,1)),np.c_[a*L/2,b*(z1-z0)/2],[[0,1,2],[0,2,3]],B.cuv(ch,a,b))
 def sdoor(p,q,s,w=.9,h=2.05,n=1):
-    F=onS(p,q,s,0,w,h,None,fr=None);F.box('steel',-w/2-.05,w/2+.05,-.02,0,0,h+.05,'xXyZ');F.box('panelw',-w/2,w/2,-.028,-.02,.02,h,'xXyZ',res=.14)
-    for i in range(1,n):F.box('mbase',-w/2+w*i/n-.005,-w/2+w*i/n+.005,-.03,-.028,.02,h,'y')
-    for i in range(n):x=-w/2+w*(i+.12 if i else .88)/n;F.box('steel',x-.03,x+.03,-.075,-.03,.98,1.02,'xXyzZ')
+    F=onS(p,q,s,0,w,h,None,fr=None);door(F,-w/2-.055,w/2+.055,0,h+.055,'panelw',pair=n==2,plate=False)
     return F
 # ---------- 3번선 서쪽 벽 앞
 V3=lambda i:(W3[i],W3[i+1])
@@ -85,6 +83,8 @@ for u,t in((10.4,-67.6),(14.9,-88.2),(14.9,-95.2),(15.1,-109.2)):
     W=T;bench(u,t);W=_W
 # 내리는 승강장 서쪽의 흰 칸, 강판을 두른 칸
 T.box('panelw',.95,1.62,-77.,-68.2,0,HS,'xXyY',res=.10,collide=True);[T.box('steel',1.62,1.625,x-.03,x+.03,0,HS,'X') for x in np.arange(-77,-68,1.75)]
+for a0,a1,b0,b1 in((.95,1.62,-77.,-68.2),(4.98,5.95,-112.,-105.2)):
+    T.box('blackm',a0-.012,a1+.012,b0-.012,b1+.012,0,.10,'xXyYZ');T.box('blackm',a0-.012,a1+.012,b0-.012,b1+.012,HS-.09,HS,'xXyYz');[T.box('steel',a-.03,a+.03,b-.03,b+.03,.10,HS-.09,'xXyY') for a in(a0,a1) for b in(b0,b1)]
 SOLID2.append(np.array([T.p((a,b,0))[:2] for a,b in((.9,-77.),(1.65,-77.),(1.65,-68.2),(.9,-68.2))]))
 T.box('msteel',4.98,5.95,-112.,-105.2,0,HS,'xXyY',res=.10,collide=True);SOLID2.append(np.array([T.p((a,b,0))[:2] for a,b in((4.9,-112.05),(6.,-112.05),(6.,-105.15),(4.9,-105.15))]))
 F=PR.Fr(B,T.p((5.45,-112.0,0))[:2],KS,PF);F.quad('at13',(-.36,-.012,1.05),(.52,0,0),(0,0,1.15),uv=A8['hom'],sub=(2,3));F.tube('steel',[(.36,-.05,0),(.36,-.05,HS)],.03,8);F.box('dblue',.12,.42,-.16,0,.72,1.05,'xXyzZ')
@@ -137,7 +137,7 @@ for p,q in zip(rg_,rg_[1:]):
 hwall((14.33,-143.83),(16.87,-143.79),ZH,ZH+HH)
 # 계단으로 내려가는 구멍의 벽
 hwall((16.74,-136.23),(16.87,-143.8),ZH+.0,ZH+HH);hwall((16.74,-136.3),(16.87,-143.8),HS,ZH,col=False);hwall((17.38,-134.94),(16.74,-136.23),ZH,ZH+HH);hwall((18.80,-134.94),(18.80,-143.8),HS,ZH+HH) if 0 else [hwall((18.80,-143.8),(18.80,-136.3),HS,ZH+HH),hwall((18.80,-136.3),(18.80,-134.94),ZH,ZH+HH)]
-hwall((16.87,-143.8),(18.80,-143.8),HS,ZH+HH);hwall((18.27,-134.94),(18.80,-134.94),ZH,ZH+HH) if 0 else None
+hwall((16.87,-143.8),(18.80,-143.8),HS+.55,ZH+HH);hwall((18.80,-136.3),(16.74,-136.3),HS-.01,ZH,col=False);hwall((16.74,-136.29),(18.80,-136.29),HS-.01,ZH,col=False);hwall((16.87,-144.7),(18.80,-144.7),HS-.01,HS+.55,col=False);T.quad('hceil',(16.87,-143.8,HS+.55),(1.93,0,0),(0,-.9,0),res=.12,uvm=1.2);hwall((16.87,-143.8),(16.87,-144.7),HS-.01,HS+.55,col=False);hwall((18.80,-144.7),(18.80,-143.8),HS-.01,HS+.55,col=False);hwall((18.27,-134.94),(18.80,-134.94),ZH,ZH+HH) if 0 else None
 F=fl_(17.84,-136.3,KN_,KZ);w=.94
 def flightS(F,x0,x1,mat='speck'):
     n0=len(B.v['panelw|1']);flight(F,x0,x1);V=B.v['panelw|1'].pop();k=len(V)             # 밑면만 거친 콘크리트로 바꾼다
@@ -180,7 +180,7 @@ def onH(p,q,s,h0,w,h,uv,at='at13lit',fr='steel',th=.03):
     return F
 HN=((14.45,-127.14),(1.06,-127.36));HS_=((1.1,-132.44),(8.2,-132.32));HW=((-.78,-123.69),(-.53,-138.05));HD=((8.2,-132.32),(12.2,-137.73))
 onH(*HN,.347,.85,2.1,1.0,'info');F=onH(*HN,.485,0,.62,1.15,None,fr=None);F.box('panelw',-.32,.32,-.03,0,0,1.15,'xXyZ',res=.1);F.box('dred',-.05,.05,-.05,-.03,.9,1.0,'xXyzZ')
-F=onH(*HN,.66,0,2.,2.,None,fr=None);F.box('steel',-.98,.98,-.015,0,0,2.1,'xXyZ');F.box('panelw',-.94,.94,-.022,-.015,.02,2.06,'xXyZ',res=.12);F.box('mbase',-.004,.004,-.026,-.022,.02,2.06,'y');F.quad('at13',(.12,-.03,1.55),(.36,0,0),(0,0,.12),uv=A8['cau']);F.tube('steel',[(.08,-.06,.95),(.08,-.06,1.15)],.012,6)
+F=onH(*HN,.66,0,2.,2.,None,fr=None);door(F,-1.,1.,0,2.12,'panelw',pair=True)
 onH(*HS_,.74,.72,3.5,1.14,'pr',fr='mbase');F=onH(*HS_,.74,.72,3.9,1.14,None,fr=None);F.box('dback',-1.8,1.8,-.12,0,1.92,2.0,'xXyzZ');[LAMPS.append((*F.p((x,-.32,1.9)),2)) for x in(-1.2,0,1.2)]
 onH((1.1,-132.44),(8.2,-132.32),.16,.0,.75,2.0,None,fr='steel');onH(*HD,.16,.8,.62,1.1,'n45');onH(*HD,.55,.8,1.2,.8,'art')
 onH(*HW,.585,.35,.72,1.62,'n3');onH(*HW,.52,.9,.9,.68,'info');onH(*HW,.66,.9,1.0,.75,'art')
@@ -203,8 +203,8 @@ F.box('panelw',-2.75,2.75,-.16,.16,2.0,HH,'xXyYz',res=.12)
 for s in(1,-1):G_=PR.Fr(B,F.o[:2],-KE*s,KZ);G_.quad('at13lit',(-.5,-.17,2.05),(1.0,0,0),(0,0,.33),uv=A8['gate'],sub=(2,2));G_.quad('at13lit',(-2.6,-.17,2.05),(1.9,0,0),(0,0,.33),uv=A8['tr'],sub=(3,2))
 for t in(-129.41,-134.93):                                                          # 개찰기 줄 양옆의 유리 칸막이
     a,b=T.p((18.2 if t>-130 else 18.8,t,0)),T.p((20.1,t,0));solidq(a[:2],b[:2],KZ,KZ+1.8);L_=20.1-(18.2 if t>-130 else 18.8);F=PR.Fr(B,(a[:2]+b[:2])/2,KS,KZ);[F.box('steel',x-.025,x+.025,-.025,.025,0,1.2,'xXyYZ') for x in(-L_/2+.03,0,L_/2-.03)];F.box('kglasst',-L_/2,L_/2,-.006,.006,.1,1.1,'yY');F.box('steel',-L_/2,L_/2,-.03,.03,1.17,1.22,'xXyYzZ')
-# 개찰구 바깥 통로: 양끝은 셔터(다른 구역과 이을 자리)
-hwall((22.42,-136.6),(22.42,-126.2),ZH,ZH+HH);hwall((22.42,-126.2),(18.2,-126.2),ZH,ZH+HH,'shutterw');hwall((18.2,-126.2),(18.2,-129.41),ZH,ZH+HH);hwall((18.82,-134.93),(18.82,-136.6),ZH,ZH+HH);hwall((18.82,-136.6),(22.42,-136.6),ZH,ZH+HH,'shutterw');hwall((18.2,-134.93),(18.82,-134.93),ZH,ZH+HH) if 0 else None
+# 개찰구 바깥 통로: 북쪽 끝은 셔터, 남쪽 끝은 연결 통로 구역(z_keiolink)으로 트임
+hwall((22.42,-136.6),(22.42,-126.2),ZH,ZH+HH);hwall((22.42,-126.2),(18.2,-126.2),ZH,ZH+HH,'shutterw');hwall((18.2,-126.2),(18.2,-129.41),ZH,ZH+HH);hwall((18.82,-134.93),(18.82,-136.6),ZH,ZH+HH);hwall((18.2,-134.93),(18.82,-134.93),ZH,ZH+HH) if 0 else None
 onH((22.42,-136.6),(22.42,-126.2),.5,.7,3.9,1.14,'pr',fr='mbase');onH((22.42,-136.6),(22.42,-126.2),.84,.8,1.6,1.2,'info');onH((22.42,-136.6),(22.42,-126.2),.17,.8,1.4,1.2,'art')
 def hdisc(u,t):c=T.p((u,t,ZH+HH-.004));B.lathe('trim',c[0],c[1],[(.12,c[2]),(.12,c[2]-.012),(.09,c[2]-.012)],18);k=np.linspace(0,2*np.pi,15)[:-1];V=np.c_[c[0]+.09*np.cos(k),c[1]+.09*np.sin(k),np.full(14,c[2]-.010)];B.addfix('lamp',np.r_[V,[[c[0],c[1],c[2]-.010]]],np.tile([0,0,-1.],(15,1)),np.zeros((15,2)),[[i,(i+1)%14,14] for i in range(14)]);LAMPS.append((c[0],c[1],c[2]-.03,1))
 for u in np.arange(2.3,17.5,2.4):[hdisc(u,t) for t in(-128.7,-131.3)]

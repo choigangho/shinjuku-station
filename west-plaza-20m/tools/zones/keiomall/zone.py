@@ -67,3 +67,4 @@ fixt=[]                                                                   # 놓�
 exec(compile(open(ZDIR+'/plan.py').read(),ZDIR+'/plan.py','exec'))        # 평면과 바닥·천장·벽
 exec(compile(open(ZDIR+'/shops.py').read(),ZDIR+'/shops.py','exec'))      # 가게
 exec(compile(open(ZDIR+'/dress.py').read(),ZDIR+'/dress.py','exec'))      # 기둥, 계단, 간판, 소품
+exec(compile(open(ZDIR+'/seal.py').read(),ZDIR+'/seal.py','exec'))        # 이은 자리와 모서리의 틈 메우기

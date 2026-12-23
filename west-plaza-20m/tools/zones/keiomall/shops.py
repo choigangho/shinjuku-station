@@ -10,7 +10,7 @@ def framed(F,x0,x1,z0,z1,m='zk_frame',nx=1,nz=0,y=.05,w=.035,glass=True,bot=True
     for i in range(1,nx):q=x0+(x1-x0)*i/nx;F.box(m,q-w/2,q+w/2,y-.02,y+.02,z0,z1,'xXyY')
     for i in range(1,nz+1):q=z0+(z1-z0)*i/(nz+1);F.box(m,x0,x1,y-.015,y+.015,q-w/3,q+w/3,'yYzZ')
 def reveal(F,x0,x1,z0,z1,m='zk_white',d=.18):
-    F.quad(m,(x0,0,z0),(0,d,0),(0,0,z1-z0),res=.12);F.quad(m,(x1,d,z0),(0,-d,0),(0,0,z1-z0),res=.12);F.quad(m,(x0,0,z1),(x1-x0,0,0),(0,d,0),res=.12)
+    F.quad(m,(x0,0,z0),(0,d,0),(0,0,z1-z0),res=.12);F.quad(m,(x1,d,z0),(0,-d,0),(0,0,z1-z0),res=.12);F.quad(m,(x0,d,z1),(x1-x0,0,0),(0,-d,0),res=.12)
 def bowl(F,x,y,z,s=1.,c=0):F.lathe(('zk_white','blackm','redm')[c%3],x,y,[(.035*s,z),(.075*s,z+.05*s)],10);F.lathe(f'zk_g{(2,4,5,7)[c%4]}',x,y,[(.07*s,z+.043*s),(.03*s,z+.062*s),(.001,z+.066*s)],8)
 def hang(F,k,x,h=2.42,w=.60,m='zk_lit'):
     """벽에서 튀어나온 작은 간판: 앞뒤 두 면"""
@@ -55,6 +55,18 @@ def front(k,p,q,segs,sign=True,z=None,signx=None,hangx=None,sw=None):
         if c=='T' and b-a>1.0 and k in SHOPS and not np_:np_=1;poster(F,'v_'+k,(a+b)/2+(.15 if b-a>1.6 else 0),max(gz(a),gz(b))+.78,.56,1.25)
         if c=='T' and b-a>2.4:F.box('zk_white',a+.35,a+.80,-.015,0,gz(a)+1.0,gz(a)+1.35,'xXyzZ');F.box('zk_white',b-.6,b-.42,-.01,0,gz(b)+.35,gz(b)+.55,'xXyzZ')
     return F,L,[(F,a,b) for a,b in op]
+def sealend(F,A,C,z0,z1,m):
+    for s in(1,-1):F.quad(m,(A if s>0 else C,.186+.002*(s<0),z0),(s*(C-A),0,0),(0,0,z1-z0),res=.12)
+def sealop(F,x0,x1,a,b,z,ch,m):
+    """열린 앞면 둘레의 틈: 방 끝과 입구 끝 사이, 입구 위 안쪽 벽, 비탈 문턱. z는 방 바닥 높이"""
+    zo=F.o[2];g=lambda x:zf(F.p((x,0,0))[:2])-zo;zr=z-zo;t=zr+ch+.02
+    def two(m,A,B_,za,zb,ta,tb,y,r=.12):
+        P=[np.array(F.p(v)) for v in((A,y,za),(B_,y,zb),(B_,y,tb),(A,y,ta))]
+        for Q,s in((P,1),(P[::-1],-1)):n=F.d((0,-s,0));B.addfix(m,np.array(Q),np.tile(n,(4,1)),np.zeros((4,2)),[[0,1,2],[0,2,3]])
+    two(m,a-.03,b+.03,FH-.012,FH-.012,t,t,.162)
+    lo=min(g(a),g(b),zr)-.03
+    if abs(g(a)-g(b))>.01 or abs(g(a)-zr)>.01:two('zk_stone',a-.03,b+.03,lo,lo,max(g(a)-.002,zr-.006),max(g(b)-.002,zr-.006),.0)
+    F.quad('zk_stone',(a-.03,-.12,lo),(b-a+.06,0,0),(0,.42,0))
 def room(k,at,fronts,depth,walk,z,style,ch=2.72,lamps=None):
     """앞면 뒤의 방. 앞면 선에서 depth만큼. walk면 걸어 들어갈 수 있다"""
     SPc=space(*at);strips=[]
@@ -93,7 +105,19 @@ def room(k,at,fronts,depth,walk,z,style,ch=2.72,lamps=None):
             if R.buffer(-.4).contains(Point(p)):
                 if style in('shop','pale'):louver(p,z+ch,8,.26)
                 else:downl(p,z+ch,.09,1)
-    if walk:WALKR.append(RR)
+    for F,L_,op in fronts:                                                # 방 끝과 앞면 끝 사이의 세로 틈
+        xs=[(np.array(c)-F.o[:2])@F.ex[:2] for g in polys(R.intersection(Polygon([F.p(v)[:2] for v in((-L_/2-.3,.1,0),(L_/2+.3,.1,0),(L_/2+.3,.5,0),(-L_/2-.3,.5,0))]))) for c in g.exterior.coords]
+        for A,C in((-L_/2-.02,min(xs)+.012),(max(xs)-.012,L_/2+.02)) if xs else ():
+            if .045<C-A<.5:sealend(F,A,C,z-F.o[2]-.1,z-F.o[2]+ch+.02,WM_)
+    if walk:
+        for F,L_,op in fronts:
+            I=LineString([F.p((-L_/2,.14,0))[:2],F.p((L_/2,.14,0))[:2]]).intersection(R.buffer(.03));xs=[(np.array(c)-F.o[:2])@F.ex[:2] for g in getattr(I,'geoms',[I]) for c in g.coords]
+            for _,a,b in op:sealop(F,min(xs)+.02,max(xs)-.02,a,b,z,ch,WM_) if xs else print('틈 막기 건너뜀',k)
+            e_=[min(xs)-.02]+sorted(v for _,a,b in op for v in(a,b))+[max(xs)+.02];zo=F.o[2]                # 안쪽 앞벽 아래와 방 바닥 사이
+            for a,b in zip(e_[::2],e_[1::2]):
+                h=max(zf(F.p((v,0,0))[:2]) for v in(a,b))+.04
+                if b-a>.03 and h-z>.05:F.quad('zk_dkwd',(b,.128,z-.02-zo),(a-b,0,0),(0,0,h-z+.02),res=.12)
+        WALKR.append(RR)
     return dict(R=R,W=WL,D=doors,z=z,k=k,walk=walk,fr=fronts)
 def place(rm,F,x0,x1,y0,y1,h,gap=.95,force=False):
     """자리가 비었는지 보고 차지한다"""

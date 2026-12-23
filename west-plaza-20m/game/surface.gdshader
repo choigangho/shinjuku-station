@@ -19,7 +19,7 @@ uniform float base_y = 0.0;     // 구역의 바닥 높이
 uniform vec3 env_o = vec3(-0.2,1.5,-0.8);   // 주변 그림을 찍은 자리
 uniform vec2 panel_origin = vec2(0.0);
 // 구역별 빛 맞춤(look.json): 상자마다 빛의 배율(색 포함)과 명암 폭
-const int LOOK_MAX = 48;
+const int LOOK_MAX = 72;
 uniform int look_n = 0;
 uniform vec4 look_xz[LOOK_MAX];     // 상자의 x0, x1, z0, z1
 uniform vec4 look_y[LOOK_MAX];      // 높이 y0, y1, 경계가 섞이는 폭(m), 명암 폭

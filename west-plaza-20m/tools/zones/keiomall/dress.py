@@ -42,7 +42,7 @@ def stairup(k,n=13,rise=.17,run=.30,h=3.0,sign='stair',mat='zk_tile',tail=1.3):
     ccol(F,-a,a,.0,-.3,3.);w=min(2.2,L*.8);F.box('zk_white',-w/2-.02,w/2+.02,.05,.11,2.45,2.45+w*.168+.02,'xXyYzZ');pic(F,sign,0,.048,2.46,w,w*.168,'zk_lit');return F,L
 for k in('s33','s161','s96','s3','s189','s164','s209','s128'):stairup(k,h=CH if k!='s128' else 2.9)
 for k in('s127','s173'):                                                  # 내려가는 계단: 접이문으로 막음(추정)
-    F,L=seg(*STR[k]);F.quad('zk_shw',(-L/2,.05,0),(L,0,0),(0,0,2.5),res=.08,uvm=1.92);F.quad('zk_white',(-L/2,.0,2.5),(L,0,0),(0,0,.52),res=.12);F.box('steel',-L/2,L/2,.0,.05,2.46,2.5,'yz');ccol(F,-L/2,L/2,.04,-.2,3.)
+    F,L=seg(*STR[k]);F.quad('zk_shw',(-L/2,.05,0),(L,0,0),(0,0,2.5),res=.08,uvm=1.92);F.quad('zk_white',(-L/2,.0,2.5),(L,0,0),(0,0,.52),res=.12);F.box('steel',-L/2,L/2,.0,.05,2.46,2.5,'yz');reveal(F,-L/2,L/2,-.02,2.5,'steel',.07);F.quad('steel',(-L/2,-.01,.002),(L,0,0),(0,.08,0));ccol(F,-L/2,L/2,.04,-.2,3.)
 # 남동쪽 넓은 계단(8단, 확인: 도면의 단 수. 참 뒤는 추정)
 n=8;pf=[np.array(v,float) for v in S168];pt=[np.array(v,float) for v in S168T];lp=lambda i:[a+(b-a)*i/n for a,b in zip(pf,pt)]
 for i in range(n):
@@ -50,14 +50,19 @@ for i in range(n):
     for j in(0,1):
         B.quad('zk_step',(*a[j],z),(*(a[j+1]-a[j]),0),(0,0,.17),.10);P=Polygon([a[j],a[j+1],b[j+1],b[j]]);bb=P.bounds;f=Flat(z+.17,True,(bb[0]-.05,bb[1]-.05,bb[2]+.05,bb[3]+.05),.12);f.put('zk_step',P,1.6)
         F,L=seg(a[j],a[j+1]);F.box('blackm',-L/2,L/2,-.004,.045,z+.166-F.o[2],z+.174-F.o[2],'yZ')
-zl=ZS_+n*.17;bk=[pt[0]+(1.6,2.9),pt[1]+(2.2,2.4),pt[2]+(3.0,1.5)];LD=Polygon(pt+bk[::-1]).buffer(0);bb=LD.bounds;f=Flat(zl,True,(bb[0]-.05,bb[1]-.05,bb[2]+.05,bb[3]+.05),.12);f.put('zk_step',LD,1.6)
-AL=unary_union([LD,Polygon(pf+pt[::-1]).buffer(.0)]).buffer(.01);bb=AL.bounds;f=Flat(zl+2.75,False,(bb[0]-.05,bb[1]-.05,bb[2]+.05,bb[3]+.05),.12);f.put('zk_ceil',AL,1.6)
-for a,b,m in((bk[0],bk[1],'panelw'),(bk[1],bk[2],'panelw'),(pf[0],pt[0],'panelw'),(pt[0],bk[0],'panelw'),(pt[2],pf[2],'panelw'),(bk[2],pt[2],'panelw')):
+zl=ZS_+n*.17;bk=[pt[0]+(1.6,2.9),pt[1]+(2.2,2.4),pt[2]+(3.0,1.5)];LD=Polygon(pt+bk[::-1]).buffer(0);bb=LD.bounds;f=Flat(zl,True,(bb[0]-.05,bb[1]-.05,bb[2]+.05,bb[3]+.05),.12);f.put('zk_step',LD,1.6) if not JOIN else None      # JOIN: 참은 게이오 연결 통로 구역(z_keiolink)이 만든다
+AL=unary_union([*([] if JOIN else [LD]),Polygon(pf+pt[::-1]).buffer(.0)]).buffer(.01);bb=AL.bounds;f=Flat(zl+2.75,False,(bb[0]-.05,bb[1]-.05,bb[2]+.05,bb[3]+.05),.12);f.put('zk_ceil',AL,1.6)
+for a,b,m in((pf[0],pt[0],'panelw'),(pt[2],pf[2],'panelw'),*(() if JOIN else ((bk[0],bk[1],'panelw'),(bk[1],bk[2],'panelw'),(pt[0],bk[0],'panelw'),(bk[2],pt[2],'panelw')))):
     F,L=seg(a,b);F.o[2]=ZS_;F.quad(m,(-L/2,0,0),(L,0,0),(0,0,4.2),res=.11,uvm=2.)
 for j in(0,1):
-    F,L=seg(pf[j],pf[j+1]);F.quad('panelw',(L/2,.0,CHH),(-L,0,0),(0,0,1.2),res=.12);ccol(F,-L/2,L/2,.0,-.2,CHH);w=2.4;F.box('zk_white',-w/2,w/2,.05,.11,2.42,2.86,'xXyYzZ');pic(F,'stair',0,.047,2.44,w-.05,(w-.05)*.168,'zk_lit')
+    F,L=seg(pf[j],pf[j+1]);F.quad('panelw',(L/2,.0,CHH),(-L,0,0),(0,0,1.2),res=.12);w=2.4
+    if JOIN:                                                               # 걸어 오르는 계단: 충돌면은 비탈 하나
+        F.box('zk_white',-w/2,w/2,.05,.11,2.42,2.68,'xXyYzZ');pic(F,'d4',0,.047,2.44,w-.05,(w-.05)*.0931,'zk_lit');q=[(*pf[j],ZS_),(*pf[j+1],ZS_),(*pt[j+1],zl),(*pt[j],zl)];B.col.append(np.array([[q[0],q[1],q[2]],[q[0],q[2],q[3]]]))
+        a,b=(pf[0],pt[0]) if j==0 else (pf[2],pt[2]);B.col.append(np.array([[(*a,ZS_-.1),(*b,ZS_-.1),(*b,zl+2.4)],[(*a,ZS_-.1),(*b,zl+2.4),(*a,zl+2.4)]]))
+    else:ccol(F,-L/2,L/2,.0,-.2,CHH);F.box('zk_white',-w/2,w/2,.05,.11,2.42,2.86,'xXyYzZ');pic(F,'stair',0,.047,2.44,w-.05,(w-.05)*.168,'zk_lit')
     for s in np.linspace(-L/2+1,L/2-1,3):F.tube('steel',[(s,.15,.95),(s,.15,.17)],.02,8)
-for c in((-131.5,-74.8),(-134.8,-72.9),(-124.8,-78.6)):tubel(c,zl+2.75,(.86,-.5),3)
+for c in((-131.5,-74.8),(-134.8,-72.9),(-124.8,-78.6)) if not JOIN else ((-133.,-75.0),(-125.4,-81.0)):tubel(c,zl+2.75,(.86,-.5) if c[0]<-130 else (.46,-.88),3)
+if JOIN:LAMPS+=[(x,y,2.85,3) for x,y in((-131.5,-72.6),(-128.6,-74.2),(-123.9,-77.4),(-122.2,-80.6))]                    # 옆 구역 등의 빛
 # ---------- 이음과 임시 벽
 OUTZ=jn(*REG.values(),*WALKR)
 def gseg(k):                                                              # 걷는 쪽에서 본 왼쪽·오른쪽

@@ -141,13 +141,20 @@ def stair(P,ring,lit):
             B.tube('steel',[[*(h+d*t),.8+top*t/Lh],[*(h+d*t+w*sgn*.05),.78+top*t/Lh]],.008,8)
     e0=m1+d*(.3*n)+w*(W+.12);e1=m1+d*(.3*n)-w*(W+.12);e=e1-e0;sg_=1 if e[0]*0+(e[1]*d[0]-e[0]*d[1])>0 else -1
     if sg_<0:e0,e=e1,-e
-    B.quad('walltile',(*e0,0),(*e,0),(0,0,H+.3),.08,1.2,collide=True)      # 계단 아래 뒷막음(추정)
-    s=1.35;hp=Polygon([m1+w*(W+.12)+d*s,m1-w*(W+.12)+d*s,m1-w*(W+.12)+d*(L+.0),m1+w*(W+.12)+d*(L+.0)]);holes.append(hp)
+    gap=max(0.,(H-top)/.527);se=.3*n+gap+.02                                 # 계단은 지상 광장 구역(z_westground)이 이어받아 땅까지 오른다. 천장 구멍은 계단이 천장보다 높아지는 데까지
+    B.quad('walltile',(*e0,0),(*e,0),(0,0,min(H+.3,top)-.03),.08,1.2,collide=True)      # 계단 아래 뒷막음(추정)
+    if gap:                                                 # 뒷막음과 천장 사이: 이어지는 계단의 밑면과 옆면(추정)
+        o_=np.r_[e0,top-.03];v_=np.r_[d*(gap+.02),H+.02-top+.03];B.quad('white',o_,(*e,0),v_,.10)
+        for q_,s_ in((e0,-1),(e0+e,1)):
+            V=np.array([[*q_,top-.03],[*(q_+d*(gap+.02)),H+.02],[*q_,H+.02]]);N_=np.r_[e/np.hypot(*e)*s_,0];B.addfix('white',V,np.tile(N_,(3,1)),np.zeros((3,2)),[[0,1,2],[2,1,0]])
+    s=1.35;hp=Polygon([m1+w*(W+.12)+d*s,m1-w*(W+.12)+d*s,m1-w*(W+.12)+d*se,m1+w*(W+.12)+d*se]);holes.append(hp)
     Zt=top+2.5;r4=np.array(hp.exterior.coords)[:4]
     if Polygon(r4).exterior.is_ccw is False:r4=r4[::-1]
     for i in range(4):                                      # 천장 위 계단실
-        a,b=r4[(i+1)%4],r4[i];B.quad('shaft',(*a,H),(*(b-a),0),(0,0,Zt-H),.12,1.2)
-    B.quad('sky' if lit else 'shaft',(*r4[3],Zt),(*(r4[2]-r4[3]),0),(*(r4[0]-r4[3]),0),.2,1.2)
+        a,b=r4[(i+1)%4],r4[i]
+        if ((a+b)/2-m1)@d>se-.05:continue                    # 위쪽 끝은 트임
+        B.quad('shaft',(*a,H),(*(b-a),0),(0,0,Zt-H),.12,1.2)
+    a,b=m1+w*(W+.12)+d*s,m1-w*(W+.12)+d*s;B.quad('white',(*b,Zt),(*(a-b),0),(*(d*(.3*n-s)),0),.12);LAMPS.extend([(*(m1+d*(.3*n-.4)+w*k),Zt-.15,3) for k in(-.7,.7)])      # 계단실 천장과 위에서 드는 빛
     return m1,d,w,W
 N=None
 for P,ring in stairs:
@@ -235,11 +242,12 @@ STORE=on(213.6,-.32);carve(STORE,WF,6.4,1.5)
 _a,_b=np.array([-99.64,203.65]),np.array([-91.75,202.09]);TF=np.array([_b[1]-_a[1],-(_b[0]-_a[0])]);TF/=np.hypot(*TF);TK=(_a+_b)/2;carve(TK,TF,6.6,1.6)
 SA,SB_=np.array([-95.9,181.75]),np.array([-91.45,180.95]);SF2=np.array([.18,.984]);SM=(SA+SB_)/2;carve(SM,SF2,3.7,5.2)       # 1층으로 오르는 계단(남쪽 블록)
 CURRY=np.array([-113.6,180.4]);CUR=None
+NOWALL=unary_union([SBH.buffer(.06)]+[LineString([r[2],r[3]]).buffer(.12) for P_s,r in stairs if P_s.centroid.x<-116])      # 이어지는 계단이 지나가는 자리: 벽 덩어리의 면을 세우지 않음
 def wallring(co,mat,z0=0,z1=H,rs=None):
     co=np.array(co)
     for a,b in zip(co,co[1:]):
         L=np.hypot(*(b-a))
-        if L<.03:continue
+        if L<.03 or NOWALL.contains(Point((a+b)/2)):continue
         near=CORE.buffer(6).distance(Point((a+b)/2))<.1
         n=max(1,int(L/12))
         for i in range(n):
@@ -355,17 +363,18 @@ p0,p1=np.array([-126.15,196.55]),np.array([-125.75,204.95]);mid=(p0+p1)/2;half=(
 board(mid,half,.47,2.385,2,'big',.14,'signlit')
 for t in(-.8,0,.8):B.box('steel',(*(mid+half*t),2.85),(.015,0),(0,.015),.05)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'dress.py')).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'gapfix.py')).read())
 # ---------- 서쪽 차도 가장자리: 난간말뚝과 바깥 하늘
 for y in np.arange(170,235,1.7):PP.place(B,'bollard',-152.4,y)
-B.quad('sky',(-178,150,-.5),(0,90,0),(0,0,14))
-B.quad('sky',(-178,150,9),(0,86,0),(27.5,0,0))
+B.quad('skyb',(-178,150,-.5),(0,90,0),(0,0,14))
+B.quad('skyb',(-178,150,9),(0,86,0),(27.5,0,0))
 facing('concrete',(-178,Y1),(-152,Y1),0,3.4,(0,-1),.3)
 facing('concrete',(X0,Y0),(X0,Y1),H,4.4,(-1,0),.3)
 B.col.append(np.array([[[-153.2,Y0,0],[-153.2,Y1,0],[-153.2,Y1,3]],[[-153.2,Y0,0],[-153.2,Y1,3],[-153.2,Y0,3]]]))
 def room(o,f,w,a,b):
     """손님이 못 들어가는 방(보행 검사에서 제외): 앞면 가운데 o, 앞방향 f, 깊이 a~b"""
     f=np.array(f,float)/np.hypot(*f);e=np.array([-f[1],f[0]])*w/2;return np.array([o-f*a+e,o-f*b+e,o-f*b-e,o-f*a-e])
-STAFF=[room(TK,TF,6.7,-.2,1.7),room(K,SF,1.7,-.05,1.85),np.array([(-63.3,180.),(-61.4,180.),(-61.4,188.6),(-63.3,188.6)])]+[np.array(r)[:4] for P_s,r in stairs if P_s.centroid.x<-116]       # 매표소 안, 과자 매점 안, 계단 밑
+STAFF=[room(TK,TF,6.7,-.2,1.7),room(K,SF,1.7,-.05,1.85),np.array([sbp(4,1.75),*[sbp(10.0,b) for b in np.arange(1.75,-1.71,-.3)],sbp(10.0,-1.74),sbp(4,-1.74),sbp(4,1.75)])]+[np.array(r)[:4] for P_s,r in stairs if P_s.centroid.x<-116]       # 매표소 안, 과자 매점 안, 계단 밑
 if os.environ.get('ZONE'):exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'zone_tail.py')).read())      # 따로 만드는 구역 한 곳만 저장
 wallseams()
 M=B.done();ntri=0;core=0
@@ -374,5 +383,8 @@ for m,g in M.items():
 print('삼각형',ntri,'핵심 구간',core,'정점',sum(len(g['v']) for g in M.values()),'차트',len(B.charts),'아틀라스 사용',B.sys[0]/4096,B.sys[1]/4096,'조명',len(LAMPS),'텍셀',sum(c[2]*c[3] for c in B.charts))
 # 옆 구역에서 넘어오는 빛: 트인 곳 바깥에 보이지 않는 등을 둔다(옆 구역은 따로 굽기 때문. 밝기는 추정)
 LAMPS+=[(x,y,.55,3) for x in(-48.6,-45.6,-42.6) for y in(280.,283.5,287.,290.5)]+[(x,y,3.5,3) for x in(-151.,-154.,-157.) for y in(43.2,45.,46.8)]
-LAMPS+=[(x,y,2.8,3) for x in(-165.6,-168.6,-171.6) for y in(133.,137.,141.,145.,149.)]+[(x,y,2.4,3) for x in(-99.,-95.,-91.,-87.,-83.) for y in(82.5,79.5,76.5)]
+LAMPS+=[(x,y,2.8,3) for x in(-165.6,-168.6,-171.6) for y in(133.,137.,141.,145.,149.)]+[(x,y,2.4,3) for x in(-99.,-95.,-91.,-87.,-83.) for y in(82.5,79.5,76.5)]+[(x,y,2.95,3) for x in(-102.6,-100.9) for y in(-35.5,-38.5,-41.5)]+[(-57.85+x+y*.09,65.-y,2.6+y*.25,3) for x in(-1.2,1.2) for y in(1.2,3.2)]+[(-41.+x+y*.09,71.2-y,2.6+y*.25,3) for x in(-1.4,0,1.4) for y in(1.2,3.2)]+[(-24.5+x+y*.09,78.9-y,2.6+y*.25,3) for x in(-.8,.8) for y in(1.2,3.2)]+[(-61.9+x,182.6-y,2.6+y*.25,3) for x in(-.8,.8) for y in(1.2,3.2)]+[(-8.93+x+y*.09,81.23-y,2.6+y*.25,3) for x in(-.8,.8) for y in(1.2,3.2)]
+for m_,g_ in M.items():                                                              # 게이오 터널의 어두운 천장이 위층 통로(z_keiolink, 바닥 +0.21m) 위로 솟지 않게 낮춘다
+    if m_.split('|')[0] in('bcave','bcave2'):
+        v_=g_['v'];k_=(v_[:,2]>.05)&(v_[:,1]<-40)&(v_[:,1]>-100);v_[k_,2]=.05
 pickle.dump(dict(mesh=M,charts=B.charts,lamps=LAMPS,col=np.concatenate(B.col),cols=cols+KCOLS,raised=RAISED,solids=[np.array(q.exterior.coords) for q in polys(sol) if not(q.bounds[0]>-123 and q.bounds[2]<-118 and q.bounds[3]<185)]+STAFF+EXTRA+[np.array(r.coords) for r in WORLD.interiors]+[np.array(esr(.2,7.4,1.75).exterior.coords),np.array(Polygon([SM-SF2*a+np.array([SF2[1],-SF2[0]])*b for a,b in((2.6,-1.9),(2.6,1.9),(5.4,1.9),(5.4,-1.9))]).exterior.coords)],outline=np.array(WORLD.exterior.coords),tri=(ntri,int(core)),zones=[dict(col=np.concatenate(COL1),cols=KC1_,raised=RAISED2,solids=SOLID2,outline=OUT2,extra=EXTRA2),dict(col=np.concatenate(COL2),cols=KC2_,raised=[],solids=SOLID3,outline=OUT3)]),open(os.environ.get('WORK','/tmp/w')+'/scene.pkl','wb'))

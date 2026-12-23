@@ -24,6 +24,7 @@ def rflat(mat,poly,z,up,o,e,res,uvm,collide=False,cu=16.,cv=9.):
             for j in range(int(np.floor(y0/cv)),int(np.floor(y1/cv))+1):
                 for c in polys(p.intersection(box(i*cu,j*cv,(i+1)*cu,(j+1)*cv))):
                     if c.area<.002:continue
+                    c=c.buffer(.006,join_style=2)                                     # 칸 사이의 머리카락 틈을 막으려고 6mm 겹침
                     a0,b0,a1,b1=c.buffer(.05).bounds;w,h=max(2,int((a1-a0)/res)+1),max(2,int((b1-b0)/res)+1);g,k=np.meshgrid(np.linspace(a0,a1,w),np.linspace(b0,b1,h));N=np.array([0,0,1. if up else -1.]);W_=o+g[...,None]*e+k[...,None]*n
                     ch=B.chart(np.dstack([W_,np.full(g.shape,z)])+N*.003,np.broadcast_to(N,g.shape+(3,)));v,f=tri(c);V=np.c_[o+v[:,:1]*e+v[:,1:]*n,np.full(len(v),z)]
                     B.addfix(mat,V,np.broadcast_to(N,V.shape),v/uvm if up else v*[1,-1]/uvm,f,B.cuv(ch,(v[:,0]-a0)/(a1-a0),(v[:,1]-b0)/(b1-b0)),collide)

@@ -1,7 +1,7 @@
 # 마루노우치선 두 구역(승강장, 위층 통로)이 함께 쓰는 도구. zone.py가 exec로 불러온다
 # 승강장 좌표 W(u,v,h): u는 가운데 선을 따라 동쪽, v는 북쪽(왼쪽), h는 승강장 바닥에서 위로.
 # 가운데 선과 폭은 실내지도 B2의 기둥 두 줄(확인)에서 구함: x 15까지 곧고 그 동쪽은 남쪽으로 휘며(R 약 360m) 좁아진다
-sys.path.insert(0,os.path.join(ZDIR,'../z_marunouchi'))
+sys.path.insert(0,os.path.join(ZDIR,'../z_marunouchi'));import zone_polish as ZPL
 from tex import O as _O
 import importlib.util as _iz;_q=_iz.spec_from_file_location('zm_tex',os.path.join(ZDIR,'../z_marunouchi/tex.py'));_t=_iz.module_from_spec(_q);_q.loader.exec_module(_t);ZA=_t.ZA
 ZP=-5.40;ZU=-2.10;ZUC=.63;PCH=2.50                                                        # 승강장 바닥(계단 20단 x .165, 추정), 위층 바닥과 천장, 승강장 천장(사진 계산)

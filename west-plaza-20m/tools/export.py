@@ -17,7 +17,7 @@ for p,nm in enumerate(PARTS):
     man.update(zone(D if p==0 else D['zones'][p-1]));man['extra']=[zone(e) for e in (D.get('extra',[]) if p==0 else D['zones'][p-1].get('extra',[]))];man['surfaces']=[];o=0;H=K['lm'][p].shape[0]
     for m,n in zip(K['names'],K['lens']):
         base,_,q=m.partition('|');o+=n
-        if int(q or 0)!=p:continue
+        if int(q or 0)!=p or base in ('skyb',)+(('zp_sky',) if os.environ.get('JOIN') else ()):continue                    # skyb: 빛 계산에만 쓰는 하늘 판(지상 광장이 생겨 화면에서는 뺌)
         s=M[m];uv2=s['lm'].copy().astype('f4');k=uv2[:,0]>=0;uv2[k,1]=(uv2[k,1]-p)*4096/H
         col=np.sqrt(np.clip(K['vc'][o-n:o]/16,0,1));c=np.zeros((n,4),'u1');c[:,:3]=np.round(col*255);c[:,3]=255
         man['surfaces'].append(dict(name=base,n=n,v=put(g(s['v'])),nm=put(gn(s['n'])),uv=put(s['uv'].astype('<f4')),uv2=put(uv2),c=put(c),i=put(s['f'][:,::-1].astype('<i4'))))

@@ -31,14 +31,15 @@ for i,u in enumerate(np.arange(-48.,-8.,3.9)):
     k=('ad1','poster','ad4','ad2','ad3')[i%5];panel(u,CN,.95,.86,1.02,k,'S',fr='zo_steel')
     if i%3!=1:panel(u+1.,CN,.95,.86,1.02,('ad3','ad1','note','ad4')[i%4],'S',fr='zo_steel')
 panel(-30.,CS,.85,1.5,1.45,'map','N',True,fr='zo_boardg',th=.06);panel(-28.2,CS,.85,1.0,1.45,'info','N',True,fr='zo_boardg',th=.06);put('hydrant',-20.,CS+.1,'N');put('vending_white',-38.,CS+.42,'N');put('vending_red',-36.8,CS+.42,'N');put('bins_2',-35.5,CS+.3,'N')
-W.box('zo_steel',-14.,-13.,CS,CS+.03,0,2.1,'xXYZ',res=.1);panel(-13.5,CS+.03,1.5,.3,.14,'door','N',fr=None,th=.003);panel(UW_,25.4,1.35,2.2,.34,'exitn','E',True,fr='mbase',th=.05)
+pdoor(-13.5,CS,'N');panel(UW_,25.4,1.35,2.2,.34,'exitn','E',True,fr='mbase',th=.05)
 def hangu(u,k,w,h,f,z=2.1):
     """통로를 가로질러 매단 표지. 동서로 걷는 사람이 봄"""
     e=.07 if f=='E' else -.07;W.box('zo_steel',u-.07,u+.07,23.5-w/2-.03,23.5+w/2+.03,z-.03,z+h+.03,'xXyYzZ');panel(u+e,23.5,z,w,h,k,f,True,fr=None,th=.004);[W.tube('mbase',[(u,23.5+o,z+h),(u,23.5+o,CH)],.014,6) for o in(-w/3,w/3)]
 hangu(-10.,'exitn',2.2,.34,'E');hangu(-34.,'exitn',2.2,.34,'E');hangu(-46.,'dirn',2.6,.26,'W');hangu(-22.,'dirn',2.6,.26,'W')
 for u in(-44.,-26.,-8.):
     for n_,o in(('speaker',0),('smoke',1.2),('diffuser',2.5)):p=W.p((u+o,23.5+(.9 if n_!='diffuser' else .6),CH));PP.place(B,n_,p[0],p[1],0,p[2])
-floor('tactile2',-53.,-4.2,23.35,23.65,.004,.5,.3,60,False);floor('tactile2',-4.25,-3.95,23.65,32.2,.004,.5,.3,60,False);floor('tactile2',-53.,-52.7,23.65,28.2,.004,.5,.3,60,False);floor('tactile2',-4.2,.1,51.9,52.2,HT+.004,.5,.3,60,False)
+guide([((-52.85,28.2),(-52.85,23.5)),((-52.85,23.5),(UC,23.5)),((UC,23.5),(UC,32.2)),((-52.85,28.2),(-52.0,28.2))],pads=[((UC-1.45,TP-.35),(UC+1.45,TP-.35)),((-51.95,TC3-1.45),(-51.95,TC3+1.45))])
+guide([((UC,52.05),(0.,52.05)),((UC,52.05),(UC,50.6)),((0.,52.05),(0.,50.6))],HT,pads=[((UC-1.45,50.45),(UC+1.45,50.45)),((-1.45,50.45),(1.45,50.45))])
 # ---------- 지하 1층 개찰구 안쪽
 Q=[(-28.6,G0[1]),tuple(G0),tuple(G1),(-28.6,G1[1])]
 def polyf(mat,h,up):

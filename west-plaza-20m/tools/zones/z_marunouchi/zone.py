@@ -116,7 +116,7 @@ def endw(u,f,vs,h1=PCH):
     for v0,v1 in vs:
         P=[(u,v1,0),(u,v0,0),(u,v0,h1),(u,v1,h1)] if f=='u' else [(u,v0,0),(u,v1,0),(u,v1,h1),(u,v0,h1)];wq('zm_marble',P,res=.12,uvm=1.8);wcol((u,v0),(u,v1),-1.,2.4)
 endw(UP0,'U',((-VE,WV0),(WV1,VE)));endw(UP1,'u',((-VE,VE),))
-F=wfrm(UP0+.0,3.9,'U');F.box('doorg',-.45,.45,-.03,0,0,2.05,'xXyZ',res=.12);zsign(F,-1.3,.8,.8,1.12,'p0');F=wfrm(UP1,0,'u');F.box('doorg',-.9,.9,-.03,0,0,2.05,'xXyZ',res=.12);zsign(F,2.7,.75,2.0,1.12,'wide');zsign(F,-2.7,.75,2.0,1.12,'wide2')
+F=wfrm(UP0+.0,3.9,'U');ZPL.door(F,-.48,.48,0,2.1);zsign(F,-1.3,.8,.8,1.12,'p0');F=wfrm(UP1,0,'u');ZPL.door(F,-.95,.95,0,2.1,pair=True);zsign(F,2.7,.75,2.0,1.12,'wide');zsign(F,-2.7,.75,2.0,1.12,'wide2')
 # ---------- 서쪽 계단: 메트로 서쪽 개찰구 안에서 동쪽으로 20단 내려온다
 PW=lambda x,y,z:W3(UW1+y,(WV0+WV1)/2-x,-ZP+ZU+z)                                          # x 오른쪽(남), y 내려가는 쪽(동)
 hw=(WV1-WV0)/2;zt=ZU-ZP;zc=ZUC-ZP
@@ -149,6 +149,7 @@ wq('zm_marble',[(UW9,WV0,zt),(UW9,WV1,zt),(UW9,WV1,zc),(UW9,WV0,zc)],res=.13,uvm
 # ---------- 동쪽 계단: 동쪽 개찰구 안에서 서쪽으로 내려온다. 계단 둘 사이에 에스컬레이터(막힘)
 PE=lambda x,y,z:W3(UE1-y,x,-ZP+ZU+z)                                                       # x 오른쪽(북), y 내려가는 쪽(서)
 EM=.72
+q4('mbase',[PE(-EV,0,-.40),PE(EV,0,-.40),PE(EV,SL,-SR*SN-.40),PE(-EV,SL,-SR*SN-.40)])      # 계단과 에스컬레이터 사이로 바깥이 보이지 않게
 for x0,x1 in((-EV,-EM),(EM,EV)):
     flight(PE,SN,SR,ST,x0,x1);scol(PE,x0,x1,-.02,0,SL,-SR*SN)
     for x in(x0+.08,x1-.08):grips(PE,x,((-.35,0),(0,0),(SL,-SR*SN),(SL+.35,-SR*SN)));[B.tube('steel',[PE(x,y,-y*SR/ST-.05),PE(x,y,-y*SR/ST+.86)],.017,6) for y in np.arange(.1,SL,1.45)]
@@ -171,7 +172,11 @@ for s in(-1,1):
 wcol((UE2-1.05,-EM),(UE2-1.05,EM),-1,2.4);wcol((UE1,-EM),(UE1,EM),0,4.6);wq('msteel',[(UE2-.95,-.45,.006),(UE2,-.45,.006),(UE2,.45,.006),(UE2-.95,.45,.006)],sub=(2,2))
 F=wfrm(UE2-1.0,0,'u');F.box('redm',-.44,.44,-.02,.02,.55,.95,'xXyYzZ');F.box('zm_doorw',-.38,.38,-.024,.024,.60,.90,'yY')
 # ---------- 승강기(동쪽 끝, 자리는 실내지도 B2의 개찰구 안 튀어나온 곳)
-ue,ve=Winv(66.9,296.2);wbox('zm_doorw',ue-1.25,ue+1.25,ve-1.25,ve+1.25,0,PCH,'uUvV',res=.12,collide=True);F=wfrm(ue-1.25,ve,'u');F.box('steel',-.62,.62,-.04,0,0,2.2,'xXyZ',res=.1);F.box('doorg',-.45,.45,-.046,-.04,0,2.05,'y');F.box('blackm',-.004,.004,-.05,-.046,0,2.05,'y');zsign(F,.93,1.4,.36,.38,'ev')
+ue,ve=Winv(66.9,296.2);wbox('zm_doorw',ue-1.25,ue+1.25,ve-1.25,ve+1.25,0,PCH,'uUvV',res=.12,collide=True);F=wfrm(ue-1.25,ve,'u');ZPL.lift(F,.96,2.08);zsign(F,.95,1.45,.36,.38,'ev')
+Q_=[W3(ue+a*1.25,ve+b*1.25,0)[:2] for a,b in((-1,1),(-1,-1),(1,-1),(1,1))]                # 승강기 탑: 판 이음매, 걸레받이, 모서리 쇠테. 휜 좌표라 실제 모서리에서 잰다
+for i in range(4):
+    p,q=Q_[i],Q_[(i+1)%4];L=np.hypot(*(q-p))/2;d=(q-p)/L/2;F=PR.Fr(B,(p+q)/2,(d[1],-d[0]),ZP)
+    [ZPL.seams(F,a,b,0,PCH,1.25,(1.25,2.20),.10,'mbase',True) for a,b in(((-L,-.62),(.62,L)) if i==0 else ((-L,L),))];[F.box('msteel',min(t*L,t*(L-.04)),max(t*L,t*(L-.04)),-.012,0,0,PCH,'xXy') for t in(-1,1)]
 SOLIDZ.append(np.array(wpoly(ue-1.25,ue+1.25,ve-1.25,ve+1.25).exterior.coords)[:-1])
 # ---------- 선로 벽의 역 이름 띠, 광고판, 어두운 창
 for s in(-1,1):
@@ -217,3 +222,4 @@ sw=[g(UW1+.5,-.9,zt-.3),g(UW1+3,-.9,zt/2),g(UP0+1,-.9)];se=[g(UE2-1.6,1.8),g(UE1
 ZJ['route']=[g(2.5,2.)]+[g(-6.6,2.0),g(-16,2.3),g(-24,1.5)]+sw[::-1]+sw+[g(-24,-4.6),g(-26,-5.),g(-24,-4.6),g(0,-4.7),g(30,-4.7),g(60,-4.7),g(83,-4.6),g(UE2-2,-2.2)]+sf+sf[::-1]+[g(UE2-2,2.2)]+se+se[::-1]+[g(UE2-2,2.2),g(UE2-3,4.6),g(UE1+1.5,4.5),g(UE1+3,1.),g(UP1-1,4.0),g(UP1-1.,-4.),g(UE1+3,-1.),g(UE1+1.5,-4.5),g(UE2-3,-4.6),g(62,-2.1),g(62,2.1),g(62,4.7),g(26,4.7),g(0,4.7),g(-24,4.7),g(-26,5.),g(-20,4.7),g(-12,2.0),g(2.5,2.)]
 json.dump(ZJ,open(ZDIR+'/zone.json','w'),ensure_ascii=False)
 print('W: 서쪽 계단 위',UW1.round(2),'동쪽 계단 위',UE1.round(2),W3(UE1,0,0),'기둥',len(KP))
+P_=np.array([(46.7,294.8,ZP-.004),(48.0,294.8,ZP-.004),(48.0,295.9,ZP-.004),(46.7,295.9,ZP-.004)]);B.addfix('zm_step',P_,np.tile([0,0,1.],(4,1)),P_[:,:2],[[0,1,2],[0,2,3]])      # 서쪽 에스컬레이터 아래쪽 끝의 빈 바닥

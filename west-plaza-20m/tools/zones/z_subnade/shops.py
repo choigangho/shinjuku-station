@@ -97,7 +97,8 @@ def front(r,k,st,Z,first):
     lx=min(w-.4,2.5)
     if st=='shut':
         m=max(1,int(round((w-.32)/3.2)));u=(w-.32)/m;c='zsn_shuty' if rs_.random()<.6 else 'zsn_shutc'
-        for i in range(m):F.quad(c,(a+.16+i*u+.04,-.004,.0),(u-.08,0,0),(0,0,OP),res=.14,uvm=.8);F.box('zsn_wall',a+.16+i*u-.04,a+.16+i*u+.04,-.02,.03,0,OP,'xXy')
+        for i in range(m):F.quad(c,(a+.16+i*u+.04,-.004,.0),(u-.08,0,0),(0,0,OP),res=.14,uvm=.8)
+        for i in range(m+1):F.box('zsn_wall',a+.16+i*u-.04,a+.16+i*u+.04,-.02,.03,0,OP,'xXy')
         return
     if st=='resto':
         F.box('zsn_dkw',a,b,-.03,.1,2.12,OP,'yz');F.quad('zsn_atlit',(-lx/2,-.034,2.15),(lx,0,0),(0,0,lx*.13 if lx<2.5 else .33),uv=ZT['s_'+k],sub=(4,1));F.box('zsn_wood',a+.16,b-.16,-.002,.05,0,2.12,'y',uvm=1.2,res=.14)

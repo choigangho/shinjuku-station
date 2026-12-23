@@ -7,9 +7,12 @@
 | `west-plaza-20m/` 벽, 계단, 기둥, 점자블록 자리 | 국토교통성 고정도측위사회프로젝트 新宿駅周辺屋内地図オープンデータ | 가공해서 씀. [원자료](https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2) |
 | `west-plaza-20m/` 천장 높이, 초록 기둥 지름, 광고면 크기 | 신주쿠 터미널 협의회 자료 | 적힌 숫자만 씀 |
 | `west-plaza-20m/` 흰 기둥 지름과 이음매 높이 | 같은 자료 | 도면 축척으로 계산 |
-| `west-plaza-20m/` 천장판과 조명 간격, 일부 기둥·가게·개찰구 자리, 게이오 쪽 바닥과 천장 높이, 지하철 쪽 천장 높이와 기둥 겉 크기, 게이오 개찰구 안쪽의 기둥 격자·계단 구멍·천장 높이와 JR 쪽 통로 크기, 게이오 승강장(남쪽 포함)의 끝선·벽·기둥·계단 모양, JR 북쪽 통로(북쪽 벽 제외)와 동쪽 개찰구, JR 중앙 통로의 기둥과 안쪽 벽, JR 서쪽 통로의 가운데 벽·천장 높이·번호 기둥, 동쪽 콘코스의 기둥·천장 높이·안내소, 구역별 밝기와 색 배율(`game/data/look.json`), 마루노우치선·오에도선·게이오신선·게이오몰·오다큐 승강장·북동쪽 지하상가의 폭과 기둥 간격, 천장 높이 | Google 스트리트뷰(2016, 2017, 2018, 2020년) | 사진의 각도로 계산. 사진은 넣지 않음 |
-| `west-plaza-20m/` 오에도선, 게이오신선, 오다큐선의 선로·승강장·계단 자리와 모양 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | © OpenStreetMap contributors, ODbL. 가공해서 씀 |
-| `west-plaza-20m/` 모양과 색 | 위키미디어 공용 사진(MaedaAkihiko CC BY-SA 4.0, Nyao148 CC BY-SA 3.0, ITA-ATU CC BY-SA 3.0) | 눈으로 보고 참고. 사진은 넣지 않음 |
+| `west-plaza-20m/` 천장판과 조명 간격, 일부 기둥·가게·개찰구 자리, 게이오 쪽 바닥과 천장 높이, 지하철 쪽 천장 높이와 기둥 겉 크기, 게이오 개찰구 안쪽의 기둥 격자·계단 구멍·천장 높이와 JR 쪽 통로 크기, 게이오 승강장(남쪽 포함)의 끝선·벽·기둥·계단 모양, JR 북쪽 통로(북쪽 벽 제외)와 동쪽 개찰구, JR 중앙 통로의 기둥과 안쪽 벽, JR 서쪽 통로의 가운데 벽·천장 높이·번호 기둥, 동쪽 콘코스의 기둥·천장 높이·안내소, 구역별 밝기와 색 배율(`game/data/look.json`), 마루노우치선·오에도선·게이오신선·게이오몰·오다큐 승강장·북동쪽 지하상가의 폭과 기둥 간격, 천장 높이, JR 9~16번선 승강장·JR 남쪽 출구·고슈카이도·신남쪽 개찰구·서쪽 지상 광장·신주쿠산초메역의 일부 자리와 크기 | Google 스트리트뷰(2016, 2017, 2018, 2020년) | 사진의 각도로 계산. 사진은 넣지 않음 |
+| `west-plaza-20m/` 오에도선, 게이오신선, 오다큐선, JR 9~16번선, 신주쿠산초메역의 선로·승강장·계단·출구와 고슈카이도 쪽 방·계단의 자리와 모양 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | © OpenStreetMap contributors, ODbL. 가공해서 씀 |
+| `west-plaza-20m/` 승강장과 남쪽 출구의 바닥 높이, 서쪽 광장과 고슈카이도의 땅 높이(`ground.npz`) | 東京都デジタルツイン 점군(도쿄도) | 가공해서 씀 |
+| `west-plaza-20m/` 서쪽 광장(신주쿠구 2025)과 고슈카이도 둘레(2021)의 건물(`bldg.json`, `blocks.json`) | [Project PLATEAU](https://www.mlit.go.jp/plateau/)(국토교통성) | 골라내고 단순하게 가공해서 씀 |
+| `west-plaza-20m/` 고슈카이도의 차로와 횡단보도 자리 | [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) 항공사진(국토지리원) | 자리를 계산. 사진은 넣지 않음 |
+| `west-plaza-20m/` 모양과 색 | 위키미디어 공용 사진(MaedaAkihiko, Kakidai, Mister0124 CC BY-SA 4.0, Nyao148, ITA-ATU, 甲武 CC BY-SA 3.0, nesnad CC BY 3.0) | 눈으로 보고 참고. 사진은 넣지 않음 |
 | `props/` 자판기 | 산토리 공개 제원 | 수치만 참고 |
 | `props/` 로커 문 | 긴테쓰 역 로커 공개 범위 | 수치만 참고. 신주쿠 기기의 실측은 아님 |
 | `props/` 소화기 | 하쓰타 PEP-10N 공개 제원 | 수치만 참고 |

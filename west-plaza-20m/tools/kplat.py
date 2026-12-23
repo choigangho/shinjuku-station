@@ -40,7 +40,7 @@ for g in(P3,P2z([P0,NH]),P1.difference(NH)):
         q=g.intersection(reg);f_=Flat(PF,True,bb(q),rs);f_.put('bfloor',q.difference(HALL),3.6,True);h_=q.intersection(HALL)
         if h_.area>.1:f_.put('bhall',h_,3.6,True)
 SLOT=[kr(min(a[0],b[0])-.05,max(a[1],b[1])+.05,TN,TS_) for a,b in zip(US,LS)]
-CEIL_=P2z([P3,P0,P1,NH,wb(-16.15,S1_,-22.3,-12.4)]).difference(unary_union([SHAFT,tb(-.78,1.,-125.5,-117.2),tb(14.39,15.76,-125.5,-117.2),tb(16.87,18.8,-146.5,-135.)]))
+CEIL_=P2z([P3,P0,P1,NH,wb(-16.15,S1_,-22.3,-12.4)]).difference(unary_union([SHAFT,tb(-.78,1.,-125.5,-119.4),tb(14.39,15.76,-125.5,-119.4),tb(16.87,18.8,-144.7,-136.28)]))
 for reg,rs,h_ in((tb(-40,40,THI,TN2+1),.12,CH),(tb(-40,40,-170,THI),.20,wh(CH,-60.))):q=CEIL_.intersection(reg);f_=Flat(PF+h_,False,bb(q),rs);f_.put('bceil',q,2.4)
 def seg(mat,u0,u1,t0,t1,h0,h1,faces,step=4.,res=None,**k):
     if t0<THI-.01 and t1>THI+.01:seg(mat,u0,u1,THI+.001,t1,h0,h1,faces,step,res,**k);t1=THI

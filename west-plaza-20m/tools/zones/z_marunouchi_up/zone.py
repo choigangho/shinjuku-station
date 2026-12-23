@@ -52,7 +52,7 @@ def zwall(p,q,z0,z1,mat='zmu_wall',base='zmu_base',res=.12):
     L=np.hypot(*(q-p));k=max(1,int(L/8))
     for i in range(k):
         a,b=p+(q-p)*i/k,p+(q-p)*(i+1)/k;B.quad(mat,(*a,z0),(*(b-a),0),(0,0,z1-z0),res,1.8,collide=True)
-    m=np.array([(q-p)[1],-(q-p)[0]])/L*.012;B.quad(base,(*(p+m),z0),(*(q-p),0),(0,0,.16),None,sub=(max(1,int(L/.8)),1));B.box('zmu_cs' if z0<-1 else 'zmu_plaster',(*((p+q)/2+m),z1-.05),(q-p)/2,m,.05,bottom=True)
+    m=np.array([(q-p)[1],-(q-p)[0]])/L*.012;B.quad(base,(*(p+m),z0),(*(q-p),0),(0,0,.16),None,sub=(max(1,int(L/.8)),1));B.box('zmu_trim' if z0<-1 else 'zmu_plaster',(*((p+q)/2+m),z1-.05),(q-p)/2,m,.05,bottom=True)
 def onl(P,Ls,d=.05):return any(l.distance(Point(P))<d for l in Ls)
 lowp=lambda m:_h.exterior.distance(Point(m))<.02 and (62.4<m[0]<64.8 or 54.9<m[0]<57.2)          # 개찰구 옆 낮은 벽과 유리
 for a,b in bwalls(PUB.difference(_oth).difference(STP).difference(_h.buffer(0))):                                  # 바깥 벽과 북쪽 가게 앞면
@@ -96,7 +96,7 @@ for y0,z0,y1,z1 in((-.02,0,y1_,z1_),(y1_,z1_,y1_+1.2,z1_),(y1_+1.2,z1_,y2_,ZU),(
 for x,f in((-SWD,1),(SWD,-1)):
     P=[PS(x,0,ZU),PS(x,SLN,ZU),PS(x,SLN,ZUC),PS(x,0,B1C)];P=P if f<0 else [P[1],P[0],P[3],P[2]];P=P[::-1] if 0 else P
     q4('zmu_brick',P[::-1] if np.cross(P[1]-P[0],P[3]-P[0])@SF.d((f,0,0))<0 else P,res=.12,UV=[(k[1]/2.,-k[2]/2.) for k in (P[::-1] if np.cross(P[1]-P[0],P[3]-P[0])@SF.d((f,0,0))<0 else P)]);p,q=PS(x,-.05,0),PS(x,SLN+.05,0);B.col.append(np.array([[[*p[:2],ZU-.2],[*q[:2],ZU-.2],[*q[:2],2.2]],[[*p[:2],ZU-.2],[*q[:2],2.2],[*p[:2],2.2]]]))
-q4('zmu_plaster',[PS(-SWD,SLN,ZUC),PS(SWD,SLN,ZUC),PS(SWD,0,B1C),PS(-SWD,0,B1C)][::-1],res=.14)
+q4('zmu_plaster',[PS(-SWD,SLN,ZUC),PS(SWD,SLN,ZUC),PS(SWD,0,B1C),PS(-SWD,0,B1C)],res=.14)
 for x in(-SWD+.09,-SWD/3,SWD/3,SWD-.09):
     grips(PS,x,((-.35,0),(0,0),(y1_,z1_),(y1_+1.2,z1_),(y2_,ZU),(y2_+.35,ZU)))
     for y,z in((.05,-.03),(y1_,z1_),(y1_+1.2,z1_),(y2_-.05,ZU+.03)):B.tube('steel',[PS(x,y,z-.05),PS(x,y,z+.86)],.017,6)
@@ -174,12 +174,15 @@ def zg(a,b,out,n,blue):
     for q in(a,b):B.box('zmu_col',(*q,ZU),_ea*.16,np.array([-_ea[1],_ea[0]])*.16,ZUC-ZU,.12,1.8,True)
 zg(*GATES[0],(.01,1.),6,(0,5));zg(*GATES[1],(-.01,-1.),6,(0,4,5))
 F=PR.Fr(B,(54.95,296.3),(1,0),ZU) if 0 else None
-F=PR.Fr(B,(65.70,296.2),(-1.,0.),ZU);F.box('steel',-.62,.62,-.04,0,0,2.2,'xXyZ',res=.1);F.box('doorg',-.45,.45,-.046,-.04,0,2.05,'y');F.box('blackm',-.004,.004,-.05,-.046,0,2.05,'y');zsign(F,.93,1.4,.36,.38,'ev')
+F=PR.Fr(B,(65.655,296.2),(-1.,0.),ZU);ZPL.lift(F,.96,2.08);zsign(F,.95,1.45,.36,.38,'ev')
 # 역무원 창구와 파란 기계(사진)
 for (x,y),f in(((64.6,293.2),(-1,0)),):F=PR.Fr(B,(x-1.0,y),f,ZU)
-for x in(63.4,64.2):F=PR.Fr(B,(x,298.9),(0,-1),ZU);F.box('zmu_blue',-.36,.36,0,.6,0,1.75,'xXyYZ',res=.1,collide=True);F.box('gloss2',-.27,.27,-.01,0,.95,1.5,'y');SOLIDZ.append(np.array([F.p((x_,y_,0))[:2] for x_,y_ in((-.36,0),(.36,0),(.36,.6),(-.36,.6))]))
+for x in(63.4,64.2):
+    F=PR.Fr(B,(x,298.9),(0,-1),ZU);F.box('zmu_blue',-.36,.36,0,.6,0,1.75,'xXyYZ',res=.1,collide=True);F.box('gloss2',-.27,.27,-.01,0,.95,1.5,'y');F.box('steel',-.30,.30,-.05,0,.80,.86,'xXyzZ');F.box('blackm',.10,.26,-.006,0,.62,.72,'y');F.box('steel',-.26,.02,-.012,0,.52,.70,'xXyzZ');F.box('blackm',-.23,-.01,-.014,-.012,.55,.67,'y');F.quad('white',(-.33,-.004,1.56),(.66,0,0),(0,0,.13));F.box('mbase',-.36,.36,-.004,0,0,.08,'y')      # 앞: 받침, 지폐·동전 칸, 흰 띠
+    G_=PR.Fr(B,F.p((0,.6,0))[:2],F.ey[:2],ZU);[G_.quad('blackm',(-.24,-.003,1.30+i*.035),(.48,0,0),(0,0,.012)) for i in range(8)];[G_.quad('blackm',q,(a,0,0),(0,0,b)) for q,a,b in(((-.31,-.003,.12),.62,.004),((-.31,-.003,1.68),.62,.004),((-.31,-.003,.12),.004,1.564),((.306,-.003,.12),.004,1.564))];G_.box('mbase',-.36,.36,-.004,0,0,.08,'y');ZPL.pdisc(G_,'steel',.24,.95,.018,-.004,12)      # 뒤: 점검문과 바람구멍
+    SOLIDZ.append(np.array([F.p((x_,y_,0))[:2] for x_,y_ in((-.36,0),(.36,0),(.36,.6),(-.36,.6))]))
 # 동쪽 계단 위 끝(승강장으로): 난간은 승강장 쪽 파일에 있다. 위 끝 바닥의 점자블록
-for v in np.arange(-2.6,2.7,.3):p=W3(UE1+.45,v,0)[:2];B.box('ktac',(*p,ZU),_ea*.148,np.array([-_ea[1],_ea[0]])*.148,.004,uvm=.6)
+for v in np.arange(-2.6,2.7,.3):p=W3(UE1+.45,v,0)[:2];B.box('bdots',(*p,ZU),_ea*.148,np.array([-_ea[1],_ea[0]])*.148,.008,uvm=.3)
 # 발매기: 남쪽 벽 B005 앞
 for k in range(4):F,n=wfr(47.6+k*.9-.0,285.);
 # ---------- 매단 안내(기존 도구 zhang)
@@ -200,21 +203,16 @@ F=zf(50.4,238.5);F.quad('shutterw',(-4.6,-.02,.02),(9.2,0,0),(0,0,2.3),res=.12,u
 F=zf(36.4,232.);F.quad('shutterw',(-2.6,-.02,.02),(5.2,0,0),(0,0,2.3),res=.12,uvm=1.92);F.box('white',-2.7,2.7,-.12,0,2.3,2.58,'xXyzZ');F=zf(35.2,227.3);zsign(F,0,.7,1.0,1.4,'p1')
 F=zf(43.0,228.7);zsign(F,0,.7,1.0,1.4,'p2');F=zf(43.6,223.6);zsign(F,0,.7,2.6,1.3,'board')
 # ---------- 점자블록: 실내지도
-def ztac(L,z,area):
-    for a,b in zip(L,L[1:]):
-        l=LineString([a,b]).intersection(area)
-        for g in getattr(l,'geoms',[l]):
-            if g.is_empty or g.length<.35:continue
-            a_,b_=np.array(g.coords[0]),np.array(g.coords[-1]);k=np.hypot(*(b_-a_));d=(b_-a_)/k;m=np.array([-d[1],d[0]])
-            for i in range(int(k/.3)):
-                c=a_+d*(.15+i*.3)
-                if any(np.hypot(*(c-q[0]))<q[1]+.2 for q in COLP) and z<-1:continue
-                B.box('ktac',(*c,z),d*.148,m*.148,.004,uvm=.6);[B.quad('ktac',(*(c+m*(-.1125+.075*q)-d*.135-m*.012),z+.0085),(*(d*.27),0),(*(m*.024),0),uvm=.6) for q in range(4)]
-for lv,z,ar in(('B2',ZU,MFL.buffer(-.25)),('B1',0.,B1F.buffer(-.25))):
-    for _,ps in load('TWSILine',lv):
-        for p in ps:ztac(p,z,ar)
+def ztac(PL,z,area):
+    """실내지도의 선. 구역 안의 부분만 남기고, 만나는 곳은 점형 블록으로 잇는다"""
+    S=[]
+    for L in PL:
+        for a,b in zip(L,L[1:]):
+            l=LineString([a,b]).intersection(area);S+=[(np.array(g.coords[0]),np.array(g.coords[-1])) for g in getattr(l,'geoms',[l]) if not g.is_empty and g.length>=.35]
+    ZPL.tactile(B,S,z,lambda c:area.buffer(.05).contains(Point(c)) and not(z<-1 and any(np.hypot(*(c-q[0]))<q[1]+.2 for q in COLP)))
+for lv,z,ar in(('B2',ZU,MFL.buffer(-.25).difference(STP.buffer(.30,join_style=2))),('B1',0.,B1F.buffer(-.25).difference(STP.buffer(.35,join_style=2)))):ztac([p for _,ps in load('TWSILine',lv) for p in ps],z,ar)
 for x in np.arange(-SWD+.25,SWD-.1,.3):
-    for y,z in((-.5,0.),(SLN+.45,ZU)):p=PS(x,y,0)[:2];B.box('ktac',(*p,z),SF.ex[:2]*.148,SF.ey[:2]*.148,.004,uvm=.6)
+    for y,z in((-.5,0.),(SLN+.45,ZU)):p=PS(x,y,0)[:2];B.box('bdots',(*p,z),SF.ex[:2]*.148,SF.ey[:2]*.148,.008,uvm=.3)
 for i,(x,y) in enumerate(((-40,284.),(-20,290.2),(0,287.),(12,297.),(27,289.),(48,290.),(70,291.),(82,299.),(34,274.))):
     if BLKD.contains(Point(x,y)):PP.place(B,('cctv','speaker','smoke','diffuser')[i%4],x,y,0.,ZUC)
 _ov=[np.array([*p,ZU]) for p in((94.6,287.0),(95.2,286.9),(96.8,300.4),(96.2,300.5))];B.col.append(np.array([[_ov[0],_ov[1],_ov[2]],[_ov[0],_ov[2],_ov[3]]]))      # 동쪽 구역과 겹치는 충돌 바닥
@@ -228,3 +226,11 @@ up=S((36.2,266.,U_),(35.6,262.0,-1.7),(35.75,260.3,-1.),(36.0,257.0,0.),(37.6,24
 ZJ['route']=S((-46,286,U_),(-46,279.5,U_),(-48.5,284,U_),(-46,292.5,U_),(-30,289.,U_),(-26,296.6,U_),(-8,296.6,U_),(-10,283.4,U_),(10,286.2,U_),(8,299.4,U_),(26,301.6,U_),(44,303.,U_),(52,302.,U_),(59.81,302.,U_),(59.81,297.4,U_),(56.2,296.4,U_),(54.6,297.5,U_),(54.6,294.6,U_),(63.6,295.4,U_),(59.58,295.,U_),(59.58,290.,U_),(78,290.,U_),(92,289.5,U_),(93,298.5,U_),(80,300.6,U_),(66,302.4,U_),(80,300.6,U_),(83,295.2,U_),(83,289.8,U_),(60,289.8,U_),(46,288.4,U_),(33,288.,U_),(34,279.,U_))+up+S((40.6,221.6,0.),(33.,221.6,0.),(39.6,227.,0.),(45.5,234.4,0.),(47.6,241.,0.),(47.2,249.,0.),(43.,255.8,0.),(37.6,247.,0.))+up[:4][::-1]+S((36.2,266.,U_),(41.,275.,U_),(33.5,276.,U_),(30.,279.,U_),(33.,288.,U_),(10,291.6,U_),(-10,289.6,U_),(-30,287.,U_),(-46,286,U_))
 json.dump(ZJ,open(ZDIR+'/zone.json','w'),ensure_ascii=False)
 print('통로 넓이',round(MFL.area),'기둥',len(COLP),'구멍',len(OUTZ.interiors))
+
+# 틈 메우기: 계단 옆 벽 모서리, 둥근 벽 앞 천장
+for p,q in(((32.362,262.68),(32.35,262.80)),((32.35,262.80),(32.362,262.68))):B.quad('zmu_wall',(*p,-1.4),(q[0]-p[0],q[1]-p[1],0),(0,0,2.03))
+P_=np.array([(43.15,293.98,.628),(45.4,294.0,.628),(45.4,293.2,.628),(43.15,293.1,.628)]);B.addfix('zmu_ceil',P_,np.tile([0,0,-1.],(4,1)),P_[:,:2],[[0,1,2],[0,2,3]])
+
+P_=np.array([(32.2,262.70,.629),(38.05,263.43,.629),(38.0,263.05,.629),(32.25,262.62,.629)])      # 계단 위 비스듬한 천장이 시작하는 2cm 틈
+P_=P_ if np.cross(P_[1]-P_[0],P_[3]-P_[0])[2]<0 else P_[::-1];B.addfix('zmu_ceil',P_,np.tile([0,0,-1.],(4,1)),P_[:,:2],[[0,1,2],[0,2,3]])
+for q_ in(((38.074,263.33),(38.078,263.50)),((38.078,263.50),(38.074,263.33))):B.quad('zmu_wall',(*q_[0],-2.12),(q_[1][0]-q_[0][0],q_[1][1]-q_[0][1],0),(0,0,2.76),.12)      # 계단 벽돌과 벽 사이의 세로 틈

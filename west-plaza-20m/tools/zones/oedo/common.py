@@ -1,6 +1,6 @@
 # 오에도선 두 구역(승강장 z_oedo, 지하 4층 통로 z_oedo_b4)이 함께 쓰는 좌표계와 도구. zone.py에서 exec로 읽는다
 # 좌표: u 동쪽(선로에 직각), t 북쪽(선로 방향), h 바닥에서 위로. 원점은 신선 쪽 통로와 만나는 점, 북쪽은 방위 344.3도
-import sys
+import sys,zone_polish as ZP
 if ODIR not in sys.path:sys.path.insert(0,ODIR)
 from zo_atlas import AO,AO2
 C0=np.array([-139.8,-130.0]);NA=np.array([-.2706,.9627]);EA=np.array([.9627,.2706]);Z7,Z4=-31.3,-16.2
@@ -46,6 +46,13 @@ def panel(u,t,h0,w,h,k,face,lit=False,fr='zo_steel',th=.03,mir=False):
     F=PR.Fr(B,W.p((u,t,0))[:2],DIR[face] if isinstance(face,str) else face,ZJ['floor']+h0)
     if fr:F.box(fr,-w/2-.025,w/2+.025,-th,0,-.025,h+.025,'xXyzZ')
     F.quad(('zo_lit' if lit else 'zo_at')+('' if k in AO else '2'),(-w/2,-th-.004,0),(w,0,0),(0,0,h),uv=AO[k] if k in AO else AO2[k],sub=(max(1,int(w/.35)),max(1,int(h/.35))))
+def pdoor(u,t,face,w=1.0,h=2.1,leaf='jdoor',pair=False,sg=True,kick=True,h0=0.):
+    """벽의 기계실 문: 문틀, 문짝, 손잡이. (u,t)는 벽면"""
+    ZP.door(PR.Fr(B,W.p((u,t,0))[:2],DIR[face],ZJ['floor']+h0),-w/2,w/2,0,h,leaf,pair,plate=False,kick=kick)
+    if sg:panel(u,t,h0+1.5,.3,.14,'door',face,fr=None,th=.036)
+def guide(S,h=.0,pads=()):
+    """점자블록. (u,t) 가운데 선들과 멈춤 줄"""
+    g=lambda L:[(W.p((*a,0))[:2],W.p((*b,0))[:2]) for a,b in L];ZP.tactile(B,g(S),ZJ['floor']+h,pads=g(pads))
 def put(name,u,t,face,h=0.,col=True):p=W.p((u,t,h));PP.place(B,name,p[0],p[1],PP.facing(*DIR[face]),p[2],col)
 def lamp(u,t,h,k):LAMPS.append((*W.p((u,t,h)),k))
 def fixture(u,t,h,L=1.25,axis='t',k=3):
@@ -62,6 +69,7 @@ def quad3(mat,Q,n,uv=None):Q=[W.p(x) for x in Q];n=W.d(n);n=n/np.linalg.norm(n);
 def esc(uc,t0,t1,h0,h1,OX):
     """멈춘 에스컬레이터 한 대. +t로 오른다. OX는 손잡이 밑 판의 폭 {1:(안,밖),-1:(밖,안)}"""
     ns=max(3,int(round((h1-h0)/.232)));dt=(t1-t0)/ns;dz=(h1-h0)/ns;hh=lambda t:np.interp(t,(t0,t1),(h0,h1))
+    W.quad('mbase',(uc-.95,t0,h0-.42),(1.9,0,0),(0,t1-t0,h1-h0))      # 발판과 옆판 사이로 바깥이 보이지 않게
     for i in range(ns):
         t=t0+i*dt;h=h0+(i+1)*dz;W.quad('msteel',(uc-.5,t,h),(1.,0,0),(0,dt,0));W.quad('mbase',(uc-.5,t,h-dz),(1.,0,0),(0,0,dz));W.quad('yellowm',(uc-.5,t,h+.003),(1.,0,0),(0,.03,0))
         for o in(-.485,.46):W.quad('yellowm',(uc+o,t,h+.003),(.025,0,0),(0,dt,0))

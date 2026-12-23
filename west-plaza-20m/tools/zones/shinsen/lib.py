@@ -2,7 +2,7 @@
 import sys,os,numpy as np
 D_=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[os.path.join(D_,'../..'),D_]
 from mesh import Builder
-import kit as PR,mapbox_earcut as earcut,importlib.util as _iu
+import zone_polish as ZP,kit as PR,mapbox_earcut as earcut,importlib.util as _iu
 from shapely.geometry import Polygon,Point,LineString,box
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
@@ -49,6 +49,13 @@ def split(a,b,step):n=max(1,int(np.ceil(np.linalg.norm(np.asarray(b,float)[:2]-n
 def wall(mat,a,b,z0,z1,hint,res=.12,um=1.,collide=True,zr=None,step=4.):
     """(s,n) 두 점을 잇는 세운 벽"""
     for p,q in split(a,b,step):q4(mat,[(*p,z0),(*q,z0),(*q,z1),(*p,z1)],(*hint,0),res,None,um,collide,z0 if zr is None else zr)
+    if mat=='zn_white' and z1-z0>2.:wseam(a,b,z0,z1,hint)
+def wseam(a,b,z0,z1,hint,step=1.2):
+    """흰 벽의 판 이음매와 걸레받이(간격은 추정)"""
+    a,b=np.asarray(a,float)[:2],np.asarray(b,float)[:2];L=np.hypot(*(b-a));e=(b-a)/L;n=np.array([-e[1],e[0]]);n=n if n@np.asarray(hint[:2],float)>0 else -n;o=a+n*.004;k=max(1,int(round(L/step)));h=(*n,0)
+    f=lambda x0,x1,y0,y1,m='mbase',d=0.,sub=(1,1):q4(m,[(*(o+n*d+e*x0),y0),(*(o+n*d+e*x1),y0),(*(o+n*d+e*x1),y1),(*(o+n*d+e*x0),y1)],h,sub=sub)
+    for i in range(1,k):f(L*i/k-.0025,L*i/k+.0025,z0+.1,z1,sub=(1,4))
+    for i in range(max(1,int(L/2))):t=L/max(1,int(L/2));f(i*t,i*t+t,z0,z0+.10,d=.005,sub=(2,1));f(i*t,i*t+t,z0+.10,z0+.106,'steel',.005)
 def bx(mat,s0,s1,n0,n1,z0,z1,f='WENST',res=None,um=1.,collide=False,mats={},zr=None,step=4.):
     """축 방향 상자. f: 만들 면(동서남북, T 위, D 아래)"""
     for d in f:
@@ -136,7 +143,7 @@ def escal(st,D,nc,zt,zb,w=.5,out=.265,cols=(),steps=True):
         i_,o_=nc+t*w,nc+t*(w+out)
         for a,b in zip(ya,ya[1:]):
             P=lambda n_,h0,h1:[(s(a),n_,Z(a)+h0),(s(b),n_,Z(b)+h0),(s(b),n_,Z(b)+h1),(s(a),n_,Z(a)+h1)]
-            q4('steel',P(i_,-.05,.90),(0,-t,0),.14);q4('steel',P(o_,-.4,.90),(0,t,0),.14);q4('zn_grey',[(s(a),i_,Z(a)+.90),(s(b),i_,Z(b)+.90),(s(b),o_,Z(b)+.90),(s(a),o_,Z(a)+.90)],(0,0,1),.14)
+            q4('steel',P(i_,-.34,.90),(0,-t,0),.14);q4('steel',P(o_,-.4,.90),(0,t,0),.14);q4('zn_grey',[(s(a),i_,Z(a)+.90),(s(b),i_,Z(b)+.90),(s(b),o_,Z(b)+.90),(s(a),o_,Z(a)+.90)],(0,0,1),.14)
             for n_ in(i_,o_):
                 W_=M(P(n_,-.3,1.25))
                 for c in(B.col,)+tuple(cols):c.append(np.array([W_[[0,1,2]],W_[[0,2,3]]]))

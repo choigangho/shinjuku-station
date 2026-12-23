@@ -189,9 +189,9 @@ func _set_look(mt:ShaderMaterial,mat:String)->void:
 	for z in look.get("zones",[]):                     # 상자는 지도 좌표(JR신주쿠역 원점, 북쪽이 +)로 적혀 있다
 		var b:Array=z.box; var g:Array=z.gain
 		xz.append(Vector4(b[0]+120.0,b[1]+120.0,200.0-b[3],200.0-b[2])); yy.append(Vector4(b[4],b[5],z.feather,z.contrast)); gg.append(Vector3(log(g[0]),log(g[1]),log(g[2])))
-	var n := xz.size(); assert(n<=48)
+	var n := xz.size(); assert(n<=72)
 	if n>0:
-		xz.resize(48); yy.resize(48); gg.resize(48)
+		xz.resize(72); yy.resize(72); gg.resize(72)
 		mt.set_shader_parameter("look_xz",xz); mt.set_shader_parameter("look_y",yy); mt.set_shader_parameter("look_gain",gg)
 	mt.set_shader_parameter("look_n",n); mt.set_shader_parameter("look_pivot",float(look.get("pivot",2.5)))
 	mt.set_shader_parameter("emission_scale",float(look.get("emission",{}).get(mat,1.0)))

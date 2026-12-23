@@ -1,0 +1,20 @@
+"""mats.json을 만든다. 색은 사진과 눈으로 맞춘 추정"""
+import json,os
+def m(tint,alb,tex='',emission=0,emit=(0,0,0),gloss=.4,f0=.04,blur=3.5,**k):return dict(tex=tex,tint=tint,albedo=alb,emission=emission,emit=list(emit),gloss=gloss,f0=f0,env_blur=blur,**k)
+W=[1,1,1];w=[.95,.95,.95];F=dict(gloss=.8,f0=.045,blur=2,planar=1,blur_px=.07,bump=.006)
+M=dict(zu_sky=m(W,[.1,.1,.1],'zu_dome',2.05,(2.2,2.35,2.6),0.),
+ zu_asph=m(w,[.20,.20,.19],'zu_asph',gloss=.1),zu_road=m(w,[.09,.09,.095],'zu_road',gloss=.1),zu_red=m(w,[.25,.06,.05],'zu_red',gloss=.1),zu_mark=m([.86,.86,.84],[.66,.66,.64],gloss=.1),zu_curb=m([.62,.60,.55],[.34,.32,.28],'concrete',gloss=.1),zu_far=m([.20,.20,.20],[.10,.10,.10],gloss=.1),
+ zu_dark=m(w,[.23,.23,.215],'zu_dark',**F),zu_light=m(w,[.39,.37,.33],'zu_light',**F),zu_beige=m(w,[.35,.31,.25],'zu_beige',gloss=.5,blur=3),
+ zu_panel=m([.92,.92,.92],[.58,.59,.58],'zu_panel',gloss=.7,f0=.05,blur=2.6),zu_mint=m(w,[.48,.58,.52],'zu_mint',gloss=.7,f0=.05,blur=2.6),zu_cream=m(w,[.68,.65,.55],'zu_cream',gloss=.4),zu_wpanel=m(w,[.72,.73,.70],'zu_white',gloss=.4),zu_gtile=m(w,[.50,.56,.50],'zu_gtile',gloss=.5),zu_pinks=m(w,[.38,.26,.21],'zu_pinks',gloss=.5),
+ zu_wood=m(w,[.44,.19,.065],'zu_wood',gloss=.25),zu_ceilg=m(w,[.27,.28,.27],'zu_ceilg',gloss=.4),zu_coff=m([.62,.63,.63],[.36,.37,.37],gloss=.2),zu_cove=m([1.,.99,.94],[.8,.8,.78],'',1.7,(0,0,0),0.),zu_slope=m(w,[.58,.58,.52],'zu_slope',gloss=.3),zu_slat=m([.66,.60,.50],[.40,.33,.23],gloss=.3),
+ zu_glassa=m(w,[.36,.48,.44],'zu_glassa',gloss=.15),zu_glassb=m(w,[.16,.23,.24],'zu_glassb',gloss=.15),zu_glassd=m(w,[.05,.08,.09],'zu_glassd',gloss=.15),zu_tower=m(w,[.10,.18,.28],'zu_tower',gloss=.15),zu_slit=m(w,[.04,.045,.045],'zu_slit',gloss=.1),
+ zu_awn=m(w,[.04,.17,.42],'zu_awn',gloss=.2),zu_shelf0=m(w,[.36,.31,.25],'zu_shelf0',.62,(.5,.47,.4),.3),zu_shelf1=m(w,[.5,.42,.38],'zu_shelf1',.62,(.6,.52,.46),.3),zu_shelf2=m(w,[.24,.17,.11],'zu_shelf2',.8,(.4,.32,.22),.3),zu_show=m(w,[.14,.12,.10],'zu_show',.75,(.4,.36,.3),.2),zu_drawn=m([.93,.90,.84],[.70,.66,.58],gloss=.4),zu_leaf=m([.12,.20,.08],[.04,.08,.03],'zu_asph',gloss=.1),zu_trunk=m([.22,.17,.12],[.05,.035,.02],gloss=.1),zu_pot=m([.74,.74,.70],[.55,.55,.50],gloss=.4),
+ zu_truss=m([.86,.87,.86],[.72,.73,.72],gloss=.4),zu_pole=m([.13,.13,.13],[.03,.03,.03],gloss=.5),zu_brown=m([.36,.32,.27],[.12,.10,.07],gloss=.6,f0=.1),
+ zu_conc=m([.55,.54,.51],[.20,.19,.17],'concrete',gloss=.1),zu_black=m([.03,.03,.032],[.02,.02,.02],gloss=.7,f0=.05,blur=2.),zu_green=m([.02,.40,.20],[.02,.24,.12],gloss=.8,f0=.05,blur=2.4),zu_line=m([.74,.76,.74],[.7,.7,.7],gloss=.5),zu_gatek=m([.055,.06,.062],[.05,.05,.05],gloss=.8,f0=.06,blur=2.5),
+ zu_metal=m([.36,.36,.37],[.34,.34,.35],gloss=.9,f0=.30,blur=2.6),zu_tac=m([1.0,1.0,.22],[.62,.46,.05],'tactile',gloss=.4),zu_step=m([.52,.52,.50],[.33,.33,.31],'',gloss=.35),zu_nose=m([.66,.60,.16],[.55,.42,.08],gloss=.4),zu_belt=m([.03,.10,.42],[.03,.10,.40],gloss=.6),zu_plate=m([.45,.46,.47],[.15,.16,.17],gloss=.6,f0=.15),
+ zu_trough=m([1.,1.,.97],[.8,.8,.8],'',2.2,(0,0,0),0.),zu_lampbox=m([1.,.97,.88],[.8,.8,.75],'',2.6,(3.,2.9,2.6)),zu_grey=m([.42,.42,.42],[.40,.40,.40],gloss=.5),zu_dgrey=m([.16,.165,.17],[.15,.15,.15],gloss=.5),zu_white=m([.78,.78,.75],[.76,.76,.73],gloss=.6),zu_cwood=m([.66,.58,.48],[.38,.30,.21],gloss=.4),
+ zu_at=m([.92,.92,.92],[.45,.45,.42],'zu_atlas',gloss=.4),zu_atlit=m(W,[.1,.1,.1],'zu_atlas',.95,(1.,1.,.98),.5,blur=2.5),zu_atday=m([.92,.92,.92],[.45,.45,.42],'zu_atlas',gloss=.3),zu_tmp=m([.80,.80,.78],[.72,.72,.70],'zu_panel',gloss=.6),zu_tmpf=m([.70,.70,.70],[.30,.30,.28],'zu_asph',gloss=.3),
+ zu_rib=m([.7,.7,.7],[.2,.2,.2],gloss=.5),zu_led=m([1.,.12,.08],[.1,.05,.05],'',2.4,(0,0,0),0.),zu_ledg=m([.2,1.,.7],[.05,.1,.1],'',.4,(0,0,0),0.))
+for i in range(6):M['zu_b%d'%i]=m(w,[(.42,.42,.40),(.28,.23,.19),(.52,.53,.53),(.20,.23,.25),(.36,.32,.27),(.56,.55,.52)][i],'zu_b%d'%i,gloss=.2)
+M={k:dict(v,albedo=list(v['albedo'])) for k,v in M.items()}
+json.dump(M,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mats.json'),'w'),indent=0);print(len(M))

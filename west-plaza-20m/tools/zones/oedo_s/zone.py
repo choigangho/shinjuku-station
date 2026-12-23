@@ -28,7 +28,7 @@ for t in(-92.6,-89.5,-86.,-82.4):W.box('tube',UO-1.1,UO-.9,t-.6,t+.6,2.22,2.27,'
 for t,k in((-90.2,'plastic'),(-87.6,'plastic'),(-85.2,'plastic')):W.box('mbase',UO-.75,UO-.70,t-.25,t+.25,1.1,1.45,'xXyYzZ');W.box('zo_steel',UO-1.55,UO-1.2,t+.6,t+1.3,1.0,1.9,'XyYZ',res=.2)
 panel(UW,-96.2,1.25,1.12,.70,'lost','E');panel(UO+.02,-87.6,2.2,1.5,.40,'wind','E',True);panel(UO+.02,-79.3,.7,.62,1.45,'ev','E',True)
 wallc(UO,-95.,UO,TC);wallc(UO+.66,-94.2,UO+.66,-84.);wallc(UO,-94.2,UO+.66,-94.2);wallc(UO+.66,-84.,UO,-84.);SOLIDZ.append(np.array(R2(UO-.05,UO+.66,-94.2,-84.).exterior.coords))
-W.box('zo_steel',UO,UO+.03,-83.3,-82.3,0,2.1,'XyYZ',res=.1)
+pdoor(UO+.02,-82.8,'E',sg=False)
 # ---------- 기둥
 def wrap(c,r,ang,w,h,h0,key):
     f=np.array([np.sin(np.radians(ang)),np.cos(np.radians(ang))]);f=EA*f[0]+NA*f[1];a0=np.arctan2(f[1],f[0]);z=c[2]+h0;t=np.linspace(-w/2/r,w/2/r,15);u=(AO2 if key in AO2 else AO)[key];V=[];N=[];U=[]
@@ -56,11 +56,12 @@ for t in(TG-.8,TG+.8):
     for u in np.arange(7.29,8.,.14):W.tube('zo_steel',[(u,t,.12),(u,t,1.0)],.011,6)
     wallc(7.15,t,UE,t)
 wallc(7.15,TG-.8,7.15,TG+.8);SOLIDZ.append(np.array(R2(7.15,UE+.02,TG-.8,TG+.8).exterior.coords))
-def hang(u,t,k,w,h,z,faces='S',c=CH):
-    W.box('zo_steel',u-w/2-.03,u+w/2+.03,t-.07,t+.07,z-.03,z+h+.03,'xXyYzZ')
+def hang(u,t,k,w,h,z,faces='S',c=CH,back=None):
+    if back:panel(u,t+.07,z,1.68,h,back,'N',True,fr=None,th=.004)
+    W.box('mbase' if back else 'zo_steel',u-w/2-.03,u+w/2+.03,t-.07,t+.07,z-.03,z+h+.03,'xXyYzZ')
     for f in faces:panel(u,t+(.07 if f=='N' else -.07),z,w,h,k,f,True,fr=None,th=.004)
     if z+h<c-.06:[W.tube('mbase',[(u+o,t,z+h),(u+o,t,c)],.014,6) for o in(-w/3,w/3)]
-hang(5.1,TG-.35,'gateS',3.9,.27,2.27);hang(5.2,TG+.35,'exits',2.2,.34,2.24,'N');hang(6.2,-80.,'dirp',2.6,.26,2.27);hang(6.0,-68.,'dirt',2.6,.26,2.27);hang(6.0,-55.,'dirt',2.6,.26,2.27);hang(5.6,-62.,'exits',2.2,.34,2.2,'N')
+hang(5.1,TG-.35,'gateS',3.9,.27,2.27);hang(5.2,TG+.35,'exits',2.2,.34,2.24,'N');hang(6.2,-80.,'dirp',2.6,.26,2.27,back='exits');hang(6.0,-68.,'dirt',2.6,.26,2.27,back='exits');hang(6.0,-55.,'dirt',2.6,.26,2.27,back='exits');hang(5.6,-62.,'exits',2.2,.34,2.2,'N')
 W.box('mbase',6.62,7.48,TG-1.3,TG-1.24,1.80,2.36,'xXyYzZ');panel(7.05,TG-1.3,1.83,.80,.50,'screen','S',True,fr=None,th=.004);W.tube('mbase',[(7.05,TG-1.27,2.36),(7.05,TG-1.27,CH)],.03,8)
 W.box('zo_steel',2.27,2.73,TG-.05,TG,.45,1.68,'xXyYzZ');panel(2.5,TG-.05,.5,.40,1.13,'slip','S',fr=None,th=.003);[W.tube('zo_steel',[(u,TG-.02,0),(u,TG-.02,.45)],.015,6) for u in(2.31,2.69)]
 # 책자 꽂이(초록)와 매대
@@ -75,8 +76,10 @@ for i,t in enumerate(np.arange(-83.,-51.,1.15)):
     panel(UE,t,.95,.80,1.10,('ad1','ad4','note','ad2','poster','ad3')[i%6],'W',fr='zo_steel')
 for i,t in enumerate((-111.6,-112.5,-113.4,-114.3,-115.2,-119.,-119.9,-120.8,-101.5,-100.4,-99.3,-98.2)):panel(UE,t,.95,.80,1.0,('ad2','ad1','poster','ad4','ad3')[i%5],'W',fr='zo_steel')
 panel(UE,-107.3,.72,2.45,1.49,'mapy','W',True,fr='zo_yel',th=.08);panel(UE,-125.5,.85,1.5,1.45,'map','W',True,fr='zo_boardg',th=.06);panel(UE,-104.2,.8,1.0,1.4,'info','W',True,fr='zo_boardg',th=.05)
-W.box('zo_steel',UE-.1,UE,-116.9,-116.1,.55,1.75,'xyYzZ',res=.1);put('hydrant',UE-.1,-122.5,'W')
-W.box('zo_blue',UW,UW+.03,-115.3,-113.4,0,2.1,'XyYZ',res=.1);W.box('zo_steel',UW+.03,UW+.034,-114.355,-114.345,0,2.1,'X');W.box('zo_steel',UW,UW+.035,-115.3,-113.4,0,.16,'XyY',res=.1);[W.box('zo_steel',UW+.03,UW+.08,-114.35+o-.02,-114.35+o+.02,.95,1.1,'xXyYzZ') for o in(-.12,.12)]
+W.box('zo_steel',UE-.1,UE,-116.9,-116.1,.55,1.75,'xyYzZ',res=.1);F=PR.Fr(B,W.p((UE-.1,-116.5,0))[:2],DIR['W'],ZJ['floor'])      # 스테인리스 배전함: 문짝 둘레 틈, 경첩, 잠금 손잡이, 바람구멍
+for x,z,a,b in((-.36,.59,.72,.004),(-.36,1.706,.72,.004),(-.36,.59,.004,1.12),(.356,.59,.004,1.12)):F.quad('blackm',(x,-.002,z),(a,0,0),(0,0,b))
+F.box('msteel',.26,.31,-.02,0,1.08,1.24,'xXyzZ');ZP.pdisc(F,'blackm',.285,1.05,.010,-.003,10);[F.box('steel',-.375,-.355,-.012,0,z,z+.09,'xXyzZ') for z in(.70,1.50)];[F.quad('blackm',(-.14,-.002,.66+i*.03),(.28,0,0),(0,0,.010)) for i in range(5)];put('hydrant',UE-.1,-122.5,'W')
+pdoor(UW,-114.35,'E',1.9,2.1,'zo_bluec',True,False)
 put('vending_white',UW+.42,-108.9,'E');put('vending_red',UW+.42,-107.7,'E');put('vending_white',UW+.42,-106.5,'E');put('bins_3',UW+.35,-105.1,'E');panel(UW,-102.4,.9,1.1,1.07,'map','E',fr='zo_steel');panel(UW,-100.6,1.0,.8,.98,'ad4','E',fr='zo_steel');put('extinguisher',UW+.2,-98.,'E')
 hang(5.0,-124.5,'exits',2.2,.34,2.2,'N');panel(4.9,TS,1.55,2.6,.40,'exits','N',True,fr='mbase',th=.06)
 W.box('zo_steel',3.6,6.2,TS,TS+.04,0,1.95,'xXYZ',res=.1);[W.box('mbase',4.9+o-.003,4.9+o+.003,TS+.04,TS+.044,0,1.95,'Y') for o in(-.65,0,.65)]                                  # 모형의 끝: 닫힌 셔터
@@ -84,8 +87,7 @@ for h in(.62,.88):W.tube('zo_steel',[(4.7,-121.5,h-.1),(4.7,-121.7,h),(4.7,-134.
 for t in np.arange(-121.7,-134.1,-1.75):W.tube('zo_steel',[(4.7,t,0),(4.7,t,.88)],.02,8)
 boxc(4.67,4.73,-134.2,-121.5);SOLIDZ.append(np.array(R2(4.67,4.73,-134.2,-121.5).exterior.coords))
 # ---------- 점자블록
-for a,b in((TS+1,-93.6),(-86.4,TT-.4)):floor('tactile2',6.95,7.25,a,b,.005,.5,.3,2.7,False)
-floor('tactile2',2.0,6.95,-93.9,-93.6,.005,.5,.3,5,False);floor('tactile2',1.95,2.25,-93.6,-86.4,.005,.5,.3,5,False);floor('tactile2',2.25,6.95,-86.7,-86.4,.005,.5,.3,5,False);floor('tactile2',UW+.3,6.95,-118.2,-117.9,.005,.5,.3,5,False);floor('tactile2',U4+.1,7.9,TT-.7,TT-.4,.005,.5,.3,5,False)
+guide([((7.1,TS+1),(7.1,-93.75)),((7.1,-93.75),(2.1,-93.75)),((2.1,-93.75),(2.1,-86.55)),((2.1,-86.55),(7.1,-86.55)),((7.1,-86.55),(7.1,TT-.55)),((UW+.3,-118.05),(7.1,-118.05))],pads=[((U4+.1,TT-.75),(7.9,TT-.75))])
 # ---------- 천장의 등
 def flat(u,t,h,L=1.25,w=.30,axis='t',k=3):
     '''천장에 묻힌 넓은 등'''
@@ -105,7 +107,7 @@ NR=30;tr=(TB-TT)/NR;rs=-DN/NR;US=6.05
 for i in range(NR):
     t=TT+i*tr;h=-(i+1)*rs;W.box('zo_floor4s',U4,US,t,t+tr,h-.02,h,'Z',res=.12);patch('zo_floor4s',[(US,t,h),(U4,t,h),(U4,t,h+rs),(US,t,h+rs)],.1,(3.6,3.6));W.quad('yellowm',(U4+.02,t-.045,h+rs+.003),(US-U4-.04,0,0),(0,.045,0))
 a,b=[W.p((U4,TT,0)),W.p((US,TT,0))],[W.p((U4,TB,DN)),W.p((US,TB,DN))];B.col.append(np.array([[a[0],a[1],b[1]],[a[0],b[1],b[0]]]))
-sl=DN/(TB-TT);hf=lambda t:float(np.interp(t,(TT,TB),(0,DN)));tb1,cb1=-43.6,-.35;hc=lambda t:float(np.interp(t,(tb1,TB),(cb1,DN+2.6)))
+quad3('mbase',[(U4,TT,-.36),(UE,TT,-.36),(UE,TB,DN-.36),(U4,TB,DN-.36)],(0,-DN,TB-TT));sl=DN/(TB-TT);hf=lambda t:float(np.interp(t,(TT,TB),(0,DN)));tb1,cb1=-43.6,-.35;hc=lambda t:float(np.interp(t,(tb1,TB),(cb1,DN+2.6)))
 KT=[TT,tb1,-41.7,TB]
 for p,q in zip(KT,KT[1:]):
     top=(lambda t:CH) if q<=tb1 else hc
@@ -129,7 +131,7 @@ panel(5.2,TN_,DN+1.55,2.6,.38,'left','S',True,fr='mbase',th=.05);panel(7.0,TN_,D
 for t in(-37.4,-34.2,-30.6):
     for u in((5.,7.2) if t<-34 else (4.4,7.)):flat(u,t,C4,1.3,.3);lamp(u,t,DN+.3,9)
 for t in(-32.4,-29.8):lamp(0,t,C4-.1,3)                                                       # 옆 구역(통로) 등의 빛
-floor('tactile2',5.,7.8,TB+.6,TB+.9,DN+.005,.5,.3,5,False);floor('tactile2',5.,5.3,TB+.9,-31.2,DN+.005,.5,.3,5,False);floor('tactile2',2.5,5.3,-31.2,-30.9,DN+.005,.5,.3,5,False)
+guide([((5.15,TB+.75),(5.15,-31.05)),((5.15,-31.05),(2.5,-31.05))],DN,pads=[((U4+.15,TB+.75),(6.0,TB+.75)),((6.7,TB+1.1),(7.7,TB+1.1))])
 # ---------- 걷는 구역
 OUTZ=unary_union([R2(UW,UE,TS,-95.),R2(UO,UE,-95.01,TC),R2(UI,UE,TC-.01,TT),R2(U4,UE,TT-.01,TL),R2(2.5,UE,TL-.01,TN_)]).buffer(.004,join_style=2)
 D3=(TB-TT)/6;Z3=ZJ['floor'];RAISEDZ=[(Z3,False,R2(-3,UE+1,TS-1,TT))]+[(Z3+DN*(i+1)/6,True,R2(U4-.1,UE+.1,TT+D3*i,TT+D3*(i+1))) for i in range(6)]+[(Z4,False,R2(2.4,UE+.1,TB,TN_+.1))]
