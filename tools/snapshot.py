@@ -1,6 +1,6 @@
 """작업 폴더의 완성본을 저장소로 복사하고, 공개하면 안 되는 것이 섞였는지 검사한다.
 
-  python3 tools/snapshot.py <shinjuku-build 폴더> <구역>    복사 후 검사 (구역: props, west-plaza-20m)
+  python3 tools/snapshot.py <shinjuku-build 폴더> <구역>    복사 후 검사 (구역: props, props-variety, west-plaza-20m)
   python3 tools/snapshot.py --check                         검사만
 
 작업 폴더는 읽기만 한다. 검사에 걸리면 종료 코드 1.
@@ -15,6 +15,8 @@ ZONES = {
     'props': ['README.md', 'props.py', 'props.json', 'prop_mats.json', 'npz/*.npz', 'tex/*.png', 'tex/*.json',
               'tools/*.py', 'preview/project.godot', 'preview/scene.json', 'preview/shot.gd',
               'preview/surface.gdshader', 'preview*.jpg'],
+    'props-variety': ['README.md', 'props_variety.csv', 'props_add.json', 'prop_mats_add.json', 'npz/*.npz', 'tex/*.png',
+                      'tex/*.json', 'tools/*.py', 'sheet-*.jpg'],
     'west-plaza-20m': ['README.md', 'tools/*.py', 'tools/*.sh', 'tools/*.gd', 'tools/surf/*.py', 'tools/surf/*.json', 'tools/surf/README.md', 'tools/zones/README.md', 'tools/zones/zone-budget.md', 'tools/zones/*.py', 'tools/zones/*.json', 'tools/check/*.py', 'tools/check/*.json', 'tools/zones/*/NOTES*.md', 'tools/zones/*/*.py', 'tools/zones/*/*.json', 'tools/zones/*/*.sh', 'tools/zones/*/ground.npz', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
                        'game/project.godot', 'game/*.tscn', 'game/*.gd', 'game/*.uid', 'game/*.gdshader', 'game/*.gdshaderinc',
                        'game/data/*.json', 'game/data/*.bin', 'game/data/*.bin.gz', 'game/data/surf/*.json', 'game/data/surf/*.bin.gz', 'game/tex/*.png', 'game/tests/walk.gd', 'game/tests/stream_walk.gd', 'game/tests/perf.gd', 'game/tests/surf_bench.gd', 'game/tests/joins.json', 'game/tests/walk_fix.json', 'game/tests/views.json'],

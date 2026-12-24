@@ -26,8 +26,9 @@
 | `props/` 에스컬레이터 | 미쓰비시 S1000형 공개 제원 | 수치만 참고 |
 | `west-plaza-20m/` 오모이데요코초 간판의 글자 | Google Fonts의 Dela Gothic One, Kaisei Decol, Potta One, Rampart One, Reggae One, RocknRoll One, Yuji Boku, Yuji Mai, Yusei Magic (SIL OFL) | 글자를 그림으로 그림. 글꼴 파일은 넣지 않음 |
 | `props/` 그림 속 글자 | IPA Pゴシック (IPA Font License) | 글자를 그림으로 그림. 글꼴 파일은 넣지 않음 |
+| `props-variety/` 그림 속 글자 | Google Fonts의 Yuji Boku, Yuji Mai, Dela Gothic One, Potta One, Yusei Magic, RocknRoll One, Zen Kaku Gothic New, Zen Antique, DotGothic16 (SIL OFL) | 글자를 그림으로 그림. 글꼴 파일은 넣지 않음 |
 
-자세한 값과 주소는 [props/README.md](props/README.md)의 치수 근거 표에 있다. 나머지 소품의 크기는 사진을 눈으로 보고 추정했다. 그림은 모두 코드로 그렸고, 사진을 잘라 쓰지 않았다. 역과 노선의 이름은 실제 이름이며 상표, 광고, 상품, 가게 이름은 지어냈다.
+자세한 값과 주소는 [props/README.md](props/README.md)의 치수 근거 표에 있다. 나머지 소품의 크기는 사진을 눈으로 보고 추정했다. `props-variety/`의 크기는 흔한 규격과 눈대중이라 모두 추정이다. 그림은 모두 코드로 그렸고, 사진을 잘라 쓰지 않았다. 역과 노선의 이름은 실제 이름이며 상표, 광고, 상품, 가게 이름은 지어냈다.
 
 出典: 国土交通省 高精度測位社会プロジェクト. 「新宿駅周辺屋内地図データ」(国土交通省)を加工して作成. 확인, 계산, 추정의 구분은 [west-plaza-20m/README.md](west-plaza-20m/README.md)에 있다.
 
