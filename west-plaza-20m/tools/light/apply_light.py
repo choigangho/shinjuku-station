@@ -1,6 +1,6 @@
 """relight.py가 구운 빛을 구역 파일에 넣는다. 빛에 관한 것(라이트맵, 정점색, 방향 상자)만 바꾸고 나머지 바이트는 그대로 옮긴다.
 쓰는 법: python3 apply_light.py <원래 data 폴더> <구역> <빛 .npz> <새 data 폴더> [sky=1 bnc=1 lamp=1 sun=1]   세기 배율(bnc: 되비친 빛), con=1 명암 폭, piv=2.5 그대로 두는 밝기, top=99 이보다 밝은 곳은 눌러 줌(햇빛 든 길이 하얗게 날아가지 않게)
-같은 자리에 <빛>_edge.npz(edge_mask.py)가 있으면 그 무게로 예전 빛과 섞어 이웃 구역과 이어지게 한다"""
+굴다리 속(edge_mask.py의 DARK)에서는 예전 빛을 gain배 하고 add를 더함(사진 밝기에 맞춘 추정값). 같은 자리에 <빛>_edge.npz(edge_mask.py)가 있으면 그 무게로 예전 빛과 섞어 이웃 구역과 이어지게 한다"""
 import sys,json,os,numpy as np
 DD,UN,Q,OD=sys.argv[1]+'/',sys.argv[2],np.load(sys.argv[3]),sys.argv[4]+'/';w=dict(top=99.,con=1.,piv=2.5,bnc=1.,sky=1.,lamp=1.,sun=1.);w.update({k:float(v) for k,v in(a.split('=') for a in sys.argv[5:])})
 J=json.load(open(DD+UN+'.json'));b=np.fromfile(DD+UN+'.bin','u1');sunc=Q['sun'][3:]
@@ -13,10 +13,10 @@ yy=np.clip((np.arange(h)+.5)*H0/h-.5,0,H0-1);xx=np.clip((np.arange(W)+.5)*W0/W-.
 up=lambda s:(s[y0][:,x0]*(1-fx)+s[y0][:,x1]*fx)*(1-fy)+(s[y1][:,x0]*(1-fx)+s[y1][:,x1]*fx)*fy
 a=s[y0];a=a[:,x0]*(1-fx)+a[:,x1]*fx;c=s[y1];c=c[:,x0]*(1-fx)+c[:,x1]*fx;L=a*(1-fy)+c*fy;del a,c
 L+=A[...,:3]*w['lamp']+A[...,3:]*sunc.astype('f4')*w['sun'];L=press(curve(L));
-if EG is not None:q=J['lightmap'];O=np.frombuffer(b[q['d'][0]:sum(q['d'])].tobytes(),'<f2').reshape(q['h'],q['w'],4)[...,:3].astype('f4');e=EG['lm'].astype('f4')[...,None];L=L*e+up(O)*(1-e);del O,e
+if EG is not None:q=J['lightmap'];O=np.frombuffer(b[q['d'][0]:sum(q['d'])].tobytes(),'<f2').reshape(q['h'],q['w'],4)[...,:3].astype('f4');e=EG['lm'].astype('f4')[...,None];O=up(O);O=O if 'lg' not in EG.files else O*(1+(EG['gain'][0]-1)*EG['lg'][...,None])+EG['gain'][1]*EG['lg'][...,None];L=L*e+O.astype('f4')*(1-e);del O,e
 lm=np.ones((h,W,4),'<f2');lm[...,:3]=np.minimum(L,60);k=lm.view('<u2');k[...,:3]=(k[...,:3].astype('u4')+8)&0xfff0      # 끝 네 자리를 비워 .gz가 절반이 되게(차이 1% 안쪽)
 v=Q['vc_sky']*w['sky']+Q['vc_bnc']*w['bnc']+Q['vc_dir'][:,:3]*w['lamp']+Q['vc_dir'][:,3:]*sunc*w['sun'];v=press(curve(v));
-if EG is not None:O=np.concatenate([b[q['c'][0]:q['c'][0]+q['c'][1]].reshape(-1,4)[:,:3] for q in J['surfaces']]).astype('f4');e=EG['vc'][:,None];v=v*e+(O/255)**2*16*(1-e)
+if EG is not None:O=np.concatenate([b[q['c'][0]:q['c'][0]+q['c'][1]].reshape(-1,4)[:,:3] for q in J['surfaces']]).astype('f4');e=EG['vc'][:,None];O=(O/255)**2*16;O=O if 'vg' not in EG.files else O*(1+(EG['gain'][0]-1)*EG['vg'][:,None])+EG['gain'][1]*EG['vg'][:,None];v=v*e+O*(1-e)
 v=np.clip(np.round(np.sqrt(np.clip(v,0,16)/16)*255),0,255).astype('u1');o=0
 for q in J['surfaces']:x=b[q['c'][0]:q['c'][0]+q['c'][1]].reshape(-1,4);x[:,:3]=v[o:o+len(x)];o+=len(x)
 z0,z1=J['lightmap']['d'][0],sum(J['lightmap']['d']);parts=[b[:z0],lm.tobytes()];d=lm.nbytes-(z1-z0);J['lightmap']=dict(w=W,h=h,d=[z0,lm.nbytes]);parts.append(b[z1:])

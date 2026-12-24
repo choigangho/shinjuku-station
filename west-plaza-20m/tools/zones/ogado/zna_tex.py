@@ -77,8 +77,8 @@ def signs():
     for i,(t,s,c,f) in enumerate((('冬の市','十二月一日から',(210,60,70),WH),('灯りの写真展','西口ギャラリー',(40,46,60),(240,210,140)),('防火週間','火の用心',(240,190,60),(160,24,20)),('夜汽車で北へ','冬の旅',(60,120,170),WH))):
         x,y,w,h=cell(f'ps{i}',c);g=np.random.default_rng(i+5);[d.polygon([(x+w*a,y+h*b),(x+w*(a+.24),y+h*b),(x+w*(a+.12),y+h*(b-.17))],fill=tuple(int(min(255,v*k)) for v in c)) for a,b,k in zip(g.uniform(0,.76,9),g.uniform(.5,.85,9),g.uniform(.6,1.4,9))];tx(x+w/2,y+100,t,fit(t,'z',w*.84,96),f,'z');tx(x+w/2,y+h-52,s,44,f,'n')
     for i in range(3):
-        x,y,w,h=cell(f'mn{i}',[(246,240,226),(36,32,30),WH][i]);f=[K,(240,214,150),(150,24,24)][i];tx(x+w/2,y+40,['お品書き','本日のおすすめ','ランチ'][i],44,f,'a');g=np.random.default_rng(i)
-        for j in range(8):yy=y+92+j*44;tx(x+24,yy,['焼き鳥','煮込み','冷奴','刺身盛り','天ぷら','からあげ','釜めし','味噌汁','玉子焼','枝豆'][int(g.integers(10))],28,f,'n',an='lm');tx(x+w-22,yy,'%d円'%(g.integers(18,120)*10),28,f,'n',an='rm')
+        x,y,w,h=cell(f'mn{i}',[(246,240,226),(36,32,30),WH][i]);f=[K,(240,214,150),(150,24,24)][i];tx(x+w/2,y+40,['お品書き','本日のおすすめ','ランチ'][i],44,f,'a');g=np.random.default_rng(i);it=g.permutation(10)
+        for j in range(8):yy=y+92+j*44;tx(x+24,yy,['焼き鳥','煮込み','冷奴','刺身盛り','天ぷら','からあげ','釜めし','味噌汁','玉子焼','枝豆'][int(it[j])],28,f,'n',an='lm');tx(x+w-22,yy,'%d円'%(g.integers(18,120)*10),28,f,'n',an='rm')
     x,y,w,h=cell('chalk',(36,44,40));tx(x+w/2,y+44,'本日の一杯',46,(236,232,210),'b');[tx(x+w/2,y+110+j*50,q,34,[(240,220,150),(236,232,220),(240,170,160)][j%3],'b') for j,q in enumerate(('地酒 三種','ゆず麦酒','燻製 盛り','鯖の炙り','おでん','乾杯割'))]
 def signsT():
     def disc(k,ring,bg):x,y,w,h=cell(k,(150,152,154));d.ellipse([x+2,y+2,x+w-3,y+h-3],fill=WH);d.ellipse([x+8,y+8,x+w-9,y+h-9],fill=ring);d.ellipse([x+34,y+34,x+w-35,y+h-35],fill=bg);return x,y,w,h

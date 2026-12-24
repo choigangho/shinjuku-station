@@ -403,7 +403,9 @@ func _attach(u:Dictionary,until:float)->bool:
 		elif c[1]=="kglasst":                             # 난간의 초록빛 유리: 비치는 재질
 			mt=StandardMaterial3D.new(); mt.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; mt.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_color=Color(0.50,0.70,0.66,0.30)
 		else: mt=make_material(c[1],u,c[2])
-		d.mats[k]=mt; var mi := MeshInstance3D.new(); mi.name=c[1]; mi.mesh=c[0]; d.tris+=c[0].surface_get_array_index_len(0)/3; mi.material_override=mt; _place(u,mi,c[1],c[3])
+		d.mats[k]=mt; var mi := MeshInstance3D.new(); mi.name=c[1];
+		mi.mesh=c[0]; d.tris+=c[0].surface_get_array_index_len(0)/3; mi.material_override=mt; _place(u,mi,c[1],c[3])
+		if c[1].begins_with("prop_pv"): mi.visibility_range_end=75.0; mi.visibility_range_end_margin=4.0      # 자잘한 소품은 75m 밖에서 그리지 않는다
 	if d.has("props"):                                    # 소품 묶음과 표면 묶음은 나눠 붙일 수 없으니 한 화면에 하나씩만 한다
 		for e in props.build(d.props,func(m): return make_material(m,u,false)): _place(u,e[0],e[1],e[0].get_meta("cell",null))
 		d.erase("props")

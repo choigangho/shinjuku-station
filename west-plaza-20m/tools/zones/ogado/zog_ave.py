@@ -41,12 +41,13 @@ OVL=[]
 for a0,a1,b0,b1,z in json.load(open(ZDIR+'/side.json')):                          # 가부키초 구역 건물의 서쪽 앞면
     F=Face((a0,a1),(b0,b1));c=F.p(F.L/2,1.2,0)[:2]
     if not MINE.contains(Point(c)) or not STREETS.contains(Point(c)):continue
+    if c[0]<14.6 and c[1]<433:continue                                          # 이 건물들은 zn6_build.py가 새로 지음
     OVL.append([a0,a1,b0,b1]);g=float(Fz(*c));big=c[1]>401.5
     if F.L<1.6:F.q('zg_tilef',0,F.L,g-1.,z+.02,0.,res=.3,uvm=1.2);continue
     front(F,z+.02,'eswe' if big else 'rsds',int(abs(a1))%50,'zg_steel' if big else None,3.2 if big else 4.2)
 json.dump(OVL,open(ZDIR+'/overlay.json','w'))                                    # open_ogado.py가 같은 자리의 옛 벽을 뺄 때 씀
 # 가부키초 구역에 남는 배경 건물 둘(1055, 2139): 1층이 없이 창이 땅에 잘려 있어, 길 쪽 벽에 얇은 1층 앞면을 덧붙임(추정. 위 끝은 창 사이의 층 높이에 맞춤)
-for k,top,mt in(('1055',6.7,'zg_granite'),('2139',7.75,'zg_slab')):
+for k,top,mt in():                                                          # zn6_build.py가 새로 지음
     c_=np.array(orient(polys(KEEPK[k].buffer(-.01).simplify(.1))[0]).exterior.coords)
     for j,(a,b) in enumerate(zip(c_,c_[1:])):
         F=Face(a,b);c=F.p(F.L/2,1.2,0)[:2]
@@ -115,16 +116,13 @@ def inset(P,d,t0,t1):
     L=LineString(P);R_=L.parallel_offset(abs(d),'left' if d>0 else 'right');Q=np.array(R_.coords);Q=Q if np.hypot(*(Q[0]-P[0]))<np.hypot(*(Q[-1]-P[0])) else Q[::-1];L=LineString(Q);n=max(1,int((t1-t0)*L.length/6));return [L.interpolate(t0+(t1-t0)*i/n,True).coords[0] for i in range(n+1)]
 SG=lambda P,S:1 if S.contains(Point(np.array(P[len(P)//2])*.5+np.array(P[len(P)//2+1])*.5+np.array([-(P[len(P)//2+1][1]-P[len(P)//2][1]),P[len(P)//2+1][0]-P[len(P)//2][0]])*.03)) else -1
 XB=unary_union([cz_ for cz_ in(box(-131,421,-117,431),box(-137,340,-104,352),box(-120,424,-103,432),box(-36,402,-9,411))])
-for P,S,rs in((CE2,BLOCK,((.07,.60),(.88,.98))),(CB_,EB,((.06,.12),(.2,.62))),(CS_,CSB,((.04,.22),(.42,.9)))):
+for P,S,rs in((CE2,BLOCK,((.07,.60),(.88,.98))),):
     s=SG(P,S)
     for t0,t1 in rs:
         Q=inset(P,.35*s,t0,t1)
         for a,b in zip(Q,Q[1:]):
             if not LineString([a,b]).intersects(XB) and not LineString([a,b]).intersects(LIDS.buffer(1.2)):gguard([a,b])
-for x,y,h,s in((-5.6,379,8.,8),(-9.6,396.5,8.4,9),(-10.6,418.,7.6,10),(1.2,352.,7.,11),(-25.6,370.,6.4,12),(-31.6,394.,6.6,13)):bare_tree(x,y,h,s,1.)
-for x,y,a in((-109.4,314.,3.14),(-119.,404.6,3.2),(-116.8,384.,3.2),(-19.4,348.,.3),(-29.6,384.,.3),(-9.6,384.,3.3),(-2.4,363.,3.3),(-92.,428.,1.4)):lamp_road(x,y,a,9.8)
-for x,y,a in((-108.2,344.4,3.1),(-110.4,333.4,2.8),(-117.6,425.2,2.4),(-34.6,408.9,.1),(-14.6,405.6,3.0),(-12.4,424.,2.4)):signal(x,y,a,4.6)
-stairbox((-7.9,427.),(.55,.835),6.,2.5,'zkb_blue')
-for x,y,ang,L,m in((-70.,436.4+9,-.12+3.14,4.8,'zg_steel'),(-22.,372.,1.32,4.6,'zkb_truck'),(*T(-139,398.8),-.23+3.14,4.6,'zkb_grn')):truck(x,y,ang,L,1.9,2.6 if m!='zkb_truck' else 2.9,m)
-for x,y,k,a in((-90.8,427.4,'dirn',1.5),(-18.4,322.4+18,'dirs',-1.2)):pole_sign(x,y,k,1.2,.6,2.6,a)
+for x,y,a in((-109.4,314.,3.14),(-119.,404.6,3.2),(-116.8,384.,3.2),(-92.,428.,1.4)):lamp_road(x,y,a,9.8)
+for x,y,a in((-108.2,344.4,3.1),(-110.4,333.4,2.8),(-117.6,425.2,2.4)):signal(x,y,a,4.6)
+for x,y,k,a in((-90.8,427.4,'dirn',1.5),):pole_sign(x,y,k,1.2,.6,2.6,a)
 for x,y,a,k in((-108.8,358.,3.2,'m0'),(-110.6,372.,3.2,'m1'),(-113.6,397.,3.2,'m2')):aboard(x-.5,y,a,k)
