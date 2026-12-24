@@ -5,7 +5,7 @@ extends Node3D
 const CELL := 24.0         # 모형을 자르는 칸 한 변(m). tools/stream.py의 CELL과 같아야 한다
 const KEEP := 20.0         # 필요 없어진 뒤에도 이만큼(초) 남겨 둔다
 const JUMP := 12.0         # 카메라가 한 번에 이만큼 움직이면(순간 이동) 다 올릴 때까지 기다린다
-const LOADERS := 2         # 한꺼번에 읽는 구역 수
+const LOADERS := 4         # 한꺼번에 읽는 구역 수
 const ATTACH_MS := 3.0     # 한 화면에서 구역을 붙이는 데 쓰는 시간
 const CEIL_H := 2.9
 const L_MAIN := 1        # 레이어 1: 일반
@@ -348,6 +348,7 @@ func make_material(mat:String,u:Dictionary,far:=true)->ShaderMaterial:
 	var d:Array=mats[mat]; var mt := ShaderMaterial.new(); mt.shader=shader; var zn=u.zone
 	mt.set_shader_parameter("albedo_tex",tex(d[0]) if d[0]!="" else white)
 	mt.set_shader_parameter("lightmap",u.data.lm); mt.set_shader_parameter("env_tex",u.data.env); mt.set_shader_parameter("exposure",expo); mt.set_shader_parameter("base_y",PART_Y[u.part] if zn==null else float(zn.floor)); mt.set_shader_parameter("env_o",PART_O[u.part] if zn==null else Vector3(zn.env[0]+120.0,zn.env[2],-(zn.env[1]-200.0)))
+	if u.inf.env.has("o"): mt.set_shader_parameter("env_o",Vector3(u.inf.env.o[0],u.inf.env.o[1],u.inf.env.o[2]))      # 작업 구역이 제 자리에서 본 주변 그림
 	var lt:Array=look.get("tint",{}).get(mat,[1,1,1])
 	mt.set_shader_parameter("tint",Vector3(d[1].r*lt[0],d[1].g*lt[1],d[1].b*lt[2]))
 	_set_look(mt,mat,u.box if far else u.near.grow(30.0),far)
@@ -426,7 +427,7 @@ func _near(p:Vector3)->void:                              # 카메라 자리 p(�
 	for u in order: u.want=not u.name.ends_with("_far") and u.near.grow(6.0).has_point(Vector2(p.x,p.z)) and u.zone!=null and p.y>float(u.zone.floor)-3.0 and p.y<float(u.zone.floor)+8.0; u.score=0.0
 	_show(near)
 	for e in l: var u=units.get(pvs_units[int(e[0])]); if u!=null: u.want=true; u.score=maxf(u.score,e[1])
-	for k in shown: units[k[0]].score=maxf(units[k[0]].score,1e4)                  # 지금 자리에서 보이는 것부터
+	for k in shown: if units[k[0]].score<1e4: units[k[0]].score+=1e4                  # 지금 자리에서 보이는 것부터
 	for u in pvs_new: u.want=true
 ## 지금 자리에서 보일 수 있는 칸만 켠다(거울에도 똑같이 듣는다). 걸을 수 있는 자리가 아니면 모두 켠다
 func _show(near:Array)->void:

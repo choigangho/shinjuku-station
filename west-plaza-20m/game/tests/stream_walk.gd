@@ -3,6 +3,7 @@ extends SceneTree
 ## 환경 변수: SPEED=3.2, SECONDS=60, FROM=0(몇 번째 지점부터), JOIN=이음매 이름(joins.json의 길을 걷는다). 2% 넘게 빈 채로 보이면 실패
 func _initialize()->void: run.call_deferred()
 func run()->void:
+	if not OS.has_environment("SOFT"): OS.set_environment("SOFT","0")      # 실제 그래픽카드처럼 압축된 텍스처를 그대로 올린다(풀어서 올리면 메모리와 읽는 시간이 몇 배)
 	root.size=Vector2i(96,96); root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
 	var w := PlazaWorld.new(); root.add_child(w); w.setup(root.size); var c := Camera3D.new(); c.fov=90; c.near=0.05; c.far=1600; c.cull_mask=0x7FFF; root.add_child(c); c.current=true
 	var P := []; var j := OS.get_environment("JOIN")

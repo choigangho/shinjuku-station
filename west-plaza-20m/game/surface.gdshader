@@ -100,6 +100,10 @@ void fragment(){
 				vec3 mc=textureLod(mirror_tex,uv+vec2(b*0.35,a)*blur_px,0.0).rgb; r+=g*mc*mc; s+=g;
 			}
 			r*=8.0/s;
+			if(planar==2 && bump>0.0){      // 칠한 금속판: 흐린 비침 위에 또렷한 비침을 bump만큼 섞는다(천장에 바짝 붙은 간판이 겹쳐 보이는 것)
+				vec3 sh=vec3(0.0); for(int i=0;i<4;i++){ vec3 mc=textureLod(mirror_tex,uv+vec2(float(i&1)-0.5,(float(i)+j)/3.0-0.5)*0.006,0.0).rgb; sh+=mc*mc; }
+				r=mix(r,sh*2.0,bump);
+			}
 		} else {
 			vec3 R=reflect(-V,normalize(mix(Ng,N,clamp((env_blur-1.0)/3.0,0.06,1.0))));      // 매끈한 면일수록 비친 모양이 덜 일렁이게
 			// 천장·바닥 높이로 시차 보정

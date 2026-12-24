@@ -12,7 +12,7 @@ ALB=dict(j12par=c(.52,.40,.27),j11floor=c(.56,.555,.47),j9gray=c(.31,.32,.325),b
  shaft=c(.5,.42,.3),paint=c(.75,.72,.62),cone=c(.5,.62,.52),coneoff=c(.05,.05,.05),trim=c(.75,.75,.72),sign=c(.75,.73,.7),locker=c(.65,.64,.6),lockface=c(.68,.66,.63),door=c(.2,.2,.18),ad=c(.1,.1,.1),panel=c(.1,.1,.1),signlit=c(.1,.1,.1),lamp=c(0,0,0),tube=c(0,0,0),sky=c(0,0,0),shopglow=c(.1,.1,.1))
 ALB['skyb']=ALB['sky']
 EMI=dict(panel=c(8.5,8.7,10.2),ad=c(1.7,1.9,.95),signlit=c(2.6,2.7,3.0),tube=c(13,12.6,11.6),sky=c(14.,15.,17.5),skyb=c(14.,15.,17.5),shopglow=c(2.2,2.05,1.9),cone=c(.8,1.0,.8))
-LAMP=c(12.6,11.5,9.6);LAMPW=c(13.4,13.4,14.6);TUBE={1:c(3.9,3.82,3.6),2:c(.7,.69,.65),3:c(9.8,9.55,9.0),5:c(6.4,6.35,6.25),6:c(10.6,10.6,10.5),7:c(5.0,4.9,4.5),8:c(4.6,4.6,4.5),4:c(14.,14.,13.8),9:c(3.2,3.2,3.05)}   # 다운라이트(동쪽은 누렇고 서쪽은 희게: 사진의 색 차이로 추정), 형광등 반 개, 진열장 등
+LAMP=c(12.6,11.5,9.6);LAMPW=c(13.4,13.4,14.6);TUBE={1:c(3.9,3.82,3.6),2:c(.7,.69,.65),3:c(9.8,9.55,9.0),5:c(6.4,6.35,6.25),6:c(10.6,10.6,10.5),7:c(5.0,4.9,4.5),8:c(4.6,4.6,4.5),4:c(14.,14.,13.8),9:c(3.2,3.2,3.05),10:c(4.6,3.25,1.75)}   # 다운라이트(동쪽은 누렇고 서쪽은 희게: 사진의 색 차이로 추정), 형광등 반 개, 진열장 등
 for k,m in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../game/data/mats.json'))).items():
     ALB[k]=c(*m['albedo'])
     if max(m['emit'])>0:EMI[k]=c(*m['emit'])
@@ -57,7 +57,7 @@ def direct(a):
     x0,y0=p[:,:2].min(0)-14;x1,y1=p[:,:2].max(0)+14;ns0=6
     for l in D['lamps']:
         if not(x0<l[0]<x1 and y0<l[1]<y1):continue
-        kd=l[3];ns=ns0 if kd==0 else 2;q=np.where((np.hypot(p[:,0]-l[0],p[:,1]-l[1])<(8,14,4,14,12,12,13,11,13,7)[kd])&(p[:,2]<(2.86,9,9,9,9,9,9,.62,9,9)[kd])&((kd!=9)|(n[:,2]<-.5)))[0]   # 9: 바닥에서 되비친 빛을 천장에만 더하는 보정
+        kd=l[3];ns=ns0 if kd==0 else 32 if kd==10 else 2;q=np.where((np.hypot(p[:,0]-l[0],p[:,1]-l[1])<(8,14,4,14,12,12,13,11,13,7,5)[kd])&(p[:,2]<(2.86,9,9,9,9,9,9,.62,9,9,9)[kd])&((kd!=9)|(n[:,2]<-.5)))[0]   # 9: 바닥에서 되비친 빛을 천장에만 더하는 보정
         if not len(q):continue
         for i in range(ns):
             a=2*np.pi*(i/ns+R.random(len(q)));r=.12*np.sqrt((i+.5)/ns);lp=np.c_[l[0]+r*np.cos(a),l[1]+r*np.sin(a),np.full(len(q),l[2]-.006)]
@@ -80,6 +80,14 @@ def smooth(E,K,sig):
         big=gaussian_filter(g,4,mode='nearest')[...,None];fb=gaussian_filter(e*g[...,None],(4,4,0),mode='nearest')/np.maximum(big,1e-4)
         E[o:o+w*h]=np.where(W>.05,f,fb).reshape(-1,3);o+=w*h
     return E
+def vfill(E,K):
+    """벽이나 바닥 속에 묻힌 정점(광선의 25% 넘게 뒷면)은 같은 물건의 드러난 이웃 정점 값으로 메움"""
+    f=vmap[F[~isl]]-nt;e=np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]);e=np.concatenate([e,e[:,::-1]]);n=len(K)-nt;ok=K[nt:]<.25;v=E[nt:].copy()
+    for _ in range(3):
+        q=e[ok[e[:,1]]&~ok[e[:,0]]];w=np.bincount(q[:,0],minlength=n);k=w>0
+        if not k.any():break
+        v[k]=np.stack([np.bincount(q[:,0],v[q[:,1],c],minlength=n) for c in range(3)],1)[k]/w[k,None]*.8;ok=ok|k          # 바닥에 닿은 자리라 조금 어둡게
+    E=E.copy();E[nt:]=v;return E
 if __name__=='__main__':
     t0=time.time();n=len(P);st=30000;R=[(i,min(i+st,n)) for i in range(0,n,st)];BX=os.environ.get('BAKE_BOX');BX=BX and [float(v) for v in BX.split(',')]     # 시험용: BAKE_BOX=x0,x1,y0,y1 이면 그 안만 계산(나머지는 검게)
     if BX:R=[(a,z) for a,z in R if ((P[a:z,0]>BX[0])&(P[a:z,0]<BX[1])&(P[a:z,1]>BX[2])&(P[a:z,1]<BX[3])).any()];print('점',n,'정점조명',n-nt,flush=True)
@@ -90,7 +98,7 @@ if __name__=='__main__':
     for b,ns in enumerate([12,16,24,int(200*Q)] if BX and not os.environ.get("BAKE_FULL") else [24,32,48,int(200*Q)]):
         GE=E;I=np.zeros((n,3),'f4');K=np.zeros(n,'f4')
         for lo,S,k in par(gather,[(a,z,ns,i+1000*b,None) for i,(a,z) in enumerate(R)]):I[lo:lo+len(S)]=S;K[lo:lo+len(S)]=k
-        I=smooth(I,K,2.2 if b==3 else 3.);Dd=smooth(Dr,K,.6);E=Dd+I;print('반사',b,time.time()-t0,E[:nt].mean(0),flush=True)
+        I=smooth(I,K,2.2 if b==3 else 3.);Dd=smooth(Dr,K,.6);E=vfill(Dd+I,K);print('반사',b,time.time()-t0,E[:nt].mean(0),flush=True)
     # 라이트맵과 정점색
     lm=np.zeros((HA,A,3),'f4');q=idx>=0;lm[q]=E[idx[q]]
     for x,y,w,h,_,_ in D['charts']:                         # 가장자리 번짐

@@ -4,7 +4,7 @@ import json,os,sys
 import numpy as np
 G=sys.argv[1].rstrip('/')+'/';S=G+'stream/';p=json.load(open(S+'pvs.json'));U=p['units'];CK=[tuple(k) for k in p['ck']];ix={k:i for i,k in enumerate(CK)}
 T=np.zeros(len(CK));N=np.zeros(len(CK));Z={}
-lib=json.load(open(G+'data/inst_lib.json'))['meshes'] if os.path.exists(G+'data/inst_lib.json') else []
+lib=json.load(open(G+'stream/inst/inst_lib.json'))['meshes'] if os.path.exists(G+'stream/inst/inst_lib.json') else []
 for a,n in enumerate(U):
     h=json.load(open(S+n+'.json'));t=0
     for c in h['chunks']:

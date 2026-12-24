@@ -11,6 +11,7 @@ def pan_(s,k,u,w,h,z,o=.03,lit=False,frame='zg_steel'):
     own=k in AO2;s.q(('zog' if own else 'zkb')+('_lit' if lit else '_at'),u-w/2,u+w/2,z,z+h,o+.006,uv=(AO2 if own else AO)[k],sub=(max(1,int(w)),max(1,int(h))))
 Face.pan=pan_
 exec(compile(open(ZDIR+'/zog_shop.py').read(),'zog_shop','exec'))
+for _f in('zoy_kit','zoy_shop','zoy_ground'):exec(compile(open(ZDIR+f'/{_f}.py').read(),_f,'exec'))
 # ---------- 땅: 어느 자리가 무엇인지
 GBX=box(*GB).intersection(MINE).difference(box(-100,200,99,302));WGR=box(-216,124,-100,302)                       # WGR은 서쪽 광장 구역이 땅을 그리는 자리
 DEX={'D3':[(-120.55,409.96),(-118.47,410.25),(-119.19,415.40),(-121.27,415.11)],'D4':[(-173.91,428.10),(-167.24,428.65),(-167.52,432.08),(-174.20,431.53)],'D1':[(-104.80,326.30),(-104.40,323.13),(-101.42,323.50),(-101.82,326.68)],'D2':[(-150.18,353.90),(-147.61,353.51),(-147.16,356.47),(-149.73,356.86)]}    # 신주쿠니시구치역 출구(그 구역이 준 좌표)
@@ -45,8 +46,10 @@ for i in range(22):
 # ---------- 바닥
 ARCW=Polygon([*CE2[1:],CW,(-83.,415.),(-88.2,399.5),(-89.2,405.8),(-91.6,413.5),(-93.2,422.4),(-101.8,423.4),(-104.2,419.),*[p for p in WF_[::-1]],(-107.,345.)]).buffer(0).intersection(BLOCK)
 kr=unary_union([kerb(CE_[1:]),kerb(CE2),kerb(CW_),kerb(CW2),kerb(CB_),kerb(CS_)]).intersection(unary_union([BLOCK,WB,SWB,EB,CSB])).difference(LIDS)
-ftile=ARCW.union(BLOCK.intersection(box(-104.6,408,-89,432)).difference(QALL)).difference(kr);PLZ=BLOCK.intersection(box(-140,302,-60,345.5)).difference(unary_union([ftile,kr]));ALY=BLOCK.difference(unary_union([ftile,PLZ,kr]))
-cut_=unary_union([LIDS,PAL.buffer(-.5),QALL.buffer(-.8)]);ground('zg_kerb',kr.intersection(gv),1.);ground('zog_tfl',ftile.difference(cut_),2.4,rot=.08);ground('zog_mix',PLZ.intersection(gv).difference(cut_),3.,rot=.3);ground('zog_ild',ALY.difference(cut_),2.4,rot=.15)
+ftile=ARCW.union(BLOCK.intersection(Polygon([(-104.6,408),(-93.,408),(-93.6,422.),(-88.6,423.),(-88.6,432),(-104.6,432)])).difference(QALL)).difference(kr);ftile=ftile.difference(Polygon([(-93.4,421.6),(-80,421.6),(-80,380),(-89.4,380)]));PLZ=BLOCK.intersection(box(-140,302,-60,345.5)).difference(unary_union([ftile,kr]));ALY=BLOCK.difference(unary_union([ftile,PLZ,kr]))
+W_=ALY.intersection(box(-125,345,-104.6,360));ftile=ftile.union(W_);ALY=ALY.difference(W_)          # 아케이드 남쪽 끝의 좁은 조각도 타일
+CALY=QALL.buffer(2.6,join_style=2).buffer(-2.6,join_style=2).difference(QALL).intersection(BLOCK)          # 가게 사이의 좁은 골목
+cut_=unary_union([LIDS,PAL.buffer(-.5),QALL.buffer(-.10,join_style=2)]);ground('zg_kerb',kr.intersection(gv),1.);ground('zoy_tfl',ftile.difference(cut_).difference(CALY),2.4,rot=.08);ground('zog_mix',PLZ.intersection(gv).difference(cut_),3.,rot=.3);ground('zoy_ilb',ALY.difference(cut_).difference(CALY),2.4,rot=.15);ground('zoy_asp',CALY.difference(unary_union([cut_,kr])),3.,rot=.15)
 inn=unary_union([f.buffer(-.8) for k,f in FOOT.items() if k not in MASS and k!='1805']);ground('zkb_pave',unary_union([WB,EB.difference(BANKS),SWB.difference(HALC.buffer(-.6)),CSB]).difference(unary_union([kr,LIDS,inn])).intersection(gv),2.4,rot=.12);ground('zkb_pave',unary_union([NWS,NES]).difference(unary_union([inn,banks])),2.4)
 TB=unary_union([road.intersection(Polygon([at(TR1,-95),at(TR1,-36),at(TR1+3.3,-36),at(TR1+3.3,-95)])),road.intersection(LineString(CS_).buffer(3.1)),road.intersection(LineString(CW2[-5:]).buffer(3.1))]);LANE=road.intersection(Polygon([(-190,350),(-141.6,341),(-139.,352),(-190,362)]))
 ground('zkb_busl',TB.buffer(0),5.);ground('zkb_slab',LANE,4.4,rot=-.17);ground('zg_asph',road.difference(unary_union([TB,LANE])),6.);ground('zg_conc',TUN.difference(BANKS.buffer(-99)),2.,rot=0) if 0 else None
@@ -95,11 +98,9 @@ def wallrun(mat,P,z0,z1,op=None,uvm=2.,res=.4,o=0.,flip=False):
             g=(lambda x,y:np.full(np.shape(x),op[2])) if len(cu)==4 and i==1 else z0
             for p,q in seg(F.p(u0,o,0)[:2],F.p(u1,o,0)[:2],5.):side(mat,p,q,g,z1,res,uvm)
 TOP=5.1;WS_=[p for p in BW if 308<p[1]<419];WS_=[(-64.2,308.6)]+WS_+[CW];ES_=[p for p in BE if 306<p[1]<409]+[CE];tz=lambda x:float(Fz(x,TY(x)))+2.15
-wallrun('zog_pink',WS_,up(-.4),TOP,((-64.2,TY(-64)),1.25,tz(-64.5)),5.,flip=True);wallrun('zog_brw',ES_,up(-.4),TOP-.7,((-9,TY(-9)),1.25,tz(-9.)),2.6);wallrun('zg_conc',ES_,TOP-.7,TOP,None,2.,o=.06);sheet('zog_ball',unary_union([BANKS,BANKN,DECK]).intersection(box(-300,300,20,900)),TOP,3.);sheet('zog_ball',box(-63.6,297.9,-1.4,300.),TOP-.02,3.)      # 남쪽 끝의 띠는 JR 승강장 구역의 자갈(y 298까지)과 잇는 것
+bankwall(WS_,TOP,tz(-64.5));wallrun('zog_brw',ES_,up(-.4),TOP-.7,((-9,TY(-9)),1.25,tz(-9.)),2.6);wallrun('zg_conc',ES_,TOP-.7,TOP,None,2.,o=.06);sheet('zog_ball',unary_union([BANKS,BANKN,DECK]).intersection(box(-300,300,20,900)),TOP,3.);sheet('zog_ball',box(-63.6,297.9,-1.4,300.),TOP-.02,3.)      # 남쪽 끝의 띠는 JR 승강장 구역의 자갈(y 298까지)과 잇는 것
 CO=lambda p:p[1]<352 or p[1]>366
-for a,b in zip(WS_,WS_[1:]):                                                   # 골목 쪽 둑 위의 골함석 울타리와 받침 기둥
-    F=Face(b,a);F.q('zog_cor',0,F.L,TOP-1.0,TOP+1.15,.05,res=.4,uvm=1.4);F.box('zg_steel',0,F.L,0,.10,TOP+1.15,TOP+1.23,'ftb');P4('zog_cor',[F.p(F.L,.04,TOP),F.p(0,.04,TOP),F.p(0,.04,TOP+1.15),F.p(F.L,.04,TOP+1.15)],None)
-    for u in [v for v in np.arange(.8,F.L-.2,2.4) if abs(F.p(v,0,0)[1]-TY(F.p(v,0,0)[0]))>1.7]:F.box('zg_cream',u-.07,u+.07,0,.14,float(Fz(*F.p(u,.1,0)[:2]))+.3,TOP+1.0,'flrt')
+bankfence(WS_,TOP)
 for a,b in zip(ES_,ES_[1:]):                                                   # 큰길 쪽: 난간 벽, 덤불, 흰 가림판
     F=Face(a,b);F.box('zg_conc',0,F.L,-.25,.0,TOP-.1,TOP+.35,'ftk',.4,2.)
     for u in np.arange(.5,F.L,1.5):q=F.p(u,-.9,TOP+.35+.25*sin(u*1.7+a[1]));blob('zkb_con' if int(u*7+a[1])%3 else 'zg_leaf2',q,.72+.2*sin(u*2.9),.85,int(a[1]*10+u*3)%997)
@@ -230,3 +231,14 @@ for y in np.arange(252,303,1.):sheet('zg_granite',GAP.intersection(box(-103,y,-9
 for k,m in(('D3','zog_lid'),('D4','zog_lid2')):sheet(m,DP[k],up(.004),2.4,False,.3)
 RAISEDZ=[(7.7,True,OUTZ)]
 if os.environ.get('WG_OUT'):json.dump([np.array(OUTZ.exterior.coords).tolist(),[np.array(r.coords).tolist() for r in OUTZ.interiors]],open(os.environ['WG_OUT'],'w'))    # mkjson.py가 걷기 경로를 찾을 때 씀
+# ---------- 재질 가짓수 줄이기: 오모이데요코초 작업 구역(N5) 안에서만 무늬 없는 재질을 그림 한 장의 색 칸으로 옮김(이웃 구역은 그대로)
+def fold_mats(x0,x1,to):
+    for m,(n,k) in to.items():
+        if m not in B.v:continue
+        v,nn,uv,lm,f=[np.concatenate(q[m]) for q in(B.v,B.n,B.uv,B.lm,B.f)];c=v[f].mean(1)[:,0];ok=(c>x0)&(c<x1)
+        if not ok.any():continue
+        for q in(B.v,B.n,B.uv,B.lm,B.f,B.cnt):q.pop(m)
+        for e,w in((~ok,None),(ok,(n,k))):
+            if not e.any():continue
+            i,j=np.unique(f[e],return_inverse=True);B.add(w[0] if w else m,v[i],nn[i],np.tile(uc(w[1]),(len(i),1)) if w and w[1] else uv[i],lm[i],j.reshape(-1,3))
+fold_mats(-127.,-60.,dict(zg_dark=(AT,'blk'),zkb_blk=(AT,'blk'),zg_metal=(AT,'stl'),zg_navy=(AT,'navy'),zkb_grn=(AT,'grn'),zg_cream=(AT,'crm'),zkb_redp=(AT,'red'),zg_fin=(AT,'gry'),zg_finl=(AT,'stl'),zkb_truck=(AT,'lgry'),zog_rail=(AT,'brn'),zkb_bark=(AT,'dbrn'),zkb_warm=(LIT,'lyel'),lampr=(LIT,'red'),zg_glass=('zg_win',None),zkb_side=('zg_conc',None),zg_yline=(AT,'yel')))

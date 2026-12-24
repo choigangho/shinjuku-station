@@ -746,5 +746,335 @@
   "gloss": 0.0,
   "f0": 0.04,
   "env_blur": 4
+ },
+ "zoy_at": {
+  "tex": "z_yokocho_atlas",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.34,
+   0.28,
+   0.21
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.35,
+  "f0": 0.04,
+  "env_blur": 4
+ },
+ "zoy_gl": {
+  "tex": "z_yokocho_atlas",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.22,
+   0.2,
+   0.17
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.9,
+  "f0": 0.05,
+  "env_blur": 2
+ },
+ "zoy_lit": {
+  "tex": "z_yokocho_atlas",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.2,
+   0.2,
+   0.18
+  ],
+  "emission": 1.15,
+  "emit": [
+   1.3,
+   1.0,
+   0.6
+  ],
+  "gloss": 0.4,
+  "f0": 0.04,
+  "env_blur": 2.5
+ },
+ "zoy_lan": {
+  "tex": "z_yokocho_atlas",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.45,
+   0.35,
+   0.2
+  ],
+  "emission": 0.6,
+  "emit": [
+   0.55,
+   0.38,
+   0.16
+  ],
+  "gloss": 0.3,
+  "f0": 0.04,
+  "env_blur": 4
+ },
+ "zoy_ilb": {
+  "tex": "zoy_ilb",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.112,
+   0.08,
+   0.065
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.25,
+  "f0": 0.04,
+  "env_blur": 4
+ },
+ "zoy_asp": {
+  "tex": "zoy_asp",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.082,
+   0.08,
+   0.082
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.2,
+  "f0": 0.04,
+  "env_blur": 4
+ },
+ "zoy_emb": {
+  "tex": "zoy_emb",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.497,
+   0.41,
+   0.316
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.12,
+  "f0": 0.04,
+  "env_blur": 4
+ },
+ "zoy_tin": {
+  "tex": "zoy_tin",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.41,
+   0.384,
+   0.34
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.35,
+  "f0": 0.04,
+  "env_blur": 4
+ },
+ "zoy_wdk": {
+  "tex": "zoy_wdk",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.099,
+   0.044,
+   0.022
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.3,
+  "f0": 0.04,
+  "env_blur": 4
+ },
+ "zoy_whn": {
+  "tex": "zoy_whn",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.469,
+   0.183,
+   0.05
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.45,
+  "f0": 0.04,
+  "env_blur": 4
+ },
+ "zoy_sid": {
+  "tex": "zoy_sid",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.494,
+   0.467,
+   0.406
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.25,
+  "f0": 0.04,
+  "env_blur": 4
+ },
+ "zoy_mor": {
+  "tex": "zoy_mor",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.634,
+   0.489,
+   0.275
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.15,
+  "f0": 0.04,
+  "env_blur": 4
+ },
+ "zoy_til": {
+  "tex": "zoy_til",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.533,
+   0.515,
+   0.45
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.65,
+  "f0": 0.04,
+  "env_blur": 4
+ },
+ "zoy_tfl": {
+  "tex": "zog_tfl",
+  "tint": [
+   0.7,
+   0.7,
+   0.7
+  ],
+  "albedo": [
+   0.23,
+   0.215,
+   0.195
+  ],
+  "emission": 0,
+  "emit": [
+   0,
+   0,
+   0
+  ],
+  "gloss": 0.4,
+  "f0": 0.04,
+  "env_blur": 4
+ },
+ "zoy_pol": {
+  "tex": "zoy_pol",
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "albedo": [
+   0.612,
+   0.394,
+   0.105
+  ],
+  "emission": 0.35,
+  "emit": [
+   0.55,
+   0.42,
+   0.18
+  ],
+  "gloss": 0.3,
+  "f0": 0.04,
+  "env_blur": 4
  }
 }

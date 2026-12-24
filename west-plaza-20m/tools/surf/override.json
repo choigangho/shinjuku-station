@@ -6,6 +6,19 @@
   },
   "z_nishi_d2": {
    "wear": 1.0
+  },
+  "plaza_W3": {
+   "wear": 0.45,
+   "mats": {},
+   "rate": {
+    "leak": 0,
+    "leaks": 0,
+    "rust": 0,
+    "patch": 0.3,
+    "crackf": 0,
+    "oil": 1,
+    "drip": 0.2
+   }
   }
  }
 }

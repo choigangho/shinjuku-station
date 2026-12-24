@@ -1834,5 +1834,61 @@
    "prop_brick",
    "prop_print3"
   ]
+ },
+ "pz_taxi_k": {
+  "kind": "floor",
+  "note": "택시 길이 4.7. 앞이 -x, 옆면이 -y",
+  "tris": 5246,
+  "min": [
+   -2.375999927520752,
+   -1.0299999713897705,
+   -0.05000000074505806
+  ],
+  "max": [
+   2.375999927520752,
+   1.0299999713897705,
+   1.6150000095367432
+  ],
+  "mats": [
+   "prop_paint_black",
+   "prop_carglass",
+   "prop_steel",
+   "prop_black",
+   "prop_rubber",
+   "prop_grey",
+   "prop_headlamp",
+   "prop_ledr",
+   "prop_white",
+   "prop_print",
+   "prop_lit"
+  ]
+ },
+ "pz_taxi_b": {
+  "kind": "floor",
+  "note": "택시 길이 4.7. 앞이 -x, 옆면이 -y",
+  "tris": 5246,
+  "min": [
+   -2.375999927520752,
+   -1.0299999713897705,
+   -0.05000000074505806
+  ],
+  "max": [
+   2.375999927520752,
+   1.0299999713897705,
+   1.6150000095367432
+  ],
+  "mats": [
+   "prop_paint_black",
+   "prop_carglass",
+   "prop_steel",
+   "prop_black",
+   "prop_rubber",
+   "prop_grey",
+   "prop_headlamp",
+   "prop_ledr",
+   "prop_white",
+   "prop_print",
+   "prop_lit"
+  ]
  }
 }
