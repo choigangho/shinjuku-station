@@ -85,6 +85,7 @@ var ceil_key := 99.0
 const CEILS := ["ceil","mceil","mceil2","kceil2","bceil","seam","groove","dark","cone","coneoff","trim","lamp","shaft"]
 var info := {}
 var mirrors := []
+var mir_gain := {}
 var part_raised := []     # 둘째 파일 구역의 [높이, 외곽]
 var raised := []          # 바닥이 높은 구역(게이오 쪽): [높이, 외곽]
 var floor_mats := {}
@@ -116,6 +117,7 @@ var draw_all := true
 var phys_only := false
 var soft := false          # 그래픽카드 없이 그리는 중인가
 var expo := 1.0
+var relief := {}      # 재질 이름 -> (요철 세기, 물기)
 var mats := {}
 var shader:Shader
 var white:Texture2D
@@ -214,14 +216,19 @@ func setup(size:Vector2i,exposure:=1.28)->void:
 	mats=MAT.duplicate(); var extra:Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/mats.json"))
 	for k in extra:
 		var x:Dictionary=extra[k]; mats[k]=[x.tex,Color(x.tint[0],x.tint[1],x.tint[2]),x.emission,x.gloss,x.f0,x.env_blur]
+		if x.has("nmap"): relief[k]=Vector2(float(x.nmap),float(x.get("wet",0.0)))      # 그림의 요철(<그림>_n.png: R·G 기울기, B 광택)과 바닥에 고인 물기
 		if x.has("planar"): mats[k]+=[int(x.planar),float(x.get("blur_px",0.06)),float(x.get("bump",0.03 if int(x.planar)==1 else 0.0))]
+		if x.has("mir"): mir_gain[k]=float(x.mir)            # 거울에 비칠 때만 더 밝게: 화면에서는 하얗게 잘리는 등의 진짜 세기
 	for i in 2:
 		var vp := SubViewport.new(); vp.size=size/2; vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS; vp.msaa_3d=Viewport.MSAA_DISABLED
 		vp.world_3d=get_viewport().find_world_3d(); vp.use_occlusion_culling=false; add_child(vp)      # 거울 카메라는 바닥 밑에 있어 가림 벽을 쓰면 다 가려진다
 		var c := Camera3D.new(); vp.add_child(c)
 		c.cull_mask = L_FLAG | L_MAIN | (L_CEIL if i==0 else L_FLOOR)
 		var e := Environment.new(); e.background_mode=Environment.BG_COLOR; e.background_color=Color.BLACK; e.tonemap_mode=Environment.TONE_MAPPER_LINEAR; c.environment=e
-		mirrors.append([vp,c])
+		# 거울 그림을 작게 줄여 미리 흐린 것. 바닥과 천장의 넓은 번짐은 이것을 몇 번만 읽어도 알갱이가 보이지 않는다
+		var sv := SubViewport.new(); sv.size=Vector2i(maxi(size.x/6,64),maxi(size.y/6,64)); sv.render_target_update_mode=SubViewport.UPDATE_ALWAYS; sv.disable_3d=true; add_child(sv)
+		var cr := ColorRect.new(); cr.size=Vector2(sv.size); var sm := ShaderMaterial.new(); sm.shader=load("res://mirror_blur.gdshader"); sm.set_shader_parameter("src",vp.get_texture()); cr.material=sm; sv.add_child(cr)
+		mirrors.append([vp,c,sv])
 	get_viewport().use_occlusion_culling=OS.get_environment("OCCLUSION")!="0" and OS.get_environment("STREAM")!="all"
 	RenderingServer.viewport_set_occlusion_rays_per_thread(1024); RenderingServer.viewport_set_occlusion_culling_build_quality(RenderingServer.VIEWPORT_OCCLUSION_BUILD_QUALITY_HIGH)
 	if ResourceLoader.exists("res://prop_inst.gd"): props=load("res://prop_inst.gd").new(); props.setup(self,"res://stream/inst/")      # 반복 소품(tools/stream.py가 묶어 둔 것)
@@ -296,11 +303,17 @@ func _read(u:Dictionary)->void:
 		var cut := func(a): return b.slice(int(a[0]),int(a[0])+int(a[1]))
 		lm=ImageTexture.create_from_image(Image.create_from_data(int(inf.lightmap.w),int(inf.lightmap.h),false,Image.FORMAT_RGBAH,cut.call(inf.lightmap.d)))
 		var ei := Image.create_from_data(int(inf.env.w),int(inf.env.h),false,Image.FORMAT_RGBAH,cut.call(inf.env.d)); ei.generate_mipmaps(); ev=ImageTexture.create_from_image(ei)
+	if inf.has("dirvol"):                                 # 빛의 방향 상자(tools/relight.py)
+		var dv:Dictionary=inf.dirvol; var vb := FileAccess.open("res://data/%s.bin"%n,FileAccess.READ) if b.is_empty() and FileAccess.file_exists("res://data/%s.bin"%n) else null
+		if b.is_empty() and vb==null: b=_bytes(n)
+		var vd:PackedByteArray=_part(vb,dv.d) if vb!=null else b.slice(int(dv.d[0]),int(dv.d[0])+int(dv.d[1])); var sl:Array[Image]=[]; var sz:int=int(dv.n[0])*int(dv.n[1])*3
+		for z in int(dv.n[2]): sl.append(Image.create_from_data(int(dv.n[0]),int(dv.n[1]),false,Image.FORMAT_RGB8,vd.slice(z*sz,(z+1)*sz)))
+		d.dir=ImageTexture3D.new(); d.dir.create(Image.FORMAT_RGB8,int(dv.n[0]),int(dv.n[1]),int(dv.n[2]),false,sl)
 	d.lm=lm; d.env=ev; d.chunks=_read_chunks(u) if not u.head.is_empty() else _read_raw(u,b); d.tex={}
 	for c in d.chunks:                                    # 재질이 쓰는 텍스처도 여기서 읽어 둔다
 		var m:Array=mats[c[1]]
 		if m[0]!="" and not d.tex.has(m[0]): d.tex[m[0]]=tex(m[0])
-		if m.size()>6 and m[6]==1 and not d.tex.has(m[0]+"_n"): d.tex[m[0]+"_n"]=tex(m[0]+"_n",true)
+		if (relief.has(c[1]) or m.size()>6 and m[6]==1) and not d.tex.has(m[0]+"_n"): d.tex[m[0]+"_n"]=tex(m[0]+"_n",true)
 	var il:Array=u.head.inst.list if u.head.get("inst")!=null else inf.get("inst",[])      # 묶은 소품(stream/inst/)
 	if props!=null and not il.is_empty():
 		if u.head.get("inst")==null:
@@ -349,6 +362,7 @@ func make_material(mat:String,u:Dictionary,far:=true)->ShaderMaterial:
 	mt.set_shader_parameter("albedo_tex",tex(d[0]) if d[0]!="" else white)
 	mt.set_shader_parameter("lightmap",u.data.lm); mt.set_shader_parameter("env_tex",u.data.env); mt.set_shader_parameter("exposure",expo); mt.set_shader_parameter("base_y",PART_Y[u.part] if zn==null else float(zn.floor)); mt.set_shader_parameter("env_o",PART_O[u.part] if zn==null else Vector3(zn.env[0]+120.0,zn.env[2],-(zn.env[1]-200.0)))
 	if u.inf.env.has("o"): mt.set_shader_parameter("env_o",Vector3(u.inf.env.o[0],u.inf.env.o[1],u.inf.env.o[2]))      # 작업 구역이 제 자리에서 본 주변 그림
+	if u.data.has("dir"): var dv:Dictionary=u.inf.dirvol; mt.set_shader_parameter("dir_tex",u.data.dir); mt.set_shader_parameter("dir_n",Vector3(dv.n[0],dv.n[1],dv.n[2])); mt.set_shader_parameter("dir_o",Vector4(dv.o[0],dv.o[1],dv.o[2],dv.step))
 	var lt:Array=look.get("tint",{}).get(mat,[1,1,1])
 	mt.set_shader_parameter("tint",Vector3(d[1].r*lt[0],d[1].g*lt[1],d[1].b*lt[2]))
 	_set_look(mt,mat,u.box if far else u.near.grow(30.0),far)
@@ -356,14 +370,16 @@ func make_material(mat:String,u:Dictionary,far:=true)->ShaderMaterial:
 		var kn := PackedFloat32Array(lift_info.knots); kn.resize(32)
 		mt.set_shader_parameter("lift_tex",lift_tex2 if u.jr else lift_tex); mt.set_shader_parameter("lift_k",kn); mt.set_shader_parameter("lift_n",lift_info.knots.size()); mt.set_shader_parameter("lift_box",Vector4(lift_info.x0,lift_info.y0,lift_info.nx,lift_info.ny))
 	if d.size()>2: mt.set_shader_parameter("emission",d[2])
+	if mir_gain.has(mat): mt.set_shader_parameter("mir_gain",mir_gain[mat])
 	if d.size()>3:
 		mt.set_shader_parameter("gloss",d[3]); mt.set_shader_parameter("f0",d[4]); mt.set_shader_parameter("env_blur",float(d[5]))
 	if d.size()>6:
-		mt.set_shader_parameter("planar",0 if zn!=null else d[6]); mt.set_shader_parameter("mirror_tex",mirrors[d[6]-1][0].get_texture()); mt.set_shader_parameter("blur_px",d[7]); mt.set_shader_parameter("bump",d[8])
+		mt.set_shader_parameter("planar",0 if zn!=null else d[6]); mt.set_shader_parameter("mirror_tex",mirrors[d[6]-1][0].get_texture()); mt.set_shader_parameter("mirror_soft",mirrors[d[6]-1][2].get_texture()); mt.set_shader_parameter("blur_px",d[7]); mt.set_shader_parameter("bump",d[8])
 		mt.set_shader_parameter("panel_origin",Vector2(-119.991+120.0,-(200.857-200.0)))
 		if zn!=null: (u.rec.floors if d[6]==1 else u.rec.ceils).append([mt,mat,u.name])
 		else: (floor_mats if d[6]==1 else ceil_mats)["%s|%d|%d|%s"%[mat,u.part,int(far),u.name]]=mt
 		if d[6]==1: mt.set_shader_parameter("normal_tex",tex(d[0]+"_n",true))
+	if relief.has(mat): mt.set_shader_parameter("normal_tex",tex(d[0]+"_n",true)); mt.set_shader_parameter("nmap",relief[mat].x); mt.set_shader_parameter("wet",relief[mat].y); mt.set_shader_parameter("gloss_n",true)
 	if kit!=null: kit.apply(mt,mat,u.name)
 	return mt
 ## 레이어를 정하고 구역 노드 밑의 칸 노드에 붙인다. k: (배경인가, 칸 x, 칸 z, 층). null이면 칸 표와 상관없이 늘 그린다
@@ -540,7 +556,7 @@ func _aim(c:Camera3D,cam:Camera3D,h:float)->void:
 	c.global_transform=Transform3D(Basis(-f.call(t.basis.x),f.call(t.basis.y),f.call(t.basis.z)),o)
 	c.fov=cam.fov; c.keep_aspect=cam.keep_aspect; c.near=cam.near; c.far=cam.far
 func _mirror_on(floor_on:bool,ceil_on:bool)->void:       # 비칠 재질이 없는 거울은 그리지 않는다
-	for i in 2: mirrors[i][0].render_target_update_mode=SubViewport.UPDATE_ALWAYS if (floor_on if i==0 else ceil_on) else SubViewport.UPDATE_DISABLED
+	for i in 2: for j in [0,2]: mirrors[i][j].render_target_update_mode=SubViewport.UPDATE_ALWAYS if (floor_on if i==0 else ceil_on) else SubViewport.UPDATE_DISABLED
 func update_mirrors(cam:Camera3D)->void:
 	stream(cam)
 	if kit!=null: kit.tick(cam)

@@ -2,7 +2,20 @@
  "mats": {},
  "zones": {
   "z_ogado": {
-   "wear": 1.4
+   "wear": 1.4,
+   "mats": {
+    "zoy_emb": "paint",
+    "zoy_ilb": "stone",
+    "zoy_asp": "asphalt",
+    "zoy_wdk": "wood",
+    "zoy_whn": "wood",
+    "zoy_sid": "paint",
+    "zoy_mor": "paint",
+    "zoy_tin": "metal",
+    "zoy_til": "tile",
+    "zoy_tfl": "stone",
+    "zoy_shut": "paint"
+   }
   },
   "z_nishi_d2": {
    "wear": 1.0
@@ -19,6 +32,27 @@
     "oil": 1,
     "drip": 0.2
    }
+  },
+  "z_ogado_N5": {
+   "wear": 0.8,
+   "mats": {
+    "zoy_emb": "paint",
+    "zoy_ilb": "stone",
+    "zoy_asp": "asphalt",
+    "zoy_wdk": "wood",
+    "zoy_whn": "wood",
+    "zoy_sid": "paint",
+    "zoy_mor": "paint",
+    "zoy_tin": "metal",
+    "zoy_til": "tile",
+    "zoy_tfl": "stone",
+    "zoy_shut": "paint"
+   },
+   "fog": [
+    0.001,
+    25.0
+   ],
+   "outdoor": true
   }
  }
 }

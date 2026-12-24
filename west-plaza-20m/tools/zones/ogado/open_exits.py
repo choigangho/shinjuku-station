@@ -9,7 +9,7 @@ P={'D3':[(-120.55,409.96),(-118.47,410.25),(-119.19,415.40),(-121.27,415.11)],'D
 SIDE={'D1':(0,1),'D2':(0,1),'D3':(0,1),'D4':(3,0)}                                # 드나드는 변
 R={k:Polygon(P[k]) for k in K};inn=lambda q,C:contains_xy(q,C[:,0],C[:,1])
 def fix(name,T,A):
-    if name[:7]!='zog_lid':return None
+    if name[:7]!='zog_lid' and name!='zoy_shut':return None                        # zoy_shut: D1 입구에 걸친 셔터
     X=np.concatenate([T,A],-1);C=T.mean(1)[:,:2];r=np.zeros(len(T),bool)
     for q in R.values():r|=inn(q.buffer(.45),C)
     return X[~r]

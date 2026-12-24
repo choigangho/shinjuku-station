@@ -1,9 +1,9 @@
 """mats.json을 쓴다. zg_는 westground, zkb_는 kabukist 구역의 재질을 함께 쓴다"""
 import json,os
 D=os.path.dirname(os.path.abspath(__file__));M={}
-def m(n,tex,tint,alb,gloss=.3,f0=.04,blur=4,emis=0,emit=(0,0,0)):
+def m(n,tex,tint,alb,gloss=.3,f0=.04,blur=4,emis=0,emit=(0,0,0),nmap=0,wet=0):
     q=lambda v:list(v) if hasattr(v,'__len__') else [v]*3
-    M[n]=dict(tex=tex,tint=q(tint),albedo=q(alb),emission=emis,emit=list(emit),gloss=gloss,f0=f0,env_blur=blur)
+    M[n]=dict(tex=tex,tint=q(tint),albedo=q(alb),emission=emis,emit=list(emit),gloss=gloss,f0=f0,env_blur=blur,**({'nmap':nmap} if nmap else {}),**({'wet':wet} if wet else {}))
 m('zog_wall','zog_wall',1.,(.52,.52,.44),.3);m('zog_haz','zog_haz',1.,(.42,.34,.07),.4);m('zog_gird','zog_gird',1.,(.14,.30,.20),.45);m('zog_pink','zog_pink',1.,(.46,.40,.34),.12);m('zog_cor','zog_cor',1.,(.55,.56,.55),.3);m('zog_brw','zog_brw',1.,(.21,.14,.11),.15);m('zog_ild','zog_ild',1.,(.17,.14,.12),.18);m('zog_tbr','zog_tbr',1.,(.34,.22,.11),.45);m('zog_mix','zog_mix',1.,(.27,.27,.27),.25);m('zog_tfl','zog_tfl',1.,(.33,.31,.28),.4)
 m('zog_tmn','zog_tmn',1.,(.5,.6,.4),.4);m('zog_tms','zog_tms',1.,(.6,.5,.4),.4);m('zog_tce','',(.86,.80,.62),(.78,.71,.54),.7,.05,3);m('zog_pal','zog_pal',1.,(.46,.42,.37),.4);m('zog_ball','concrete',(.55,.47,.40),(.20,.17,.14),.05);m('zog_rail','',(.34,.27,.22),(.26,.2,.16),.4);m('zog_grn','',(.05,.30,.17),(.05,.28,.16),.45);m('zog_canv','',(.78,.79,.79),(.68,.69,.69),.4);m('zog_bin','',(.30,.38,.46),(.26,.33,.40),.35);m('zog_lanw','',(1.,.93,.78),(.8,.74,.6),.3,.04,4,1.1,(.8,.68,.45));m('zog_lany','',(1.,.70,.18),(.75,.5,.12),.3,.04,4,.9,(.7,.45,.10));m('zog_lanr','',(.95,.10,.08),(.6,.06,.05),.3,.04,4,.9,(.6,.08,.05))
 for k,a in(('a',(.42,.40,.36)),('b',(.12,.07,.045)),('c',(.27,.31,.33)),('d',(.55,.54,.48)),('e',(.06,.11,.19))):m('zog_u'+k,'zog_u'+k,1.,a,.25)
@@ -13,6 +13,6 @@ import numpy as np
 from PIL import Image
 def avg(t):q=np.asarray(Image.open(D+'/../../../game/tex/'+t+'.png').convert('RGB').resize((64,64)),float)/255;return [round(float(v),3) for v in np.where(q<=.04045,q/12.92,((q+.055)/1.055)**2.4).mean((0,1))]
 Y='z_yokocho_atlas';m('zoy_at',Y,1.,(.34,.28,.21),.35);m('zoy_gl',Y,1.,(.22,.20,.17),.9,.05,2);m('zoy_lit',Y,1.,(.2,.2,.18),.4,.04,2.5,1.15,(1.3,1.0,.6));m('zoy_lan',Y,1.,(.45,.35,.2),.3,.04,4,.6,(.55,.38,.16))
-for k,g in(('ilb',.25),('asp',.2),('emb',.12),('tin',.35),('wdk',.3),('whn',.45),('sid',.25),('mor',.15),('til',.65)):m('zoy_'+k,'zoy_'+k,1.,avg('zoy_'+k),g)
-m('zoy_tfl','zog_tfl',.70,(.23,.215,.195),.4);m('zoy_pol','zoy_pol',1.,avg('zoy_pol'),.3,.04,4,.35,(.55,.42,.18))
+for k,g,b,n in(('ilb',.9,2.5,1.),('asp',.8,3,1.),('emb',.9,4,1.1),('tin',.9,4,1.),('wdk',.34,3.5,1.),('whn',.42,3.5,1.),('sid',.9,4,1.),('mor',.8,4,1.),('til',.9,2.5,1.),('shut',.8,3.5,1.)):t=dict(emb=(1.13,1.09,1.01),tin=(1.12,1.08,1.0),sid=(1.08,1.05,1.0)).get(k,(1.,1.,1.));m('zoy_'+k,'zoy_'+k,t,[min(.8,a*b**2.2) for a,b in zip(avg('zoy_'+k),t)],g,.05,b,nmap=n,wet=dict(ilb=.56,asp=.5).get(k,0))      # 광택은 요철 그림의 B와 곱함
+m('zoy_tfl','zoy_tfl',1.,avg('zoy_tfl'),.8,.05,3,nmap=1.,wet=.38);m('zoy_pol','zoy_pol',1.,avg('zoy_pol'),.3,.04,4,.35,(.55,.42,.18),1.)
 json.dump(M,open(D+'/mats.json','w'),ensure_ascii=False,indent=1)

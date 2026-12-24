@@ -160,14 +160,14 @@ def strips(F,u0,u1,z,o,seed=0,h=.40):
     g=np.random.default_rng(seed);u=u0;w=h*AR('st0')
     while u+w<u1:pic(F,'st%d'%g.integers(28),u,u+w,z-h+g.uniform(-.012,.012),z+g.uniform(-.004,.004),o+.002*g.random(),tilt=g.normal(0,.014),sub=0);u+=w+g.uniform(.008,.03)
 SLAT=24                                                                      # shutter.png 한 장에 든 마디 수
-def slats(F,u0,u1,z0,z1,o,mat='zg_shut',col=None,p=.075):
+def slats(F,u0,u1,z0,z1,o,mat='zoy_shut',col=None,p=.075):
     """셔터의 골: 얇은 마디마다 볼록하게"""
     n=max(1,int(round((z1-z0)/p)));E=[(0,0),(.5,.017),(1,0)];m=3;U=[u0,u0+.14,u1-.14,u1];V,N,W,T=[],[],[],[];Q=[(z0+(z1-z0)*(i+a)/n,o+b,a,i+a) for i in range(n) for a,b in E[:-1]]+[(z1,o,1.,n)]
     for z,oo,a,v in Q:
         nz=(a-.5)*.8
-        for u in U:V.append(F.p(u,oo,z));N.append(np.r_[F.n,nz]/np.hypot(1,nz));W.append(((u+shift(F))/1.9,-v/SLAT))
+        for u in U:V.append(F.p(u,oo,z));N.append(np.r_[F.n,nz]/np.hypot(1,nz));W.append(((u+shift(F)*1.7)/3.75,(int(shift(F)*9)-v)/50))
     T=[f for r in range(len(Q)-1) for c in range(m) for k in[r*(m+1)+c] for f in([k,k+1,k+m+2],[k,k+m+2,k+m+1])];mesh(mat,V,N,np.tile(uc(col),(len(V),1)) if col else np.array(W),T)
-def corr(P,Q,over,k='zoy_tin',amp=.012,wl=.076,uvm=1.6):
+def corr(P,Q,over,k='zoy_tin',amp=.012,wl=.08,uvm=3.2):
     """골함석 차양: 벽 쪽 모서리 P-Q에서 over(바깥으로, 아래로)만큼 내려온 판. 올려다보이는 아랫면만 물결, 윗면은 평평하게"""
     P,Q=np.asarray(P,float),np.asarray(Q,float);L=np.linalg.norm(Q-P);d=(Q-P)/L;m=max(4,int(L/wl*5));t=np.linspace(0,1,m+1);e=np.asarray(over,float);n=np.cross(d,e);n/=np.linalg.norm(n);n=n if n[2]>0 else -n;ph=t*L/wl*2*np.pi;w=amp*np.sin(ph)[:,None]*n;R0=P+(Q-P)*t[:,None]+w;l=np.linalg.norm(e);V=np.r_[R0,R0+e*.5,R0+e];dn=-amp*2*np.pi/wl*np.cos(ph)[:,None]*d+n;dn/=np.linalg.norm(dn,axis=1,keepdims=True);U=np.r_[[np.c_[t*L/uvm,np.full(m+1,-q*l/uvm)] for q in(0,.5,1)]].reshape(-1,2);T=[f for r in(0,1) for j in range(m) for a in[r*(m+1)+j] for f in([a,a+1,a+m+2],[a,a+m+2,a+m+1])]
     mesh(k,V-n*.0015,-np.r_[dn,dn,dn],U,T);P4(k,[P+e+n*amp,Q+e+n*amp,Q+n*amp,P+n*amp] if np.cross(Q-P,-e)@n>0 else [Q+e+n*amp,P+e+n*amp,P+n*amp,Q+n*amp],None,(uvm,uvm))
@@ -203,3 +203,6 @@ def window(F,u,z,w,h,seed=0,o=0.,far=False):
 def wallpipes(F,u,z0,z1,seed=0):
     g=np.random.default_rng(seed);x=u
     for i in range(int(g.integers(1,3))):r=(.028,.014,.019,.036)[int(g.integers(4))];k=('con','gry','dgry','brn')[int(g.integers(4))];j=g.uniform(-.12,.12);m=z0+(z1-z0)*g.uniform(.35,.7);pipe(bend([F.p(x,r+.012,z0),F.p(x,r+.012,m),F.p(x+j,r+.012,m+.12),F.p(x+j,r+.012,z1)],.05,2),r,5 if r<.03 else 7,k);[cube(loc(F,x+(j if q>m else 0),0,q),'gry',-r-.012,r+.012,0,2*r+.016,-.012,.012,f='xXYZz') for q in np.arange(z0+.4,z1,2.2)];x+=r*2+.05
+def can18(L,i=0):
+    """네모난 기름 깡통"""
+    k=('blu','lgry','red','bra')[i%4];cube(L,k,-.118,.118,-.118,.118,0,.35,.010);cube(L,'stl',-.121,.121,-.121,.121,.342,.352,.004);cube(L,'stl',-.121,.121,-.121,.121,0,.008,.004);cube(L,('wht','yel','wht','red')[i%4],-.10,.10,-.1195,.1195,.09,.25,0,f='yY');rev(L.at(.07,.07,.352),[(.024,0),(.024,.018),(.001,.02)],'stl',10)

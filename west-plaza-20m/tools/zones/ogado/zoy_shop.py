@@ -1,6 +1,6 @@
 # 오모이데요코초의 가게 칸: 꼬치집, 미닫이문 가게, 셔터, 벽과 설비, 전당포, 표 가게, 자판기. zone.py에서 exec로 읽는다(zoy_kit.py 다음)
 # 칸의 자리와 너비, 층 높이는 추정. 가게 이름, 상품, 상표는 모두 지어낸 것
-UVM=dict(zoy_tin=1.6,zoy_wdk=1.1,zoy_whn=1.1,zoy_sid=1.8,zoy_mor=3.,zoy_til=1.,zoy_asp=3.,zoy_ilb=2.4,zg_step=1.2,zg_shut=1.9);TIN,WDK,WHN,SID,MOR,TIL=['zoy_'+k for k in('tin','wdk','whn','sid','mor','til')]
+UVM=dict(zoy_shut=3.8,zoy_tin=3.2,zoy_wdk=1.1,zoy_whn=1.1,zoy_sid=1.5,zoy_mor=3.,zoy_til=1.,zoy_asp=3.,zoy_ilb=2.4,zg_step=1.2,zg_shut=1.9);TIN,WDK,WHN,SID,MOR,TIL=['zoy_'+k for k in('tin','wdk','whn','sid','mor','til')]
 LK=10                                                                         # bake.py의 따뜻한 전구
 def shift(F):return (F.a[0]*.73+F.a[1]*1.37)%9
 def wq(mat,F,u0,u1,z0,z1,o=0.,res=.06,back=False,grain=False):
@@ -23,6 +23,9 @@ def bottles(F,u0,u1,o,z,g,big=.4,dens=.76):
     u=u0+.05
     while u<u1-.04:
         e=g.random();b=g.random()<big
+        if e<.045 and u1-u>.72:
+            q=pick('shelf' if big>.35 else ['pv_tb_mixed'],F.p(u,o,0))
+            pv(loc(F,u+pvw(q)/2,o,z),q);u+=pvw(q)+.05;continue
         if e<dens:bottle(loc(F,u,o+g.uniform(-.02,.02),z,g.uniform(0,6.)),int(g.integers(24)),b,False)
         u+=(.128 if b else .102)+(g.uniform(.1,.25) if e>.96 else 0)
 def stack(L,n=6,i=0):
@@ -57,7 +60,10 @@ def eave(F,u0,u1,z,kind,seed=0,d=.46):
 def lanterns(F,u0,u1,z,o,cs,step=.60,r=.112,h=.30):
     n=max(1,int((u1-u0)/step));w=(u1-u0)/n
     pipe([F.p(u0-.02,o,z+.004),F.p(u1+.02,o,z+.004)],.005,4,'blk')
-    for j in range(n):lantern_y(loc(F,u0+w*(j+.5),o,z,.35*sin(j*2.3+u0)),cs[j%len(cs)],r,h,cord=.05)
+    q_=np.random.default_rng(int(abs(F.a[1]*7+u0*13))).choice([.86,.95,1.,1.05,1.22],n)
+    for j in range(n):
+        if (j*3+int(abs(F.a[1])*3+u0*5))%5<3:pv(loc(F,u0+w*(j+.5),o,z),'lan',18*sin(j*3.+u0));continue
+        lantern_y(loc(F,u0+w*(j+.5),o,z,.6*sin(j*2.3+u0)).tip(.05*sin(j*5.1)),cs[j%len(cs)] if (j*7+int(u0*9))%5 else (3,7,0,5)[j%4],r*q_[j],h*q_[j]*(1.+.18*sin(j*3.1+z)),cord=.04+.03*(j%3==1))
 INN=[(WHN,WHN),(TIL,WHN),(WHN,WDK),(MOR,WHN),(WHN,WHN),(WDK,WHN)]
 def stall(F,A,Z,o,g,zt,i,dp,wide=True):
     """길로 트인 꼬치집: 계산대, 둥근 의자, 화덕, 진열장, 술병 선반, 차림표"""
@@ -74,14 +80,19 @@ def stall(F,A,Z,o,g,zt,i,dp,wide=True):
     while u<b-.1:
         r=c.random();of=c1-.13
         if any(p-.1<u<q+.1 for p,q in busy):of=c1-.10;r=r*.6+.4
+        q_=pick('table',F.p(u,of,0),b-u,.30) if c.random()<.36 and not any(p-.1<u+.2<q+.1 for p,q in busy) else None
+        if q_ and u+pvw(q_)<b:pv(loc(F,u+pvw(q_)/2,of-.02,zc),q_,c.uniform(-9,9));u+=pvw(q_)+c.uniform(.06,.2);continue
         if r<.22:tray(loc(F,u+.05,of,zc,c.uniform(-.1,.1)));u+=.12
         elif r<.42:mug(loc(F,u,of,zc,c.uniform(0,6)),r<.36)
         elif r<.72:q=loc(F,u,of,zc);dish(q,int(c.integers(4)),.07);[skewer(loc(F,u-.02+.03*j,of,zc+.030,.2),j) for j in range(int(c.integers(0,3)))]
         elif r<.86:bottle(loc(F,u,of,zc,c.uniform(0,6)),int(c.integers(24)),r<.80)
         else:mug(loc(F,u,of,zc,2.));dish(loc(F,u+.14,of,zc),1,.06);u+=.10
         u+=c.uniform(.16,.30)
-    n=max(1,int((x1-x0-.16)/.47));sk=int(c.integers(4))
-    for j in range(n):us=x0+.10+(x1-x0-.2)*(j+.5)/n;stool(loc(F,us,-.255+.03*sin(j*5+i),gz(F,us),c.uniform(0,1.5)),sk,.60 if i%3 else .56)
+    n=max(1,int((x1-x0-.16)/.47));sk=int(c.integers(4));sp=pick('stool',F.p((x0+x1)/2,-.25,0))
+    for j in range(n):
+        us=x0+.10+(x1-x0-.2)*(j+.5)/n
+        if i%3 or j==n-1:pv(loc(F,us,-.255+.05*sin(j*5+i),gz(F,us)),sp if (j*3+i)%5 else 'stool',c.uniform(-40,40));continue
+        stool(loc(F,us,-.255+.03*sin(j*5+i),gz(F,us),c.uniform(0,1.5)),sk,.60 if i%3 else .56)
     if deep:                                                                 # 안쪽 조리대
         cube(L,'stl',A+.03,Z-.03,-dp+.0,-dp+.40,g+.80,g+.84,.005);wq(TIL,F,A+.05,Z-.05,g+.02,g+.80,-dp+.37,.10);u=A+.22
         while u<Z-.2:
@@ -89,6 +100,10 @@ def stall(F,A,Z,o,g,zt,i,dp,wide=True):
             if r<.35:rev(q,[(.001,0),(.13,.002),(.135,.02),(.135,.20),(.142,.205),(.142,.215),(.128,.215)],'stl',14,GL);disc(q.at(0,0,.19),.128,'cald');u+=.34
             elif r<.6:[stack(q.at(sx,0,0),int(c.integers(2,5)),int(c.integers(4))) for sx in(-.09,.09)];u+=.40
             elif r<.66:keg(q);u+=.46
+            elif r<.84:
+                q_=pick(['pv_tb_oden','pv_tb_mugs','pv_tb_ice','pv_tb_empties','pv_tb_oden'],q.O,Z-.05-u+.15,.4)
+                if q_:pv(loc(F,u-.12+pvw(q_)/2,-dp+.2,g+.84),q_);u+=pvw(q_)
+                else:u+=.3
             else:bottles(F,u-.1,min(u+.35,Z-.1),-dp+.2,g+.84,c);u+=.42
     for zz in((g+1.42,g+1.82) if i%3==0 else (g+1.52,)):
         cube(L,'wood',A+.01,Z-.01,-dp,-dp+.20,zz-.028,zz,.004);[cube(L,'dbrn',u-.012,u+.012,-dp,-dp+.17,zz-.13,zz-.028,.003) for u in np.linspace(A+.12,Z-.12,3)];bottles(F,A+.03,Z-.03,-dp+.10,zz,c,.55 if zz<g+1.7 else .3)
@@ -99,12 +114,13 @@ def stall(F,A,Z,o,g,zt,i,dp,wide=True):
         else:p,q=off(.12,.50);pic(G,'po%d'%c.integers(10),p,q,g+1.42,g+1.42+.38*364/256,.012,tilt=c.normal(0,.01))
     if gap:                                                                   # 드나드는 틈
         m=(x1+Z)/2 if not fl else (A+x0)/2;e=i%4
-        if e==0:crate(loc(F,m,-.62,g+.012,np.pi/2),i,False);crate(loc(F,m,-.62,g+.324,np.pi/2),i+1)
-        elif e==1:stand(F,m,-.42,g+.012,'bk%d'%(i%4),.1,.40)
-        elif e==2:tubs(loc(F,m,-.70,g+.012,np.pi/2),4)
-        else:keg(loc(F,m,-.55,g+.012))
+        if e==0:pv(loc(F,m,-.66,g+.012),'crate',90,dmax=.55 if gap>.5 else .4)
+        elif e==1:pv(loc(F,m,-.42,g+.012),'sign',8,.5)
+        elif e==2:pv(loc(F,m,-.70,g+.012),'junk',0,.5,.6)
+        else:pv(loc(F,m,-.58,g+.012),['pv_keg','pv_keg_co2','pv_can18_pile','pv_can18_broom'])
     [bulb(F,u,-.78 if deep else -.6,zs,.22) for u in ([(A+Z)/2] if w<2.1 else [A+w*.27,A+w*.73])]
     if i%2==0:noren(F,int(c.integers(8)),A+.12,Z-.12,zs-.02,.36,-.045,max(3,int(w/.45)),i)
+    if i%3==1 and w>1.8:pv(loc(F,U(A+.55),-dp,zs-.56),['pv_clock_calendar','pv_plaques','pv_enamel_ads','pv_board_tin'],hmax=.6)
     if i%5==3:pic(F,'nt%d'%(i%10),A+.05,A+.05+.13,zs+.06,zs+.06+.182,.006)
 def disc(L,r,cell,n=20,mat=AT):
     q=np.linspace(0,2*np.pi,n+1);u0,v0,u1,v1=AY[cell];V=np.r_[np.c_[np.cos(q)*r,np.sin(q)*r,0*q],[[0,0,0]]];mesh(mat,L.pt(V),np.tile(L.Z,(n+2,1)),np.c_[(u0+u1)/2+V[:,0]/r*(u1-u0)*.49,(v0+v1)/2-V[:,1]/r*(v1-v0)*.49],[[j,j+1,n+1] for j in range(n)])
@@ -133,10 +149,17 @@ def doorshop(F,A,Z,o,g,zt,i,dp):
     if i%3!=1:noren(F,int(c.integers(8)),u0+.05,u1-.05,zs-.08,.40,.055,nd*2,i)
 def shutter(F,A,Z,o,g,zt,i,kind=0,name=None):
     """내린 셔터: 골, 옆 홈, 감는 통, 스티커"""
-    c=np.random.default_rng(i*3+8);zs=zt-.36;g0=min(gz(F,u)for u in np.linspace(A,Z,5))-.10;L=loc(F,0,0,0);slats(F,A+.05,Z-.05,g0,zs,-.075,AT if kind else 'zg_shut','navy' if kind else None);[cube(L,'gry',a,b,-.09,-.02,g0-.1,zs,.004) for a,b in((A,A+.055),(Z-.055,Z))];cube(L,'navy' if kind else ('bei','gry','dbrn')[i%3],A,Z,-.09,.05,zs,zt,.010);cube(L,'dgry',A+.055,Z-.055,-.075,-.045,g0,g0+.07,.004);cube(L,'gry',(A+Z)/2-.05,(A+Z)/2+.05,-.055,-.045,g+.35,g+.41,.003)
+    c=np.random.default_rng(i*3+8);zs=zt-.36;g0=min(gz(F,u)for u in np.linspace(A,Z,5))-.10;L=loc(F,0,0,0);slats(F,A+.05,Z-.05,g0,zs,-.075,AT if kind else 'zoy_shut','navy' if kind else None);[cube(L,'gry',a,b,-.09,-.02,g0-.1,zs,.004) for a,b in((A,A+.055),(Z-.055,Z))];cube(L,'navy' if kind else ('bei','gry','dbrn')[i%3],A,Z,-.09,.05,zs,zt,.010);cube(L,'dgry',A+.055,Z-.055,-.075,-.045,g0,g0+.07,.004);cube(L,'gry',(A+Z)/2-.05,(A+Z)/2+.05,-.055,-.045,g+.35,g+.41,.003)
     if name and Z-A>1.7:h=min(.36,(Z-A-.5)/AR(name));w=h*AR(name);m=(A+Z)/2;pic(F,name,m-w/2,m+w/2,g+1.42,g+1.42+h,-.0555)
+    if i%5 in(1,4) and Z-A>1.5:tag(F,A+.25+(Z-A)*.1*(i%4),g+1.0+.12*(i%3),-.054,i,.45+.08*(i%4),('tar','blk','teal','dred')[i%4])
     if i%3==0 and Z-A>.7:sticker(F,A+.2,Z-.2,g+.5,g+1.8,-.052,i,int(c.integers(3,8)))
+    if Z-A>1.2 and i%3==1:pv(loc(F,A+.32 if i%2 else Z-.32,-.02,g+1.62),['pv_board_tin','pv_enamel_ads'],3*sin(i) if 0 else 0)
     u=A+max(0,Z-A-.21)*c.uniform(.25,.7);pic(F,'nt%d'%c.integers(10),u,u+.21,g+.98,g+.98+.294,-.050,tilt=c.normal(0,.03))
+def tag(F,u,z,o,seed,s=.5,k='tar'):
+    """스프레이로 휘갈긴 낙서(뜻 없는 획)"""
+    g=np.random.default_rng(seed*7+1);x=0.
+    for j in range(int(g.integers(3,6))):
+        n=int(g.integers(4,8));w=g.uniform(.16,.30)*s;P=np.c_[x+w*(.5+.55*np.cos(np.linspace(g.uniform(0,6),g.uniform(6,11),n))),s*.30*np.sin(np.linspace(g.uniform(0,6),g.uniform(5,12),n))+g.normal(0,.03*s,n)];Q=[F.p(u+a+.25*b,o,z+b) for a,b in P];curve(Q,.0085*g.uniform(.7,1.3)*(s/.5)**.5,k,4,5);x+=w*.72
 def sticker(F,u0,u1,z0,z1,o,seed,n):
     c=np.random.default_rng(seed+99)
     for j in range(n):u,z,s=c.uniform(u0,u1),c.uniform(z0,z1),c.uniform(.06,.12);pic(F,'sk%d'%c.integers(14),u-s/2,u+s/2,z-s/2,z+s/2,o+.0006*(j+1),tilt=c.normal(0,.25))
@@ -151,24 +174,28 @@ def service(F,A,Z,o,g,zt,i,dp):
     if d<.3:d=.0;wq(wm,F,A,Z,g-.4,zt,0.)
     else:niche(F,A,Z,d,g,zt-.02,wm,wm,ceil=wm);wq(WDK,F,A,Z,zt-.02,zt,0.)
     if s==0:                                                                  # 계량기 벽(사진의 크림색 모퉁이)
-        for j in range(3):
-            u=A+w*.45+j*.24;meter(loc(F,u,-d,g+1.45+.05*(j%2)));r=.013;pipe(bend([F.p(u,-d+.05,g+1.45),F.p(u,-d+.05,g+1.22-.03*j),F.p(A+w*.30-.05*j,-d+.03,g+1.22-.03*j),F.p(A+w*.30-.05*j,-d+.03,g-.05)]),r,7,'dgry');pipe(bend([F.p(u,-d+.05,g+1.65),F.p(u,-d+.05,g+2.0+.05*j),F.p(A+.12+.05*j,-d+.03,g+2.05+.05*j),F.p(A+.12+.05*j,-d+.03,zt-.03)]),r,7,'blk' if j else 'gry')
-        board(F,'brk',A+w*.42,A+w*.42+.46,g+.78,g+1.12,-d,-d+.14,'lgry');sticker(F,A+.08,A+w*.42,g+1.35,g+1.95,-d+.004,i,8);tubs(loc(F,A+.36,-d+.23,g+.012),7) if d else None
-        if d and w>1.5:crate(loc(F,Z-.30,-d+.2,g+.012),i,False);crate(loc(F,Z-.32,-d+.2,g+.326,.06),i+1,False);crate(loc(F,Z-.29,-d+.2,g+.64,-.05),i+2)
+        if w>1.45:meterwall(F,A,Z,-d,g,zt,i)
+        else:
+            for j in range(3):
+                u=A+w*.45+j*.24;meter(loc(F,u,-d,g+1.45+.05*(j%2)));r=.013;pipe(bend([F.p(u,-d+.05,g+1.45),F.p(u,-d+.05,g+1.22-.03*j),F.p(A+w*.30-.05*j,-d+.03,g+1.22-.03*j),F.p(A+w*.30-.05*j,-d+.03,g-.05)]),r,7,'dgry');pipe(bend([F.p(u,-d+.05,g+1.65),F.p(u,-d+.05,g+2.0+.05*j),F.p(A+.12+.05*j,-d+.03,g+2.05+.05*j),F.p(A+.12+.05*j,-d+.03,zt-.03)]),r,7,'blk' if j else 'gry')
+            board(F,'brk',A+w*.42,A+w*.42+.46,g+.78,g+1.12,-d,-d+.14,'lgry');sticker(F,A+.08,A+w*.42,g+1.35,g+1.95,-d+.004,i,8);pv(loc(F,A+.36,-d,g+.012),'low',5,back=True) if d else None
+            if d and w>1.5:pv(loc(F,Z-.32,-d,g+.012),'crate',4,.6,.46,back=True)
     elif s==1:                                                                # 실외기와 배기관
         z=g+.0
-        if d:acunit(loc(F,A+.46,-d+.02,g+.012));bracket(loc(F,A+.46,-d,g+1.18));acunit(loc(F,A+.46,-d+.02,g+1.18),feet=False)
+        if d:pv(loc(F,A+.50,-d,g+.012),'ac' if i%2 else ['pv_ac_two','pv_ac_a'],0,1.05,.56,back=True);bracket(loc(F,A+.48,-d,g+1.40));acunit(loc(F,A+.48,-d+.02,g+1.40),feet=False)
         [pipe(bend([F.p(A+.90+.05*j,-d+.03,g+.35+(.0 if j else .8)),F.p(A+.98+.05*j,-d+.03,g+.6+.6*j),F.p(A+.98+.05*j,-d+.03,zt-.03)]),.017,7,'bei' if j else 'crm') for j in(0,1)]
         pic(F,'nt%d'%(i%10),A+1.12,A+1.30,g+1.5,g+1.75,-d+.006);sticker(F,A+1.05,max(A+1.3,Z-.75),g+1.0,g+1.35,-d+.004,i,4)
         if w>2.2:broom(loc(F,A+1.25,-d+.02,g+.012))
-        if w>1.6:duct(loc(F,Z-.30,-d,g+1.35),zt-g-1.40);tubs(loc(F,Z-.36,-d+.23,g+.012),5,'lblu')
+        if w>1.6:(duct(loc(F,Z-.30,-d,g+1.35),zt-g-1.40) if i%2 else pv(loc(F,Z-.34,-d,g+1.45),'vent',hmax=.8));pv(loc(F,Z-.36,-d,g+.012),'low' if d<.5 else 'junk',-6,.66,.62,back=True)
     else:                                                                     # 쇠문과 공고
         q=min(.80,w-.3);u=A+.12;k=('dgrn','lblu','brn','gry')[i%4];cube(L,'dgry',u-.045,u+q+.045,-d,-d+.05,g,g+2.02,.004);cube(L,k,u,u+q,-d+.02,-d+.062,g+.02,g+1.98,.006);louver(loc(F,u+q/2,-d+.055,g+.25),q*.6,.26);rev(Loc(F.p(u+q-.08,-d+.06,g+1.0),F.d[[0,1]].tolist()+[0],[0,0,1.],np.r_[F.n,0]),[(.024,0),(.012,.012),(.012,.035),(.026,.045),(.026,.065),(.001,.07)],'chr',12,GL);pic(F,'nt%d'%(i%10),u+.12,u+.30,g+1.35,g+1.60,-d+.064)
         if w>1.45:pic(F,'elp',u+q+.14,u+q+.14+.20,g+1.2,g+1.2+.56,-d+.006);sticker(F,u+q+.1,Z-.1,g+.9,g+1.15,-d+.004,i,3);[board(F,'po%d'%((i+j*3)%10),u+q+.50+.56*j,u+q+.94+.56*j,g+1.12,g+1.12+.44*364/256,-d,-d+.025,'lgry') for j in range(int((Z-u-q-.5)/.56))]
         if d and i%2 and w>1.5:
             for j in range(2):cylinder(loc(F,Z-.24-.40*j,-d+.21,g+.012));pipe([F.p(Z-.24-.40*j,-d+.21,g+1.17),F.p(Z-.24-.40*j,-d+.05,g+1.32),F.p(A+q+.2,-d+.03,g+1.38+.02*j)],.008,5,'red')
             cube(L,'gry',Z-.90,Z-.03,-d+.0,-d+.015,g+.72,g+.75)
-        elif d and w>1.5:styro(loc(F,Z-.32,-d+.22,g+.012));styro(loc(F,Z-.33,-d+.22,g+.272,.05),.46,.32,.22);styro(loc(F,Z-.30,-d+.21,g+.492,-.1),.40,.30,.20)
+        elif d and w>1.5:pv(loc(F,Z-.34,-d,g+.012),'crate',-4,.66,.55,back=True)
+        if w>1.3 and u+q+.5<Z:pv(loc(F,Z-.26,-d,g+1.42),['pv_meter_one','pv_meter_two','pv_gas_meter','pv_box_joint'])
+    if s and w>1.2:pv(loc(F,A+.10,-d,g-.0),'pipe',wmax=.35)
     if d:LAMPS.append((*F.p((A+Z)/2,-d*.4,0)[:2],zt-.3,LK)) if i%2 else None
 def vend(L,i):
     """음료 자판기"""

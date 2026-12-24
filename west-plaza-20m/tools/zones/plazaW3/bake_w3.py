@@ -8,10 +8,10 @@ from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
 HERE=os.path.dirname(os.path.abspath(__file__));NB=sys.argv[1];Q=float(sys.argv[2]) if len(sys.argv)>2 else 1.;WK=os.environ.get('WORK','/tmp/w3');A=4096
 CTX=os.environ.get('CTX','plaza_W4,plaza_W5,plaza_W1,z_westground_G1,z_westground_G2').split(',')
-SKY=np.array([4.6,4.9,5.6],'f4');CBOX=(-235,-75,165,300)                     # 하늘 빛 [추정], 배경으로 읽는 범위
+SKY=np.array([34.,35.5,38.5],'f4');CBOX=tuple(float(v) for v in os.environ.get('CBOX','-235,-75,165,300').split(','))                     # 하늘 빛 [추정], 배경으로 읽는 범위
 c=lambda *a:np.array(a,'f4')
 src=open(HERE+'/../../bake.py').read();i=src.index('ALB=dict(');j=src.index("LAMP=c(");exec(src[i:j])
-LAMP=c(12.6,11.5,9.6);LAMPW=c(13.4,13.4,14.6);TUBE={2:c(.7,.69,.65),3:c(9.8,9.55,9.0)}
+LAMP=c(7.9,7.1,5.8);LAMPW=c(8.4,8.3,8.8);TUBE={2:c(.7,.69,.65),3:c(9.8,9.55,9.0)}
 for k,m in json.load(open(HERE+'/../../../game/data/mats.json')).items():
     ALB[k]=c(*m['albedo']);EMI.pop(k,None)
     if max(m['emit'])>0:EMI[k]=c(*m['emit'])
@@ -55,10 +55,10 @@ def basis(n):s=np.where(np.abs(n[:,:1])>.9,c(0,1,0)[None],c(1,0,0)[None]);t=np.c
 def gather(a):
     lo,hi,ns,seed=a;R=np.random.default_rng(seed);p,n=P[lo:hi],PN[lo:hi];t,b=basis(n);S=np.zeros((hi-lo,3),'f4');K=np.zeros(hi-lo,'f4');r1,r2=R.random((2,hi-lo)).astype('f4')
     for i in range(ns):
-        u=(r1+i*.7548776662)%1;w=(r2+i*.5698402910)%1;ph=2*np.pi*u;s=np.sqrt(w);d=t*(np.cos(ph)*s)[:,None]+b*(np.sin(ph)*s)[:,None]+n*np.sqrt(1-w)[:,None];L,k=trace(p,d.astype('f4'),GE,emg);S+=np.minimum(L,12);K+=k
+        u=(r1+i*.7548776662)%1;w=(r2+i*.5698402910)%1;ph=2*np.pi*u;s=np.sqrt(w);d=t*(np.cos(ph)*s)[:,None]+b*(np.sin(ph)*s)[:,None]+n*np.sqrt(1-w)[:,None];L,k=trace(p,d.astype('f4'),GE,emg);S+=np.minimum(L,40);K+=k
     return lo,S*np.pi/ns,K/ns
 LP=list(D['lamps'])
-for u in CTX[:3]:LP+=[(l[0]-120,200-l[2],l[1],0) for l in json.load(open(f'{NB}/{u}.json'))['lamps'] if abs(l[1]-2.89)<.03]
+for u in [q for q in CTX if q.startswith("plaza_")]:LP+=[(l[0]-120,200-l[2],l[1],0) for l in json.load(open(f'{NB}/{u}.json'))['lamps'] if abs(l[1]-2.89)<.03]
 def direct(a):
     lo,hi=a;p,n=P[lo:hi],PN[lo:hi];S=np.zeros((hi-lo,3),'f4');R=np.random.default_rng(lo);x0,y0=p[:,:2].min(0)-14;x1,y1=p[:,:2].max(0)+14
     for l in LP:
@@ -91,5 +91,5 @@ if __name__=='__main__':
     E=GE;lm=np.zeros((HA,A,3),'f4');q=idx>=0;lm[q]=E[idx[q]]
     for x,y,w,h,_,_ in ch:lm[y+h,x:x+w]=lm[y+h-1,x:x+w];lm[y:y+h+1,x+w]=lm[y:y+h+1,x+w-1]
     vc=np.zeros((nmy,3),'f4');vc[vi]=E[vmap[vi]]
-    init();w,h=1024,512;T,PH=np.meshgrid((np.arange(w)+.5)/w*2*np.pi,(.5-(np.arange(h)+.5)/h)*np.pi);d=np.stack([np.cos(PH)*np.sin(T),np.cos(PH)*np.cos(T),np.sin(PH)],-1).reshape(-1,3).astype('f4');eo=(-146.8,208.2,1.6);env=gaussian_filter(np.minimum(trace(np.tile(c(*eo),(len(d),1)),d,E,emi)[0],8).reshape(h,w,3),(1.2,1.2,0),mode=('nearest','wrap','nearest'))
+    init();w,h=1024,512;T,PH=np.meshgrid((np.arange(w)+.5)/w*2*np.pi,(.5-(np.arange(h)+.5)/h)*np.pi);d=np.stack([np.cos(PH)*np.sin(T),np.cos(PH)*np.cos(T),np.sin(PH)],-1).reshape(-1,3).astype('f4');eo=tuple(float(v) for v in os.environ.get('ENVO','-146.8,208.2,1.6').split(','));env=gaussian_filter(np.minimum(trace(np.tile(c(*eo),(len(d),1)),d,E,emi)[0],8).reshape(h,w,3),(1.2,1.2,0),mode=('nearest','wrap','nearest'))
     pickle.dump(dict(lm=lm,vc=vc,env=env,env_o=eo,names=names),open(WK+'/bake.pkl','wb'));print('끝',round(time.time()-t0),lm.shape)

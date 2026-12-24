@@ -10,11 +10,8 @@ from shapely.geometry import Polygon,Point,LineString,box,MultiPoint
 from shapely.ops import unary_union
 from shapely.affinity import translate
 from shapely.prepared import prep
-import mesh;from mesh import Builder
-from kit import Fr
-import importlib.util as _iu
-_sp=_iu.spec_from_file_location('placed',HERE+'/../../../props/props.py');PP=_iu.module_from_spec(_sp);_sp.loader.exec_module(PP)
-SHP,OLD,NB=sys.argv[1:4];A=json.load(open(HERE+'/atlas.json'))
+from pzkit import *
+SHP,OLD,NB=sys.argv[1:4]
 T=Transformer.from_crs(4326,6677,always_xy=True);ox,oy=T.transform(139.7006,35.6896)
 def load(k):
     o=[]
@@ -23,38 +20,8 @@ def load(k):
         if g.points:
             p=np.array([T.transform(*p[:2]) for p in g.points])-(ox,oy);r=list(getattr(g,'parts',[0]))+[len(p)];o.append((q.record.as_dict().get('category'),[p[a:b] for a,b in zip(r,r[1:])]))
     return o
-H=2.90;CAM=(-119.0,199.56);YB=196.;bl=lambda y:-113.9+(y-190)*.1816
-B=Builder();LAMPS=[];R=np.random.default_rng(33);RES=.05
-x2=lambda a,b:a[0]*b[1]-a[1]*b[0]
-def polys(g):return [p for p in getattr(g,'geoms',[g]) if p.geom_type=='Polygon' and p.area>1e-4]
-def tri(p):
-    rg=[np.array(p.exterior.coords)[:-1]]+[np.array(r.coords)[:-1] for r in p.interiors];v=np.concatenate(rg);return v,earcut.triangulate_float64(v,np.cumsum([len(r) for r in rg]).astype('u4')).reshape(-1,3).astype(int)
-FUV=lambda v:np.c_[(v[:,1]-CAM[1]-.39)/(5*.665),(v[:,0]-CAM[0]-.05)/(6*.52)]             # 이웃 구역과 이어지는 바닥 줄눈
-def flat(mat,g,z,up=True,uv=None,uvm=1.,res=RES,collide=False,cell=14.):
-    """수평면. 칸마다 라이트맵 한 장(칸 가장자리는 같은 자리를 재서 이음매가 없다)"""
-    uv=uv or (lambda v:v/uvm)
-    if g.is_empty:return
-    X0,Y0,X1,Y1=g.bounds
-    for i in range(int(X0//cell),int(X1//cell)+1):
-        for j in range(int(Y0//cell),int(Y1//cell)+1):
-            for p in polys(g.intersection(box(i*cell,j*cell,(i+1)*cell,(j+1)*cell))):
-                v,f=tri(p);x0,y0,x1,y1=p.bounds;V=np.c_[v,np.full(len(v),z)];n=np.tile([0,0,1. if up else -1.],(len(v),1));LM=None
-                if res and min(x1-x0,y1-y0)>.12:
-                    c=B.plane_chart((x0,y0,z),(x1-x0,0,0),(0,y1-y0,0),res) if up else B.plane_chart((x0,y1,z),(x1-x0,0,0),(0,y0-y1,0),res);a,b=(v[:,0]-x0)/(x1-x0),(v[:,1]-y0)/(y1-y0);LM=B.cuv(c,a,b if up else 1-b)
-                B.addfix(mat,V,n,uv(v),f,LM,collide)
-def wall(mat,p,q,z0,z1,res=RES,uvm=1.,collide=True,uv=None):
-    """p에서 q로 갈 때 오른쪽을 보는 벽"""
-    p,q=np.array(p,float),np.array(q,float);L=np.hypot(*(q-p))
-    if L<.01:return
-    n=max(1,int(np.ceil(L/14)))
-    for i in range(n):B.quad(mat,(*(p+(q-p)*i/n),z0),(*((q-p)/n),0),(0,0,z1-z0),res,uvm,uv,collide)
+YB=196.
 # ================= 옛 모형에서 가져올 것
-def unit(d,n):
-    j=json.load(open(f'{d}/{n}.json'));b=open(f'{d}/{n}.bin','rb').read();o={}
-    g=lambda s,k,t='<f4',w=3:np.frombuffer(b,t,s[k][1]//np.dtype(t).itemsize,s[k][0]).reshape(-1,w)
-    for s in j['surfaces']:
-        v,nn=g(s,'v'),g(s,'nm');o[s['name']]=dict(v=np.c_[v[:,0]-120,200-v[:,2],v[:,1]].astype(float),n=np.c_[nn[:,0],-nn[:,2],nn[:,1]].astype(float),uv=g(s,'uv',w=2).astype(float),lm=g(s,'uv2',w=2).astype(float),f=g(s,'i','<i4')[:,::-1].astype(int))
-    c=np.frombuffer(b,'<f4',j['collision'][1]//4,j['collision'][0]).reshape(-1,3,3).astype(float);return j,o,np.stack([c[...,0]-120,200-c[...,2],c[...,1]],-1)
 OJ,OM,OC=unit(OLD,'plaza_W3')
 STN=np.array([(-121.22,210.43),(-117.89,209.77),(-116.47,216.96),(-119.8,217.61)])            # 출구 1 계단
 SBOX=prep(Polygon(STN).buffer(2.4,join_style=2));SCR=np.array([-116.99,202.09])
@@ -69,8 +36,7 @@ for m,g in OM.items():
     else:
         k|=stbox(c)&~((c[:,2]>2.75)&(m[:5]=='prop_')&(c[:,2]<3.2)&(np.hypot(c[:,0]+119.8,c[:,1]-210.)>1.6))&(m not in('floor','green','panel','ad','gloss','granite'))&~((np.hypot(c[:,0]+120.8,c[:,1]-216.7)<1.1)&(m[:5]!='prop_'))
         k|=np.hypot(c[:,0]-SCR[0],c[:,1]-SCR[1])<1.
-    if m not in('floor','tactile','white')and m not in CEILM:                                     # 이웃 W4의 기둥 둘과 안내대가 경계에 걸쳐 있다: 이쪽 반을 그대로 둔다
-        k|=(c[:,1]<197)&(c[:,2]>.001)&(c[:,2]<2.88)&((np.hypot(c[:,0]+124.7,c[:,1]-195.53)<1.02)|(np.hypot(c[:,0]+130.41,c[:,1]-195.12)<1.02)|((abs(c[:,0]+123.55)<.45)&(m[:5]=='prop_')))
+    if m[:5]=='prop_':k|=(c[:,1]<197)&(c[:,2]>.001)&(c[:,2]<2.88)&(abs(c[:,0]+123.55)<.45)          # 경계에 걸친 안내대는 이쪽 반을 그대로 둔다
     if m[:5]=='prop_':k|=(c[:,0]>bl(c[:,1])-1.75)&(c[:,1]>204)&(c[:,1]<222.7)&(c[:,2]<2.4)      # 가게 앞에 내놓은 매대는 통째로
     F=g['f'][k]
     if not len(F):continue
@@ -85,7 +51,7 @@ for m,g in OM.items():
             if min(d)<.10 or max(d)>150:continue
             o=v[w[0]]+a*(lo[0]-P[0,0])+b*(lo[1]-P[0,1]);ch=B.plane_chart(o,a*d[0],b*d[1],RES if max(d)<60 else .12);LM[w]=B.cuv(ch,(P[:,0]-lo[0])/d[0],(P[:,1]-lo[1])/d[1])
     B.add(m,v,n,uv,LM,F)
-c=OC.mean(1);k=east(c)|stbox(c)|(np.hypot(c[:,0]-SCR[0],c[:,1]-SCR[1])<1.)|((c[:,0]>bl(c[:,1])-1.75)&(c[:,1]>208)&(c[:,1]<222.7)&(OC[...,2].max(1)>.1)&(OC[...,2].max(1)<2.));k|=(OC[...,2].max(1)>.1)&(c[:,1]<197)&((np.hypot(c[:,0]+124.7,c[:,1]-195.53)<1.1)|(np.hypot(c[:,0]+130.41,c[:,1]-195.12)<1.1)|(abs(c[:,0]+123.55)<.5));k&=~((OC[...,2].max(1)<.01)&(c[:,0]<bl(c[:,1])));B.col.append(OC[k])
+c=OC.mean(1);k=east(c)|stbox(c)|(np.hypot(c[:,0]-SCR[0],c[:,1]-SCR[1])<1.)|((c[:,0]>bl(c[:,1])-1.75)&(c[:,1]>208)&(c[:,1]<222.7)&(OC[...,2].max(1)>.1)&(OC[...,2].max(1)<2.));k|=(OC[...,2].max(1)>.1)&(c[:,1]<197)&(abs(c[:,0]+123.55)<.5);k&=~((OC[...,2].max(1)<.01)&(c[:,0]<bl(c[:,1])));B.col.append(OC[k])
 for l in OJ['lamps']:
     x,y,z=l[0]-120,200-l[2],l[1]
     if z>2.95 or z<2.5:LAMPS.append((x,y,z,2 if z<2.5 else 3))
@@ -117,6 +83,7 @@ for p in FX:
     if np.hypot(x+117.06,y-195.42)<.3:x,y=-117.4,196.4                                         # [계산] 옛 모형과 같은 자리
     if y<YB or any(q.buffer(.2).contains(Point(x,y)) for q in BLK):continue
     rr=w/2;COLS.append((x,y,.90,'g') if (len(p)>10 and rr<.8) or np.hypot(x+140.35,y-204.9)<.5 else (x,y,.99,'w') if rr>.9 else (x,y,.75,'w'))
+COLS+=[(-124.70,195.53,.90,'g'),(-130.41,195.12,.90,'g')]                                       # [확인] 가운데가 경계선 바로 남쪽이라 W4 파일에서는 뺐다
 print('기둥',[(round(a,1),round(b,1),r,k) for a,b,r,k in COLS])
 BW=[((-167.3,219.05),(-172.6,218.62)),((-172.95,218.585),(-179.6,218.05))]                         # 북쪽 연석의 광고 벽 [확인: 자리]
 BC=[(-166.72,218.78),(-172.62,218.42),(-180.4,217.82)]
@@ -191,61 +158,12 @@ for a,b in SEG:                                                                 
         tacblock(c,d,cr)
 print('점자',len(TACS))
 # ================= 기둥
-def arcbox(mat,x,y,r,a0,a1,z0,z1,d,seg,res=None,uv=None,side=True):
-    """기둥 표면에 붙은 휜 판: 앞면과 네 옆면"""
-    B.lathe(mat,x,y,[(r+d,z0),(r+d,z1)],seg,a0=a0,a1=a1,res=res,uv=uv)
-    if side:
-        for A_,Z in(((r,z0),(r+d,z0)),((r+d,z1),(r,z1))):B.lathe(mat,x,y,[A_,Z],seg,a0=a0,a1=a1)
-        for a,s in((a0,-1),(a1,1)):
-            c,q=np.cos(a),np.sin(a);V=[[x+(r)*c,y+(r)*q,z0],[x+(r+d)*c,y+(r+d)*q,z0],[x+(r+d)*c,y+(r+d)*q,z1],[x+r*c,y+r*q,z1]];B.addfix(mat,V,np.tile([-q*s,c*s,0],(4,1)),np.zeros((4,2)),[[0,1,2],[0,2,3]])
-ADK=['ad0','ad1','ad3','ad5','ad2','ad4']
-def adcol(x,y,r,q0,i,first=False):
-    """초록 광고 기둥. 높이 나눔 [확인: 사인계획 치수도], 네 장 판과 세로 홈, 가로 홈 세 줄, 문 모양 틀은 [계산: 사진]"""
-    S=22;e=.013/r;D=.016
-    B.lathe('dark',x,y,[(r-.05,0),(r-.05,.10)],48);B.lathe('steel',x,y,[(r-.045,.0),(r-.045,.085)],48,res=.06);B.lathe('dark',x,y,[(r-.05,.10),(r,.10)],48)
-    B.lathe('pz_gd',x,y,[(r-D,.10),(r-D,H)],64)                                                  # 홈 바닥
-    for k in range(4):
-        a0,a1=q0+k*np.pi/2+e,q0+(k+1)*np.pi/2-e;am=(a0+a1)/2
-        def P(m,z0,z1,rr=r,res=.03,uv=None):B.lathe(m,x,y,[(rr,z0),(rr,z1)],S,a0=a0,a1=a1,res=res,uv=uv)
-        def lip(za,zb,ra,rb,m='green'):B.lathe(m,x,y,[(ra,za),(rb,zb)],S,a0=a0,a1=a1)
-        lip(.10,.104,r-.004,r);P('green',.104,.497);lip(.497,.505,r,r-.010);P('panel',.505,1.015,r-.010,None,None);lip(1.015,1.023,r-.010,r)
-        for z in(1.055,2.335,2.415,2.495):lip(z,z,r,r-.012,'pz_gd');lip(z+.012,z+.012,r-.012,r,'pz_gd')     # 가로 홈
-        zz=[1.023,1.055,1.067,2.335,2.347,2.415,2.427,2.495,2.507,2.592]
-        for z0,z1 in((zz[0],zz[1]),(zz[4],zz[5]),(zz[6],zz[7]),(zz[8],zz[9])):P('green',z0,z1)
-        h=.62;ha=.545;z0,z1=1.115,2.285;g=.004/r                                                 # 문 틀(4mm 틈)과 광고 창
-        for b0,b1 in((a0,am-h),(am-h+g,am-ha),(am+ha,am+h-g),(am+h,a1)):B.lathe('green',x,y,[(r,zz[2]),(r,zz[3])],max(3,int(S*(b1-b0)/(a1-a0))),a0=b0,a1=b1,res=.03)
-        for za,zb in((zz[2],z0),(z0+.004,1.185),(2.215,z1-.004),(z1,zz[3])):B.lathe('green',x,y,[(r,za),(r,zb)],16,a0=am-ha,a1=am+ha,res=.03)
-        arcbox('steel',x,y,r-.002,am-ha,am+ha,1.185,1.194,.008,14);arcbox('steel',x,y,r-.002,am-ha,am+ha,2.206,2.215,.008,14)
-        for s in(-1,1):arcbox('steel',x,y,r-.002,am+s*ha-(.010/r if s>0 else 0),am+s*ha+(.010/r if s<0 else 0),1.185,2.215,.008,1)
-        B.lathe('pz_ad',x,y,[(r+.001,1.194),(r+.001,2.206)],16,a0=am-ha+.010/r,a1=am+ha-.010/r,uv=A[ADK[0 if first and k==0 else (i*3+k)%6]])
-        t=am+ha+.045;c,q=np.cos(t),np.sin(t)                                                     # 열쇠 구멍
-        for zk in(1.52,1.88):F=Fr(B,(x+r*c,y+r*q),(c,q),zk);f=np.linspace(0,2*np.pi,13);V=[F.p((.011*np.cos(w),-.002,.011*np.sin(w))) for w in f[:-1]]+[F.p((0,-.003,0))];B.addfix('steel',V,np.tile([c,q,0],(13,1)),np.zeros((13,2)),[[j,(j+1)%12,12] for j in range(12)]);F.box('dark',-.0015,.0015,-.0035,-.003,-.006,.006,'y')
-        lip(2.592,2.600,r,r-.010);u=A['head'];P('pz_hdg' if first else 'panel',2.600,2.790,r-.010,None,(u[0]+(u[2]-u[0])*(k+.02)/4,u[1],u[0]+(u[2]-u[0])*(k+.98)/4,u[3]) if first else None);lip(2.790,2.798,r-.010,r);P('green',2.798,2.868);lip(2.868,2.868,r,r-D,'pz_gd')
-        for a,s in((a0,1),(a1,-1)):                                                              # 세로 홈의 옆면
-            c,q=np.cos(a),np.sin(a);V=[[x+(r-D)*c,y+(r-D)*q,.10],[x+r*c,y+r*q,.10],[x+r*c,y+r*q,2.868],[x+(r-D)*c,y+(r-D)*q,2.868]];B.addfix('pz_gd',V,np.tile([q*s,-c*s,0],(4,1)),np.zeros((4,2)),[[0,1,2],[0,2,3]])
-def whitecol(x,y,r,q0=.45):
-    """흰 기둥: 반들거리는 큰 판 네 장 x 세 단, 6mm 틈 [계산: 사진, 도면]"""
-    S=20;g=.006;B.lathe('granite',x,y,[(r+.006,0),(r+.006,.095),(r-.01,.10)],64,res=.05);B.lathe('pz_gd',x,y,[(r-.012,.1),(r-.012,H)],48)
-    zs=[.10,1.29,2.49,H]
-    for z0,z1 in zip(zs,zs[1:]):
-        for k in range(4):
-            a0,a1=q0+k*np.pi/2+g/r/2,q0+(k+1)*np.pi/2-g/r/2;za,zb=z0+g/2,z1-(g/2 if z1<H else .02)
-            B.lathe('gloss',x,y,[(r,za+.003),(r,zb-.003)],S,a0=a0+.003/r,a1=a1-.003/r,res=RES)
-            for p,q in(((r-.012,za),(r-.003,za)),((r-.003,za),(r,za+.003)),((r,zb-.003),(r-.003,zb)),((r-.003,zb),(r-.012,zb))):B.lathe('gloss',x,y,[p,q],S,a0=a0,a1=a1)
-            for a,s in((a0,-1),(a1,1)):
-                c,w=np.cos(a),np.sin(a);b=a-s*.003/r;c2,w2=np.cos(b),np.sin(b);V=[[x+(r-.012)*c,y+(r-.012)*w],[x+(r-.003)*c,y+(r-.003)*w],[x+r*c2,y+r*w2]]
-                for p,q,n in((V[0],V[1],(-w*s,c*s,0)),(V[1],V[2],((c-w*s)*.707,(w+c*s)*.707,0))):B.addfix('gloss',[[*p,za],[*q,za],[*q,zb],[*p,zb]],np.tile(n,(4,1)),np.zeros((4,2)),[[0,1,2],[0,2,3]])
 FACE=.35
 for i,(x,y,r,k) in enumerate(COLS):
     if k=='g':adcol(x,y,r,np.arctan2(203.37-y,-137.85-x)+.35 if np.hypot(x+140.35,y-204.9)<.5 else np.radians(17+R.integers(-3,4)),i,np.hypot(x+140.35,y-204.9)<.5)
     else:whitecol(x,y,r)
     t=np.linspace(0,2*np.pi,17);p=np.c_[x+(r+.02)*np.cos(t),y+(r+.02)*np.sin(t)]
     for a,c in zip(p,p[1:]):B.col.append(np.array([[[*a,0],[*c,0],[*c,2.9]],[[*a,0],[*c,2.9],[*a,2.9]]]))
-def oncol(x,y,r,az,mat,key,w,z0,h,frame=True):
-    """둥근 기둥에 붙인 휜 안내판. az: 바라보는 방위(동쪽 0, 반시계, 라디안)"""
-    a=w/r/2
-    if frame:arcbox('steel',x,y,r,az-a-.012/r,az+a+.012/r,z0-.012,z0+h+.012,.012,10)
-    B.lathe(mat,x,y,[(r+.0145,z0),(r+.0145,z0+h)],12,a0=az-a,a1=az+a,uv=A[key])
 def col(x,y):return min(COLS,key=lambda c:np.hypot(c[0]-x,c[1]-y))
 at=lambda c,px,py:np.arctan2(py-c[1],px-c[0])
 c=col(-152,204.1);oncol(*c[:3],at(c,-139,204.6),'pz_at','orange',.33,1.02,.86);oncol(*c[:3],at(c,-139,204.6)+1.35,'pz_at','smoke',.36,1.45,.36)
@@ -264,8 +182,6 @@ def recess(s0,s1,d,zt,mat='pz_wall',floor='floor',ceil_='white',back=True,left=T
     if back:wall(mat,fs(s0,d),fs(s1,d),0,zt,uvm=3.6)
     P=Polygon([fs(s0),fs(s1),fs(s1,d),fs(s0,d)]);flat(floor,P,0,uv=FUV if floor=='floor' else None,collide=True);flat(ceil_,P,zt,False);wall(mat,fs(s0),fs(s1),zt,H,uvm=3.6)
 def face(s0,s1,z0=0,z1=H,mat='pz_wall'):wall(mat,fs(s0),fs(s1),z0,z1,uvm=3.6)
-def frame2(F,x0,x1,z0,z1,t=.05,d=.05,mat='steel',y=0.):
-    for a in((x0-t,x0,z0,z1+t),(x1,x1+t,z0,z1+t),(x0,x1,z1,z1+t)):F.box(mat,a[0],a[1],y-d,y,a[2],a[3],'xXyzZ')
 def tubeat(x,y,z,L,d,k=2):
     """천장이나 처마의 형광등: 갓과 관"""
     F=Fr(B,(x,y),d,z);F.box('white',-L/2,L/2,-.06,.06,-.03,0,'xXyYz');F.box('tube',-L/2+.03,L/2-.03,-.018,.018,-.055,-.03,'xXyYz')
@@ -392,16 +308,12 @@ for i,(a,b) in enumerate(BW):
     for s in(1,-1):
         f=n*s;c=(a+b)/2+f*.18;F=Fr(B,c,f);F.quad('pz_wall',(-L/2,0,0),(L,0,0),(0,0,H),res=RES,uvm=3.6,collide=True);w=min(L-.7,4.6);h=w*760/1900;F.box('blackm',-w/2-.07,w/2+.07,-.09,0,.62,.62+h+.14,'xXyzZ');F.quad('pz_adw',(-w/2,-.092,.69),(w,0,0),(0,0,h),uv=A['wide'],sub=(10,5));F.box('granite',-L/2,L/2,-.02,0,0,.10,'yZ',res=.05)
 # 걸레받이: 벽 밑 검은 돌띠
-def base(p,q,h=.10):
-    p,q=np.array(p,float),np.array(q,float);u=(q-p)/np.hypot(*(q-p));n=np.array([u[1],-u[0]])*.012;B.quad('granite',(*(p+n),0),(*(q-p),0),(0,0,h),.06,1.);B.quad('granite',(*(p+n),h),(*(q-p),0),(*(-n),0))
 for a,b in zip(xs[::2],xs[1::2]):base((max(a,XW),nw(max(a,XW))),(b,nw(b)))
 for a,b in WS:base(a,b)
 for s0,s1 in((0,.55),(2.75,g0),(g1,6.75),(8.55,10.1),(11.7,14.75),(18.35,LS)):base(fs(s0),fs(s1))
 for a,b in zip(NP[:3],NP[1:4]):base(a,b)
 for a,b in((S12[3],S12[0]),(S12[1],S12[2]),(S12[2],S12[3])):base(a,b)
 # 벽에 거는 것 [추정]
-def poster(F,x,w,z,h,key,lit=False,mat=None):
-    t=.035;F.box('steel',x-w/2-t,x+w/2+t,-.05,0,z-t,z+h+t,'xXyzZ');F.quad(mat or ('pz_atlit' if lit else 'pz_at'),(x-w/2,-.052,z),(w,0,0),(0,0,h),uv=A[key],sub=(4,4))
 for x,k in((-166.6,'ad1'),(-165.1,'ad3'),(-163.6,'ad5'),(-155.6,'ad0'),(-154.1,'ad4'),(-152.6,'ad2')):poster(NF(x),0,1.10,.95,1.123,k,True,'pz_ad')
 for x,k in((-147.2,'note0'),(-146.6,'note1'),(-146.0,'note2')):poster(NF(x),0,.46,1.05,.65,k)
 poster(NF(-128.4),0,.92,.95,1.41,'blue')
@@ -409,7 +321,7 @@ F=NF(-139.2);[PP.place(B,nm,*F.p((x,-d_,0))[:2],PP.facing(*NN)) for nm,x,d_ in((
 NW_=(RG[7]-RG[6])/np.hypot(*(RG[7]-RG[6]));nn=np.array([NW_[1],-NW_[0]]);m=(RG[6]+RG[7])/2                 # 화장실 덩어리의 북쪽 면: 로커와 그림
 F=Fr(B,m,nn);PP.place(B,'locker_11',*F.p((-3.0,-.33,0))[:2],PP.facing(*nn));PP.place(B,'locker_8',*F.p((.95,-.33,0))[:2],PP.facing(*nn))
 for x,k in((4.1,'ad2'),(5.7,'ad3')):poster(F,x,1.10,.95,1.123,k,True,'pz_ad')
-F=Fr(B,(RG[7]+RG[8])/2,(RG[7]-RG[8])[::-1]*np.array([-1,1]) if 0 else np.array([-.9975,-.0716]));poster(F,-1.05,1.10,.95,1.123,'ad5',True,'pz_ad');poster(F,.9,.92,.9,1.41,'blue')
+F=Fr(B,(RG[7]+RG[8])/2,(RG[7]-RG[8])[::-1]*np.array([-1,1]) if 0 else np.array([-.9975,-.0716]))                 # 이 벽 앞에는 문 닫은 매점이 선다
 F=Fr(B,(RG[9]+RG[0])/2,np.array([-.9979,-.0637]));poster(F,0,1.35,.85,1.378,'ad3',True,'pz_ad')                    # 승강기 서쪽의 노란 연두 판 [계산]
 F=Fr(B,S12[3]*.5+S12[0]*.5,(S12[0]-S12[3])[::-1]*np.array([1,-1]));poster(F,-1.4,1.10,.95,1.123,'ad4',True,'pz_ad');poster(F,.2,1.10,.95,1.123,'ad0',True,'pz_ad');PP.place(B,'hydrant',*F.p((1.9,-.01,0))[:2],PP.facing(*F.ey[:2]*-1))
 PP.place(B,'extinguisher',*NF(-157.2).p((0,-.02,0))[:2],PP.facing(*NN));PP.place(B,'aed_box',*NF(-145.0).p((0,-.01,0))[:2],PP.facing(*NN))
@@ -483,11 +395,6 @@ for x,y in((-134.4,207.6),(-147.7,211.1),(-126.0,223.4),(-143.2,229.),(-161.4,22
 for x,y,f in((-129.0,219.9,(.1,-1)),(-126.4,234.4,(-1,-.1)),(-151.3,227.4,(1,0))):
     if not busy(x,y):PP.place(B,'exit_sign',x,y,PP.facing(*f),H)
 # ================= 매단 안내판 [계산: 자리와 높이]
-def hang(a,b,k0,k1,z0,z1):
-    a,b=np.array(a),np.array(b);L=np.hypot(*(b-a));u=(b-a)/L;F=Fr(B,(a+b)/2,(u[1],-u[0]));t=.075;F.box('pz_frame',-L/2-.02,L/2+.02,-t,t,z0-.02,z0,'xXyYzZ',res=None);F.box('pz_frame',-L/2-.02,L/2+.02,-t,t,z1,z1+.02,'xXyYzZ')
-    for s in(-1,1):F.box('pz_frame',s*(L/2+.01)-.01,s*(L/2+.01)+.01,-t,t,z0,z1,'xXyY')
-    F.quad('pz_atlit',(-L/2,-t+.004,z0),(L,0,0),(0,0,z1-z0),uv=A[k0],sub=(int(L/.45),2));F.quad('pz_atlit',(L/2,t-.004,z0),(-L,0,0),(0,0,z1-z0),uv=A[k1],sub=(int(L/.45),2))
-    for x in np.linspace(-L/2+.5,L/2-.5,4):F.box('steel',x-.02,x+.02,-.03,.03,z1+.02,H,'xXyY');F.box('steel',x-.06,x+.06,-.06,.06,H-.006,H,'xXyYz')
 hang((-123.2,209.98),(-127.6,214.9),'signB' if 0 else 'signBb','signA',2.265,2.845) if 0 else hang((-127.6,214.9),(-123.2,209.98),'signA','signBb',2.265,2.845)
 hang((-125.75,204.95),(-126.15,196.55),'signBb','signB',2.265,2.845)
 # ================= 차도 쪽: 처마, 바깥 천장, 난간말뚝, 택시 승강장
@@ -538,6 +445,30 @@ CARS=[('pz_taxi_k',2.6,1.45),('pz_taxi_k',8.4,1.45),('pz_taxi_k',14.2,1.45),('pz
 for nm,s,d in CARS:
     if not os.path.exists(f'{PP.D}/npz/{nm}.npz'):nm='taxi_black'
     car(nm,s,d)
+# ================= 흩어 놓는 물건: props-variety의 광장용 소품 [추정: 자리. 버스 시각표 기둥만 참고 사진의 각도로 계산]
+def along(p,q,n,its):
+    '''p에서 q로 이어진 벽 앞에 놓기: (이름, p에서의 거리, 벽에서 띄울 거리[, 높이])'''
+    p,q,n=(np.array(k,float) for k in(p,q,n));u=(q-p)/np.hypot(*(q-p));n/=np.hypot(*n)
+    for nm,t,o,*z in its:PP.place(B,nm,*(p+u*t+n*o),PP.facing(*n),z[0] if z else 0)
+for x,nm,o,*z in((-175.6,'pl_bench_four',.36),(-161.9,'pl_clean_cart',.40),(-150.4,'pl_photo_booth',.44),(-148.5,'pl_charger',.26),(-143.3,'pl_phone',.32),(-142.0,'pl_bin_one',.26),(-157.6,'pl_evac',.004,1.50)):PP.place(B,nm,*NF(x).p((0,-o,0))[:2],PP.facing(*NN),z[0] if z else 0)
+along((-147.93,221.3),(-148.25,225.8),(-.9975,-.0716),[('pl_kiosk_closed',1.75,.70),('pl_news_rack',3.35,.24)])
+along((-106.68,228.25),(-105.2,235.9),(-.982,.19),[('pl_locker_purple',1.7,.50),('pl_locker_low',3.6,.34),('pl_change',4.8,.28)])
+along((-106.6,228.2),(-102.8,227.45),(-.19,-.98),[('pl_lottery',1.7,.55)])
+along((-108.85,216.9),(-107.55,223.2),(-.98,.19),[('pl_umbrella_sale',1.5,.24),('pl_flowers',3.1,.52)])
+along((-107.4,223.3),(-99.8,221.75),(.2,.98),[('pl_wide_orange',2.6,.004,1.45),('pl_bench_four',5.6,.36)])
+along((-119.8,217.35),(-116.5,216.75),(.19,.98),[('pl_brochure_floor',.75,.24),('pl_touch_kiosk',1.85,.26),('pl_evac',2.75,.004,1.5)])
+for nm,x,y,f in(('pl_bus_stop',-148.4,198.0,(1,.4)),('pl_guide_totem',-130.7,221.3,(1,-.1)),('pl_tactile_map',-122.9,209.3,(-.1,-1)),('pl_planter',-109.4,225.1,(-1,0)),('pl_wheelchair',-150.2,218.15,(.1,-1)),('pl_umbrella_bag',-148.7,218.35,(.07,-1)),('pl_suitcases',-144.1,226.9,(-.1,1)),('pl_fold_green',-176.7,224.6,(1,0)),('pl_hoarding',-176.9,229.5,(1,0)),('pl_wet',-139.0,218.2,(0,-1))):PP.place(B,nm,x,y,PP.facing(*f))
+PP.place(B,'pl_clock_hang',-137.6,217.6,PP.facing(0,-1),H)
+# ================= 벽 꾸미기와 바닥 설비 [추정]
+WP=prep(WALK);print('벽',dress(lambda x,y:WP.contains(Point(x,y)) and y>YB+.6 and x>-178))
+def hatch(x,y,a,w=.60):
+    '''바닥 점검구: 같은 돌을 끼운 쇠 테와 손잡이 구멍'''
+    a=np.radians(a);e=np.array([np.cos(a),np.sin(a)]);n=np.array([-e[1],e[0]]);c=np.array([x,y]);z=.0016
+    for d,l,q in((w/2,w,0),(-w/2,w,0),(w/2,w,1),(-w/2,w,1)):
+        u,v=(e,n) if q==0 else (n,e)
+        for o,t,m in((0,.012,'steel'),(-.011 if d>0 else .011,.006,'pz_gd')):p=c+v*(d+o)-u*(l/2)-v*t/2;B.addfix(m,[[*p,z],[*(p+u*l),z],[*(p+u*l+v*t),z],[*(p+v*t),z]],np.tile([0,0,1.],(4,1)),np.zeros((4,2)),[[0,1,2],[0,2,3]])
+    for s_ in(-1,1):B.lathe('pz_gd',*(c+e*s_*w*.34+n*s_*w*.34),[(.014,z),(0,z)],10)
+for x,y,a in((-136.4,209.6,3.6),(-149.9,217.6,3.6),(-126.3,221.6,3.6),(-157.3,226.9,3.6),(-116.2,221.9,-10.),(-143.6,199.3,3.6)):hatch(x,y,a)
 # ================= 저장
 M=B.done()
 SAME=dict(yellowm='prop_yellow',orange='prop_orange',plastic='prop_white',pz_frame='steel',doorg='prop_grey',blackm='pz_gd',ledblue='prop_blue',pz_adw='pz_ad',pz_tile='pz_wall',rubber='prop_rubber',bluem='prop_blue')      # 거의 같은 재질은 하나로(그리기 호출 줄이기)

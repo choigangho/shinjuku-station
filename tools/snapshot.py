@@ -17,13 +17,13 @@ ZONES = {
               'preview/surface.gdshader', 'preview*.jpg'],
     'props-variety': ['README.md', 'props_variety.csv', 'props_add.json', 'prop_mats_add.json', 'npz/*.npz', 'tex/*.png',
                       'tex/*.json', 'tools/*.py', 'sheet-*.jpg'],
-    'west-plaza-20m': ['README.md', 'tools/*.py', 'tools/*.sh', 'tools/*.gd', 'tools/surf/*.py', 'tools/surf/*.json', 'tools/surf/README.md', 'tools/zones/README.md', 'tools/zones/zone-budget.md', 'tools/zones/*.py', 'tools/zones/*.json', 'tools/check/*.py', 'tools/check/*.json', 'tools/zones/*/NOTES*.md', 'tools/zones/*/*.py', 'tools/zones/*/*.json', 'tools/zones/*/*.sh', 'tools/zones/*/ground.npz', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
+    'west-plaza-20m': ['README.md', 'tools/*.py', 'tools/*.sh', 'tools/*.gd', 'tools/surf/*.py', 'tools/surf/*.json', 'tools/surf/README.md', 'tools/light/*.py', 'tools/light/*.json', 'tools/zones/README.md', 'tools/zones/zone-budget.md', 'tools/zones/*.py', 'tools/zones/*.json', 'tools/check/*.py', 'tools/check/*.json', 'tools/zones/*/NOTES*.md', 'tools/zones/*/*.py', 'tools/zones/*/*.json', 'tools/zones/*/*.sh', 'tools/zones/*/ground.npz', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
                        'game/project.godot', 'game/*.tscn', 'game/*.gd', 'game/*.uid', 'game/*.gdshader', 'game/*.gdshaderinc',
                        'game/data/*.json', 'game/data/*.bin', 'game/data/*.bin.gz', 'game/data/surf/*.json', 'game/data/surf/*.bin.gz', 'game/tex/*.png', 'game/tests/walk.gd', 'game/tests/stream_walk.gd', 'game/tests/perf.gd', 'game/tests/surf_bench.gd', 'game/tests/joins.json', 'game/tests/walk_fix.json', 'game/tests/views.json'],
 }
 SKIP = re.compile(r'^(shots\.(gd|json)|mkjson.*)$')   # 사진과 비교하는 시점 파일
 PACK = '.bin'   # GitHub 한도(100MB)를 넘는 것이 있어 .gz로 줄여 넣는다. 게임은 .gz를 그대로 읽는다.
-MAX_MB = 50
+MAX_MB = 80   # 50MB를 넘으면 GitHub이 경고만 한다(거부는 100MB). 가장 큰 z_ogado_N5.bin.gz가 70.5MB
 BAD_NAME = re.compile(r'(^|/)SV_|compare|private|streetview|\.(pdf|zip|tiff?|shp|dbf|laz|mp4|pyc)$', re.I)
 # 스트리트뷰 사진 번호, 비공개 폴더 경로, 개인 이메일
 BAD_TEXT = re.compile(r'SV_[\w-]{10,}|private-compare|shinjuku-source/|[\w.+-]+@(?!users\.noreply\.github\.com|anthropic\.com)[\w-]+\.(?:com|net|kr|jp)\b')

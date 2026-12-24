@@ -14,8 +14,8 @@ def floor():
     """가로 5장 x 세로 6장, 한 줄씩 반 장 어긋남(옛 floor와 같은 나눔이라 이웃 구역과 줄눈이 이어진다)"""
     n=2048;rows,cols=6,5
     g1,g2,g3=noise(n,.8),noise(n,1.7),noise(n,3.2)
-    a=np.array([163,153,141.])[None,None]+(g1*5+g2*4+g3*2)[...,None]
-    for lo,c in((1.25,(-46,-46,-45)),(1.9,(-30,-32,-34))):                       # 검은 운모
+    a=np.array([166,154,136.])[None,None]+(g1*5+g2*4+g3*2)[...,None]
+    for lo,c in((.85,(-52,-51,-46)),(1.6,(-44,-44,-42))):                       # 검은 운모
         m=np.clip((noise(n,1.15)-lo)*2.4,0,1);a+=m[...,None]*np.array(c)
     m=np.clip((noise(n,1.6)-1.35)*2,0,1);a+=m[...,None]*np.array((26,25,24.))    # 흰 석영
     m=np.clip((noise(n,2.0)-1.5)*2,0,1);a+=m[...,None]*np.array((16,5,-4.))      # 옅은 붉은 장석
@@ -23,12 +23,12 @@ def floor():
     for r in range(rows):
         off=(xe[1]//2 if r%2 else 0);j[(ye[r]+np.arange(-2,3))%n]=1
         for c in range(cols):
-            xs=(np.arange(xe[c],xe[c+1])+off)%n;t=R.normal(0,3.4);w=R.normal(0,1.1);a[np.ix_(np.arange(ye[r],ye[r+1]),xs)]+=np.array([t+w,t,t-w])
+            xs=(np.arange(xe[c],xe[c+1])+off)%n;t=R.normal(0,2.6);w=R.normal(0,.9);a[np.ix_(np.arange(ye[r],ye[r+1]),xs)]+=np.array([t+w,t,t-w])
             h[np.ix_(np.arange(ye[r],ye[r+1]),xs)]+=(np.linspace(-1,1,len(xs))[None]*R.normal(0,.6)+np.linspace(-1,1,ye[r+1]-ye[r])[:,None]*R.normal(0,.6))
             j[np.ix_(np.arange(ye[r],ye[r+1]),(xe[c]+off+np.arange(-2,3))%n)]=1
     b=G(j,1.,mode='wrap');soil=G(j,9,mode='wrap')*.55
-    a=a*(1-soil[...,None]*np.array([.16,.17,.19]))*(1-b[...,None]*.62)+np.array([74,68,60.])*b[...,None]*.62
-    a+=(noise(n,110)*2.2+noise(n,34)*1.2)[...,None];save('pz_floor',a);nrm('pz_floor_n',h*.9-b*1.3+noise(n,1.2)*.02+noise(n,70)*.35,1.1)
+    a=a*(1-soil[...,None]*np.array([.10,.11,.12]))*(1-b[...,None]*.42)+np.array([74,68,58.])*b[...,None]*.42
+    a+=(noise(n,110)*2.2+noise(n,34)*1.2)[...,None];save('pz_floor',a);nrm('pz_floor_n',h*.9-b*1.3+noise(n,1.2)*.02+noise(n,70)*.07,1.1)
 def ceil():
     """반광 금속 도장판: 아주 옅은 물결과 먼지. 줄눈은 모형으로 만든다"""
     n=1024;a=np.array([214,210,203.])[None,None]+(noise(n,90)*1.8+noise(n,20)*.7+noise(n,.8)*.8)[...,None]
@@ -41,7 +41,7 @@ def wall():
             y0,y1,x0,x1=r*n//6,(r+1)*n//6,c*n//4,(c+1)*n//4;b[y0:y1,x0:x1]=np.roll(a,tuple(R.integers(n,size=2)),(0,1))[y0:y1,x0:x1]+R.normal(0,2.2);b[y0:y0+2,x0:x1]=[128,122,112];b[y0:y1,x0:x0+2]=[128,122,112]
     save('pz_wall',b)
 # ---------------- 안내판 묶음 4096 x 4096
-W=4096;Hh=4096;AT={}
+W=4096;Hh=6144;AT={}
 im=Image.new('RGB',(W,Hh),(236,236,234));d=ImageDraw.Draw(im);K=(28,28,32);NV=(30,44,120)
 SKY=np.zeros(W,int)
 def slot(k,w,h):
@@ -124,6 +124,51 @@ def ads():
     d.rectangle([x,y+h-90,x+w,y+h],fill=LM);bold(d,(x+w/2,y+h-45),'あしたの自分へ。 LIMERU',44,(24,80,36),'mm');bold(d,(x+30,y+60),'毎朝、一本。',56,c)
     x,y=slot('ad5',w,h);d.rectangle([x,y,x+w,y+h],fill=LM);bold(d,(x+w/2,y+230),'ライム',190,(250,255,235),'mm',6);bold(d,(x+w/2,y+430),'ル。',190,(250,255,235),'mm',6);text(d,(x+w/2,y+610),'新しい緑のソーダ  LIMERU',42,(24,80,36),'mm')
     x,y=slot('wide',1900,760);im.paste(grad(1900,760,LM,L2,.9),(x,y));splash(x+1240,y+330,560,110,(x+700,y,x+1900,y+620));b=bottle(250,640,(250,252,250),(236,240,238),(200,232,60),('ライムル','LIMERU'),-20);im.paste(b,(x+820,y+30),b);bold(d,(x+70,y+190),'駅でひとやすみ。',116,(24,80,36));text(d,(x+76,y+330),'LIMERU  微炭酸ライム',64,(24,80,36));bold(d,(x+1860,y+690),'新登場',80,(24,80,36),'rm')
+def posters():
+    """벽에 붙는 B1 포스터 여덟 장(모두 지어낸 행사와 안내). 종이의 접힌 자국과 바랜 빛은 끝에 얹는다"""
+    global im,d
+    keep=im,d;w,h=480,680;S=2
+    def yama(d,y0,a,c,k):p=[(0,h*S)]+[(x*S,(y0+a*np.sin(x/w*k+k)+a*.4*np.sin(x/w*k*2.7))*S) for x in range(0,w+8,8)]+[(w*S,h*S)];d.polygon(p,fill=c)
+    P=[]
+    for n in range(8):
+        im=Image.new('RGB',(w*S,h*S),(250,250,248));d=ImageDraw.Draw(im);b=lambda x,y,t,z,c,a='lm',k=2:bold(d,(x*S,y*S),t,z*S,c,a,k);t_=lambda x,y,t,z,c,a='lm':text(d,(x*S,y*S),t,z*S,c,a)
+        if n==0:                                                                              # 미술관
+            im.paste(grad(w*S,h*S,(238,226,204),(226,206,176)));q=np.random.default_rng(7)
+            for k in range(9):cx,cy,r=q.random()*w,120+q.random()*330,24+q.random()*92;c=[(196,60,40),(30,70,110),(232,170,40),(40,40,44),(90,130,110)][k%5];(d.ellipse if k%3 else d.rectangle)([(cx-r)*S,(cy-r)*S,(cx+r)*S,(cy+r)*S],fill=c)
+            b(30,520,'まるとしかく',58,(30,30,34),k=3);t_(32,570,'かたちの百年展',30,(30,30,34));t_(32,625,'10.3 – 12.27   みなも美術館',24,(30,30,34))
+        elif n==1:                                                                            # 온천 여행
+            im.paste(grad(w*S,h*S,(120,176,214),(250,226,200)));d.ellipse([330*S,70*S,420*S,160*S],fill=(255,244,220))
+            for y0,a,c,k in((300,46,(110,140,160),7),(360,34,(70,110,110),9),(430,26,(44,84,70),12),(500,16,(28,60,48),15)):yama(d,y0,a,c,k)
+            for k in range(3):d.line([((180+k*40+12*np.sin(z/22.))*S,z*S) for z in range(400,470,4)],fill='white',width=8*S,joint='curve')
+            b(28,70,'湯けむりの、',50,'white');b(28,136,'向こうへ。',50,'white');d.rectangle([0,590*S,w*S,h*S],fill=(250,250,248));b(28,634,'秋の とおね谷温泉郷',32,(30,60,70));t_(452,634,'片道 2時間',20,(30,60,70),'rm')
+        elif n==2:                                                                            # 예절 안내
+            d.rectangle([0,0,w*S,h*S],fill=(255,214,40));man(140*S,440*S,250*S,(40,40,44));man(300*S,440*S,250*S,(40,40,44),True);d.rounded_rectangle([176*S,240*S,236*S,340*S],16*S,fill=(220,60,40))
+            b(w/2,70,'リュックは',58,(40,40,44),'mm',3);b(w/2,140,'前に。',58,(40,40,44),'mm',3);d.rectangle([0,560*S,w*S,h*S],fill=(40,40,44));b(w/2,600,'みんなの通路、ゆずりあい',28,'white','mm');t_(w/2,644,'Please carry your backpack in front',20,'white','mm')
+        elif n==3:                                                                            # 재즈 공연
+            im.paste(grad(w*S,h*S,(18,22,48),(70,24,70)))
+            for k in range(26):x=20+k*17.6;z=80+130*abs(np.sin(k*.9))+40*abs(np.sin(k*2.3));d.rounded_rectangle([x*S,(330-z/2)*S,(x+10)*S,(330+z/2)*S],5*S,fill=(250,190-k*4,70+k*5))
+            b(30,80,'地下のよるは',50,(250,236,210));b(30,144,'ジャズになる',50,(250,236,210));t_(30,560,'West Basement Live 2026',30,(250,200,90));t_(30,606,'毎週金曜 19:30 開演   入場無料',24,'white')
+        elif n==4:                                                                            # 배움터
+            im.paste(grad(w*S,h*S,(255,255,255),(214,232,246)));yama(d,430,20,(60,120,190),6)
+            for k in range(5):x=70+k*85;d.rectangle([x*S,(300-k%2*50)*S,(x+60)*S,460*S],fill=(230,236,244));[d.rectangle([(x+8+i*18)*S,(320-k%2*50+j_*30)*S,(x+18+i*18)*S,(334-k%2*50+j_*30)*S],fill=(90,140,200)) for i in range(3) for j_ in range(4)]
+            b(30,80,'まなぶ街に、',52,(24,50,110));b(30,148,'でかけよう。',52,(24,50,110));b(30,560,'オープンキャンパス',40,'white');t_(30,612,'11.8 土  /  みどり坂大学',26,'white')
+        elif n==5:                                                                            # 불꽃놀이
+            im.paste(grad(w*S,h*S,(10,14,40),(40,50,110)));q=np.random.default_rng(3)
+            for cx,cy,r,c in((150,190,130,(255,120,90)),(340,150,100,(255,220,110)),(300,340,120,(140,220,255))):
+                for k in range(40):
+                    a=k*np.pi/20;r1=r*(.8+.2*q.random());d.line([(cx+r*.25*np.cos(a))*S,(cy+r*.25*np.sin(a))*S,(cx+r1*np.cos(a))*S,(cy+r1*np.sin(a))*S],fill=c,width=2*S);d.ellipse([(cx+r1*np.cos(a)-3)*S,(cy+r1*np.sin(a)-3)*S,(cx+r1*np.cos(a)+3)*S,(cy+r1*np.sin(a)+3)*S],fill='white')
+            yama(d,520,14,(6,8,20),14);b(w/2,585,'かわべり花火の夕べ',42,'white','mm');t_(w/2,640,'臨時列車を運転します',24,(255,220,110),'mm')
+        elif n==6:                                                                            # 커피
+            d.rectangle([0,0,w*S,h*S],fill=(92,58,40));d.ellipse([90*S,190*S,390*S,490*S],fill=(250,248,242));d.ellipse([112*S,212*S,368*S,468*S],fill=(60,34,22));d.arc([350*S,280*S,450*S,400*S],-90,90,fill=(250,248,242),width=22*S)
+            for k in range(7):d.arc([(150+k*13)*S,(250+k*13)*S,(330-k*13)*S,(430-k*13)*S],20+k*30,250+k*30,fill=(200,160,120),width=5*S)
+            b(w/2,80,'地下で、ひと息。',50,(250,236,210),'mm');b(w/2,560,'喫茶 まどろみ椅子',46,(250,236,210),'mm');t_(w/2,614,'西口地下 改札となり   7:00 – 22:00',24,(250,236,210),'mm')
+        else:                                                                                 # 청소와 안전
+            d.rectangle([0,0,w*S,h*S],fill=(240,246,240));d.rectangle([0,0,w*S,150*S],fill=(30,130,90));b(w/2,76,'防災の日',74,'white','mm',4)
+            for k in range(4):y=200+k*86;d.ellipse([34*S,y*S,94*S,(y+60)*S],fill=(30,130,90));b(64,y+30,str(k+1),36,'white','mm');b(116,y+16,['あわてず姿勢を低く','柱と壁のそばへ','案内放送を聞く','出口は二つ覚える'][k],30,(30,40,36));d.rectangle([116*S,(y+44)*S,(300+k*26)*S,(y+50)*S],fill=(180,196,186))
+            t_(w/2,600,'地下広場 防災だより  秋号',26,(30,130,90),'mm')
+        a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');q=np.random.default_rng(n);a*=(1-.035*np.exp(-((np.arange(h)-h*(.5+.02*q.normal()))/1.5)**2))[:,None,None]*(1-.03*np.exp(-((np.arange(w)-w*.5)/1.5)**2))[None,:,None];P.append(Image.fromarray(np.clip(a*.96+6,0,255).astype('u1')))
+    im,d=keep
+    for n,q in enumerate(P):x,y=slot(f'b1_{n}',w,h);im.paste(q,(x,y))
 def boards():
     x,y=slot('pink',220,1400);im.paste(grad(220,1400,(255,40,150),(255,110,190)),(x,y))                 # 분홍 세로 등판
     for i,c in enumerate('休憩とおめかし'):bold(d,(x+110,y+150+i*138),c,110,'white','mm',3)
@@ -151,6 +196,22 @@ def boards():
     x,y=slot('police',560,170);d.rectangle([x,y,x+560,y+170],fill=(34,60,40));bold(d,(x+280,y+60),'広場管理室',72,'white','mm',2);text(d,(x+280,y+130),'Plaza Office',44,'white','mm')
     x,y=slot('monitor',700,420);im.paste(grad(700,420,(24,40,90),(40,90,150)),(x,y));bold(d,(x+350,y+90),'西口ひろば だより',62,'white','mm');bold(d,(x+350,y+230),'26°C  くもり',90,(255,230,120),'mm');text(d,(x+350,y+350),'地下広場 6:00–24:00',44,'white','mm')
     x,y=slot('smoke',430,430);d.rectangle([x,y,x+430,y+430],fill=(250,250,250));d.ellipse([x+75,y+30,x+355,y+310],outline=(210,30,40),width=30);d.rectangle([x+130,y+155,x+300,y+185],fill=K);d.line([(x+118,y+72),(x+312,y+268)],fill=(210,30,40),width=30);bold(d,(x+215,y+370),'禁煙 No Smoking',46,K,'mm',1)
+    x,y=slot('wide2',1900,900);im.paste(grad(1900,900,(250,252,250),(222,238,240),.6),(x,y));q=Image.new('RGBA',(1900,900));e=ImageDraw.Draw(q)      # 차도 옆 큰 광고: 흰 바탕, 큰 라임 조각과 병
+    e.polygon([(1240,0),(1900,0),(1900,900),(1560,900)],fill=(190,228,0,255));e.polygon([(1180,0),(1240,0),(1560,900),(1500,900)],fill=(222,244,40,255))
+    for cx,cy,r in((980,520,330),(1700,170,150),(1610,760,190)):
+        e.ellipse([cx-r,cy-r,cx+r,cy+r],fill=(110,176,20,255));e.ellipse([cx-r*.93,cy-r*.93,cx+r*.93,cy+r*.93],fill=(246,251,212,255))
+        for k in range(10):e.pieslice([cx-r*.86,cy-r*.86,cx+r*.86,cy+r*.86],k*36+3,k*36+33,fill=(196,226,62,255))
+        e.ellipse([cx-r*.10,cy-r*.10,cx+r*.10,cy+r*.10],fill=(246,251,212,255))
+    im.paste(q,(x,y),q);b=bottle(300,800,(236,246,226),(60,140,70),(200,232,60),('ライムル','LIMERU'),12);im.paste(b,(x+1130,y+20),b);splash(x+980,y+430,420,90,(x+300,y,x+1890,y+890),(255,255,255))
+    bold(d,(x+70,y+250),'しゅわっと、',120,(40,64,84));bold(d,(x+70,y+410),'西口。',120,(40,64,84));d.rectangle([x+70,y+690,x+560,y+800],fill=(222,244,40));bold(d,(x+96,y+745),'ライムル 新登場',58,(24,80,36))
+    for i_,(c0,c1,t,u,f) in enumerate((((232,226,246),(206,198,236),'すみれの香り、','やわらか入浴。',(84,64,140)),((214,232,248),(236,226,246),'夜は、','しずかに。',(50,70,130)))):
+        x,y=slot(f'lav{i_}',1000,900);im.paste(grad(1000,900,c0,c1,.4),(x,y))                         # 옅은 보라 포스터(지어낸 입욕제)
+        q=Image.new('RGBA',(1000,900));e=ImageDraw.Draw(q)
+        for k in range(26):
+            cx,cy,r=R.random()*1000,300+R.random()*600,20+R.random()*90;e.ellipse([cx-r,cy-r,cx+r,cy+r],outline=(255,255,255,190),width=5,fill=(255,255,255,46))
+        e.rounded_rectangle([610,330,850,800],36,fill=(250,250,254,255));e.rectangle([610,460,850,650],fill=(*f,255));e.rounded_rectangle([660,270,800,340],14,fill=(*f,255))
+        im.paste(q,(x,y),q);bold(d,(x+730,y+530),'スミレ湯',50,'white','mm');text(d,(x+730,y+600),'SUMIREYU',32,'white','mm');bold(d,(x+60,y+140),t,86,f);bold(d,(x+60,y+260),u,86,f);text(d,(x+64,y+830),'入浴料  SUMIREYU',44,f)
+    posters()
     x,y=slot('white',64,64);d.rectangle([x,y,x+64,y+64],fill=(250,250,252))
 if __name__=='__main__':
     import json

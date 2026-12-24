@@ -88,7 +88,15 @@ def papers():
         for j,q in enumerate(s.split('\n')):tx(x+w/2,y+76+j*30,q,fit(q,'g',w-14,25),f)
         tone(f'nt{i}',5,14,6,i)
     for i in range(14):                                                      # 뜻 없는 스티커
-        g=np.random.default_rng(i+90);c=[tuple(int(v) for v in g.integers(20,245,3)) for _ in range(3)];x,y,w,h=cell(f'sk{i}',c[0]);[(d.ellipse if q%2 else d.rectangle)([x+w*.12*(q+1),y+h*.13*(q+1),x+w-w*.12*(q+1),y+h-h*.13*(q+1)],fill=c[(q+1)%3]) for q in range(3)];tx(x+w/2,y+h/2,['MOKU','ねこ','YORU','酔','GURU','路地','PAKU','夜','ZZZ','丸','KEMU','串','HOI','旅'][i],34,WH if sum(c[0])<380 else K,'dpory'[i%5],3,K if sum(c[0])<380 else WH);tone(f'sk{i}',10,16,10,i)
+        # 배전판에 겹겹이 붙은 딱지: 검정, 흰색에 노랑과 빨강이 조금. 글과 그림은 뜻 없이 지어낸 것
+        g=np.random.default_rng(i+90);bg,fg,ac=[((22,22,24),(236,234,226),(232,190,40)),((236,233,222),(24,24,26),(200,36,34)),((236,200,44),(22,22,24),(236,234,226)),((22,22,24),(236,234,226),(206,40,40)),((222,220,212),(30,30,34),(40,90,160)),((196,38,36),(238,234,222),(22,22,24)),((236,233,222),(24,24,26),(236,190,60))][i%7];x,y,w,h=cell(f'sk{i}',bg);q=i%4
+        if q==0:d.rectangle([x+w*.07,y+h*.07,x+w*.93,y+h*.93],outline=fg,width=5);d.rectangle([x+w*.07,y+h*.70,x+w*.93,y+h*.93],fill=ac)
+        elif q==1:d.ellipse([x+w*.08,y+h*.08,x+w*.92,y+h*.92],outline=fg,width=7);[d.line([x+w*.5,y+h*.5,x+w*(.5+.5*np.cos(a)),y+h*(.5+.5*np.sin(a))],fill=ac,width=5) for a in np.arange(0,6.2,.785)];d.ellipse([x+w*.2,y+h*.2,x+w*.8,y+h*.8],fill=bg)
+        elif q==2:
+            for _ in range(5):p=g.uniform(.05,.95,(6,2));d.line([(x+w*a,y+h*b) for a,b in p],fill=fg if _ else ac,width=int(g.integers(4,9)),joint='curve')
+        else:d.polygon([(x,y+h*.62),(x+w,y+h*.30),(x+w,y+h),(x,y+h)],fill=ac)
+        if q!=2:tx(x+w/2,y+h*(.40 if q==0 else .5),['MOKU','ねこ','YORU','酔','GURU','路地','PAKU','夜','ZZZ','丸','KEMU','串','HOI','旅'][i],36,fg,'dpory'[i%5],4,bg)
+        tone(f'sk{i}',16,22,18,i)
 def things():
     for i,(c,t) in enumerate((((238,226,190),'麦'),((240,240,236),'吟'),((186,34,30),'帆影'),((30,60,120),'波'),((230,190,70),'黄金'),((40,80,56),'森'),((246,244,238),'梅'),((60,40,30),'黒糖'))):x,y,w,h=cell(f'lb{i}',c);f=K if sum(c)>420 else WH;tx(x+w/2,y+h/2-6,t,40 if len(t)<2 else 34,f,'b',1);d.rectangle([x+3,y+3,x+w-4,y+h-4],outline=f,width=2);d.rectangle([x+20,y+h-16,x+w-20,y+h-11],fill=f)
     for i,(t,c,f) in enumerate((('新宿 思い出横丁',(24,24,26),WH),('防犯カメラ作動中',(244,206,40),K),('火の用心',(236,232,222),RD),('自転車通り抜け禁止',(246,246,242),RD))):x,y,w,h=cell(f'sp{i}',c);d.rectangle([x+3,y+3,x+w-4,y+h-4],outline=f,width=3);vert(x+w/2,y+12,h-24,t,46,f,'g' if i%2 else 'k',1);tone(f'sp{i}',5,10,8,i)
@@ -137,40 +145,5 @@ def things():
     x,y,w,h=cell('scal',(206,60,28));[d.rectangle([x+q*50,y,x+q*50+25,y+h],fill=(240,232,214)) for q in range(6)];x,y,w,h=cell('mesh',(54,56,56));[d.line([x+q*16,y,x+q*16,y+h],fill=(140,142,140),width=3) for q in range(16)];[d.line([x,y+q*16,x+w,y+q*16],fill=(140,142,140),width=3) for q in range(16)]
     x,y,w,h=cell('clk',(244,244,240));d.ellipse([x+4,y+4,x+w-5,y+h-5],outline=K,width=6);d.line([x+60,y+60,x+60,y+24],fill=K,width=6);d.line([x+60,y+60,x+86,y+72],fill=K,width=6)
     for k,c in PAL.items():cell('_'+k,c)
-def tiles():
-    n=2048;Y,X=np.mgrid[0:n,0:n].astype('f4');g=np.random.default_rng(12);fa=lambda c:np.zeros((n,n,3),'f4')+np.array(c,'f4');sp=lambda s,a:(noise(n,s)*a)[...,None]
-    # 골목 벽돌 바닥: 가로 2.4m. 10x20cm 벽돌을 어긋나게 깔고, 이가 빠지거나 갈아 끼운 것과 기름때
-    r=np.floor(Y/n*24).astype(int);o=(r%2)*.5;c=np.floor(X/n*12+o).astype(int)%12;t=g.normal(0,1,(24,12))[r,c];h=g.choice([0,1,2,3],(24,12),p=[.62,.2,.12,.06])[r,c];B_=np.array([(104,88,79),(92,80,76),(120,98,84),(84,78,78)],'f4');a=B_[h]*(1+t*.085)[...,None]+sp(.8,5)+sp(3,4);u=np.mod(X/n*12+o,1);v=np.mod(Y/n*24,1);e=np.minimum(np.minimum(u,1-u)*2,np.minimum(v,1-v));j=np.clip((.075-e)/.05,0,1);j=np.clip(j+(noise(n,2)*.12)*(j>.02),0,1)[...,None];a=a*(1-j)+(np.array([44,39,36],'f4')+sp(1.2,5))*j;a*=(1-.10*np.clip(noise(n,70),-1.2,2.4))[...,None];a-=np.clip(noise(n,24)-1.25,0,2)[...,None]*20;save('zoy_ilb',a)
-    # 가운데 골목 바닥: 고운 아스팔트. 가로 3m
-    a=fa((82,81,82))+sp(.7,9)+sp(1.6,6)+sp(8,2)+sp(90,5);q=noise(n,1.3);a[q>2.2]+=26;a[q<-2.2]-=20;w=noise(n,60);a-=np.clip(w-.8,0,2)[...,None]*8
-    im2=Image.fromarray(np.clip(a,0,255).astype('u1'));d2=ImageDraw.Draw(im2)
-    for q in range(5):                                                        # 가는 금
-        p=[g.uniform(0,n),g.uniform(0,n)];L=[tuple(p)];b=g.uniform(0,6.28)
-        for _ in range(26):b+=g.normal(0,.35);p=[p[0]+34*np.cos(b),p[1]+34*np.sin(b)];L.append(tuple(p))
-        d2.line(L,fill=(48,47,47),width=3)
-    im2.save(O+'zoy_asp.png')
-    # 둑의 콘크리트 벽: 가로 8m, 세로 5.6m를 한 장에(위가 벽 꼭대기). 물때는 위에서 흐르고 아래는 검게 젖음
-    z=1-Y/n;a=fa((199,184,165))+sp(1.,4)+sp(5,3)+sp(60,8);s=np.clip(G(g.standard_normal(n),5,mode='wrap')/.17,0,3.2)[None];s2=np.clip(G(g.standard_normal(n),26,mode='wrap')/.074,0,3)[None];L_=(.25+.75*np.clip((noise(n,(160,30)) if 0 else noise(n,50))*.4+.6,0,1));a-=(s*np.clip((z-.18)*1.5,0,1)*L_*24)[...,None]*np.array([.75,.95,1.1]);a-=(s2*np.clip((z-.5)*2,0,1)*L_*22)[...,None]*np.array([.8,1,1.1]);k=np.clip(1-z/np.maximum(.13+.05*noise(n,45),.05),0,1);a=a*(1-k*.62)[...,None]+np.array([42,40,34],'f4')*(k*.42)[...,None];ln=np.minimum(np.mod(z*5.6,1.35),1.35-np.mod(z*5.6,1.35));a*=(1-.42*np.exp(-(ln/.012)**2))[...,None];vx=np.minimum(np.mod(X/n*8,2.),2-np.mod(X/n*8,2.));a*=(1-.35*np.exp(-(vx/.010)**2))[...,None];a-=np.exp(-np.clip(ln,0,1)/.05)[...,None]*7
-    hx,hz=np.mod(X/n*8+.5,1.)-.5,np.mod(z*5.6-.35,.68)-.34;a*=(1-.55*np.clip(1.3-np.hypot(hx,hz)/.022,0,1))[...,None];save('zoy_emb',a)
-    n=1024;Y,X=np.mgrid[0:n,0:n].astype('f4');fa=lambda c:np.zeros((n,n,3),'f4')+np.array(c,'f4');sp=lambda s,a:(noise(n,s)*a)[...,None]
-    # 골함석(녹과 이음): 가로 1.6m
-    t=np.mod(X/n*20,1);a=fa((188,186,178))*(.72+.33*np.sin(t*np.pi))[...,None]+sp(2,3);q=np.clip(noise(n,34)*.6+noise(n,8)*.5-.95,0,1.4);a=a*(1-q*.6)[...,None]+np.array([128,78,48],'f4')*(q*.6)[...,None];s=np.clip(G(g.standard_normal(n),3,mode='wrap')/.22,0,3)[None]*np.clip(noise(n,60)*.4+.6,0,1);a-=(s*13)[...,None]*np.array([.5,.9,1.1]);save('zoy_tin',a)
-    # 낡은 널판 벽(세로 널 9cm, 가로 1.1m)
-    def plank(name,c,m,v,gap,seed,hor=False):
-        g=np.random.default_rng(seed);i=np.floor(X/n*m).astype(int)%m;w=g.normal(0,1,m)[i];st=G(g.standard_normal((n,n)),(46,.9),mode='wrap');st/=st.std();s3=G(g.standard_normal((n,n)),(90,5),mode='wrap');s3/=s3.std();a=fa(c)*(1+w*.10+st*v+s3*.06)[...,None]+sp(.8,2);u=np.mod(X/n*m,1);a*=(1-.72*np.exp(-(np.minimum(u,1-u)/gap)**2))[...,None];k=noise(n,40);a*=(1-.05*np.clip(k,-.5,2))[...,None];a=a if not hor else a.transpose(1,0,2);save(name,a)
-    plank('zoy_wdk',(92,62,43),12,.13,.035,5);plank('zoy_whn',(178,116,62),10,.055,.022,6);plank('zoy_sid',(200,195,183),10,.018,.03,7,True)
-    # 모르타르 벽(크림빛, 3m): 금과 때
-    a=fa((214,192,150))+sp(1.1,5)+sp(4,4)+sp(70,7);s=np.clip(G(g.standard_normal(n),4,mode='wrap')/.19,0,3)[None]*np.clip(noise(n,70)*.5+.5,0,1);a-=(s*19)[...,None]*np.array([.7,.95,1.2]);a*=(1-.3*np.exp(-(np.minimum(np.mod(Y/n*3,1),1-np.mod(Y/n*3,1))/.012)**2))[...,None];im3=Image.fromarray(np.clip(a,0,255).astype('u1'));d3=ImageDraw.Draw(im3)
-    for q in range(6):
-        p=[g.uniform(0,n),g.uniform(0,n)];b=g.uniform(0,6.28);L=[tuple(p)]
-        for _ in range(16):b+=g.normal(0,.5);p=[p[0]+16*np.cos(b),p[1]+16*np.sin(b)];L.append(tuple(p))
-        d3.line(L,fill=(136,114,84),width=2)
-    im3.save(O+'zoy_mor.png')
-    # 아케이드 지붕의 누런 반투명 판(가로 2m): 빛이 비치고 먼지와 낙엽 얼룩
-    a=fa((214,176,96))+sp(40,10)+sp(6,5)+sp(1,3);t=np.mod(X/n*16,1);a*=(.88+.14*np.sin(t*np.pi))[...,None];q=np.clip(noise(n,14)-1.1,0,2);a-=(q*30)[...,None];save('zoy_pol',a)
-    # 흰 작은 타일(부엌 벽과 외벽, 가로 1m)
-    i=np.floor(X/n*10).astype(int);j=np.floor(Y/n*10).astype(int);a=fa((206,204,194))*(1+g.normal(0,.03,(10,10))[j,i])[...,None]+sp(2,2);u,v=np.mod(X/n*10,1),np.mod(Y/n*10,1);e=np.minimum(np.minimum(u,1-u),np.minimum(v,1-v));a=a*(1-.45*np.clip((.05-e)/.03,0,1))[...,None];a-=np.clip(noise(n,50),0,2)[...,None]*np.array([9,13,20]);save('zoy_til',a)
 if __name__=='__main__':
-    w=sys.argv[1:] or ['atlas','tiles']
-    if 'atlas' in w:signs();lanterns();cloth();papers();things();im.save(O+'z_yokocho_atlas.png')
-    if 'tiles' in w:tiles()
+    signs();lanterns();cloth();papers();things();im.save(O+'z_yokocho_atlas.png')      # 벽과 바닥 그림은 zoy_surf.py

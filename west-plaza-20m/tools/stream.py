@@ -55,6 +55,11 @@ def stamp(n):                                          # 원본이 바뀌었는�
     with open(f,'rb') as b:
         for o in np.linspace(0,max(z-65536,0),33).astype(int):b.seek(o);h.update(b.read(65536))
     return h.hexdigest(),z
+def full(n):                                           # 파일 전체의 지문. stamp는 몇 곳만 읽어서 세모 몇 개만 바뀐 것을 놓친다
+    h=hashlib.md5()
+    with open(D+n+'.bin','rb') as b:
+        while q:=b.read(1<<24):h.update(q)
+    return h.hexdigest()
 def bstamp(n):                                         # 묶은 소품이 바뀌었는지
     return hashlib.md5(open(BD+n+'.json','rb').read()+open(BD+'inst_lib.json','rb').read()).hexdigest() if os.path.exists(BD+n+'.json') else ''
 def bundle():                                          # 반복 소품을 묶은 사본을 stream/inst/에 만든다(tools/instance.py). data/의 원본은 풀어 놓은 그대로 둔다
@@ -115,10 +120,10 @@ def cut(n):
             l.append(e)
         inst=dict(d=put(np.frombuffer(b''.join(q),'u1')),list=l)
     H=dict(ver=VER,bundle=bstamp(n),inst=inst,fmt=FMT,stamp=stamp(n),chunks=out,collision=put(L(cf,jr)),core=[float(x) for x in core])
-    open(S+n+'.tmp','wb').write(b''.join(blob));os.replace(S+n+'.tmp',S+n+'.bin');H['lift']=lift_stamp();json.dump(H,open(S+n+'.json','w'),separators=(',',':'))
+    open(S+n+'.tmp','wb').write(b''.join(blob));os.replace(S+n+'.tmp',S+n+'.bin');H['lift']=lift_stamp();H['full']=full(n);json.dump(H,open(S+n+'.json','w'),separators=(',',':'))
     print(f"{n}: 덩어리 {len(out)}, 세모 {sum(c['t'] for c in out)}, {pos>>20}MB, {time.time()-t0:.1f}s",flush=True)
 def fresh(n):
-    try:h=json.load(open(S+n+'.json'));return h['ver']==VER and h['bundle']==bstamp(n) and tuple(h['stamp'])==stamp(n) and h['lift']==lift_stamp() and os.path.exists(S+n+'.bin')
+    try:h=json.load(open(S+n+'.json'));return h['ver']==VER and h['bundle']==bstamp(n) and tuple(h['stamp'])==stamp(n) and h['lift']==lift_stamp() and os.path.exists(S+n+'.bin') and h.get('full') in(None,full(n))
     except (OSError,KeyError,ValueError):return False
 def _part(q):return _pv(q)
 def pvs(U):

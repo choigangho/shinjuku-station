@@ -11,7 +11,7 @@ un=lambda a:[(p[0]-120,200-p[1]) for p in a];mine=lambda x,y:x<=-98 and 196<=y<2
 bl=lambda y:-113.9+(y-190)*.1816
 cols=[[float(c[0])+120,-(float(c[1])-200),float(c[2])+.02,0.] for c in D['cols']];keep=[s for s in head['solids'] if not(lambda p:mine(p.x,p.y) and p.x<bl(p.y))(Polygon(un(s)).buffer(0).representative_point())]
 sol=keep+[pg(q) for q in D['solids']];ol=unary_union([Polygon(un(head['outline'])).buffer(0),Polygon(D['outline']).buffer(.02)]).difference(Polygon([(-200,231.75),(-124.85,237.10),(-124.85,262),(-200,262)]));ol=max(getattr(ol,'geoms',[ol]),key=lambda p:p.area);oj=pg(ol.exterior.coords)
-hc=[c for c in head['columns'] if not mine(c[0]-120,200-c[1])]+cols
+hc=[c for c in head['columns'] if not mine(c[0]-120,200-c[1]) and min(np.hypot(c[0]-q[0],c[1]-q[1]) for q in cols)>.3]+cols
 man={k:old[k] for k in('group','title','parts','zone','route','raised','extra')};man.update(lamps=[[a+120,z,-(b-200)] for a,b,z,_ in D['lamps']],columns=cols,solids=[pg(q) for q in D['solids']],outline=oj)
 nt=int(sum(len(m['f']) for m in M.values()));o=0;H=K['lm'].shape[0];S=[];lo,hi=np.full(3,1e9),np.full(3,-1e9)
 for m in K['names']:

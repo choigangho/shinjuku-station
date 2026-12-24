@@ -11,7 +11,7 @@ def pan_(s,k,u,w,h,z,o=.03,lit=False,frame='zg_steel'):
     own=k in AO2;s.q(('zog' if own else 'zkb')+('_lit' if lit else '_at'),u-w/2,u+w/2,z,z+h,o+.006,uv=(AO2 if own else AO)[k],sub=(max(1,int(w)),max(1,int(h))))
 Face.pan=pan_
 exec(compile(open(ZDIR+'/zog_shop.py').read(),'zog_shop','exec'))
-for _f in('zoy_kit','zoy_shop','zoy_ground'):exec(compile(open(ZDIR+f'/{_f}.py').read(),_f,'exec'))
+for _f in('zoy_kit','zoy_shop','zoy_wire','zoy_pv','zoy_ground'):exec(compile(open(ZDIR+f'/{_f}.py').read(),_f,'exec'))
 # ---------- 땅: 어느 자리가 무엇인지
 GBX=box(*GB).intersection(MINE).difference(box(-100,200,99,302));WGR=box(-216,124,-100,302)                       # WGR은 서쪽 광장 구역이 땅을 그리는 자리
 DEX={'D3':[(-120.55,409.96),(-118.47,410.25),(-119.19,415.40),(-121.27,415.11)],'D4':[(-173.91,428.10),(-167.24,428.65),(-167.52,432.08),(-174.20,431.53)],'D1':[(-104.80,326.30),(-104.40,323.13),(-101.42,323.50),(-101.82,326.68)],'D2':[(-150.18,353.90),(-147.61,353.51),(-147.16,356.47),(-149.73,356.86)]}    # 신주쿠니시구치역 출구(그 구역이 준 좌표)
@@ -98,9 +98,8 @@ def wallrun(mat,P,z0,z1,op=None,uvm=2.,res=.4,o=0.,flip=False):
             g=(lambda x,y:np.full(np.shape(x),op[2])) if len(cu)==4 and i==1 else z0
             for p,q in seg(F.p(u0,o,0)[:2],F.p(u1,o,0)[:2],5.):side(mat,p,q,g,z1,res,uvm)
 TOP=5.1;WS_=[p for p in BW if 308<p[1]<419];WS_=[(-64.2,308.6)]+WS_+[CW];ES_=[p for p in BE if 306<p[1]<409]+[CE];tz=lambda x:float(Fz(x,TY(x)))+2.15
-bankwall(WS_,TOP,tz(-64.5));wallrun('zog_brw',ES_,up(-.4),TOP-.7,((-9,TY(-9)),1.25,tz(-9.)),2.6);wallrun('zg_conc',ES_,TOP-.7,TOP,None,2.,o=.06);sheet('zog_ball',unary_union([BANKS,BANKN,DECK]).intersection(box(-300,300,20,900)),TOP,3.);sheet('zog_ball',box(-63.6,297.9,-1.4,300.),TOP-.02,3.)      # 남쪽 끝의 띠는 JR 승강장 구역의 자갈(y 298까지)과 잇는 것
+eastwall(WS_,tz(-64.5));wallrun('zog_brw',ES_,up(-.4),TOP-.7,((-9,TY(-9)),1.25,tz(-9.)),2.6);wallrun('zg_conc',ES_,TOP-.7,TOP,None,2.,o=.06);sheet('zog_ball',unary_union([BANKS,BANKN,DECK]).intersection(box(-300,300,20,900)),TOP,3.);sheet('zog_ball',box(-63.6,297.9,-1.4,300.),TOP-.02,3.)      # 남쪽 끝의 띠는 JR 승강장 구역의 자갈(y 298까지)과 잇는 것
 CO=lambda p:p[1]<352 or p[1]>366
-bankfence(WS_,TOP)
 for a,b in zip(ES_,ES_[1:]):                                                   # 큰길 쪽: 난간 벽, 덤불, 흰 가림판
     F=Face(a,b);F.box('zg_conc',0,F.L,-.25,.0,TOP-.1,TOP+.35,'ftk',.4,2.)
     for u in np.arange(.5,F.L,1.5):q=F.p(u,-.9,TOP+.35+.25*sin(u*1.7+a[1]));blob('zkb_con' if int(u*7+a[1])%3 else 'zg_leaf2',q,.72+.2*sin(u*2.9),.85,int(a[1]*10+u*3)%997)
@@ -241,4 +240,4 @@ def fold_mats(x0,x1,to):
         for e,w in((~ok,None),(ok,(n,k))):
             if not e.any():continue
             i,j=np.unique(f[e],return_inverse=True);B.add(w[0] if w else m,v[i],nn[i],np.tile(uc(w[1]),(len(i),1)) if w and w[1] else uv[i],lm[i],j.reshape(-1,3))
-fold_mats(-127.,-60.,dict(zg_dark=(AT,'blk'),zkb_blk=(AT,'blk'),zg_metal=(AT,'stl'),zg_navy=(AT,'navy'),zkb_grn=(AT,'grn'),zg_cream=(AT,'crm'),zkb_redp=(AT,'red'),zg_fin=(AT,'gry'),zg_finl=(AT,'stl'),zkb_truck=(AT,'lgry'),zog_rail=(AT,'brn'),zkb_bark=(AT,'dbrn'),zkb_warm=(LIT,'lyel'),lampr=(LIT,'red'),zg_glass=('zg_win',None),zkb_side=('zg_conc',None),zg_yline=(AT,'yel')))
+fold_mats(-127.,-60.,dict(zg_dark=(AT,'blk'),zkb_blk=(AT,'blk'),zg_metal=(AT,'stl'),zg_navy=(AT,'navy'),zkb_grn=(AT,'grn'),zg_cream=(AT,'crm'),zkb_redp=(AT,'red'),zg_fin=(AT,'gry'),zg_finl=(AT,'stl'),zkb_truck=(AT,'lgry'),zog_rail=(AT,'brn'),zkb_bark=(AT,'dbrn'),zkb_warm=(LIT,'lyel'),lampr=(LIT,'red'),zg_glass=('zg_win',None),zkb_side=('zg_conc',None),zog_grn=(AT,'dgrn'),zog_tce=(AT,'crm'),zog_lid3=('zoy_shut',None),zkb_busl=('zg_asph',None),zog_ball=('zg_conc',None),zg_glow=(LIT,'wht'),zg_yline=(AT,'yel')))
