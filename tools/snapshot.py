@@ -19,7 +19,7 @@ ZONES = {
                       'tex/*.json', 'tools/*.py', 'sheet-*.jpg'],
     'west-plaza-20m': ['README.md', 'tools/*.py', 'tools/*.sh', 'tools/*.gd', 'tools/surf/*.py', 'tools/surf/*.json', 'tools/surf/README.md', 'tools/light/*.py', 'tools/light/*.json', 'tools/zones/README.md', 'tools/zones/zone-budget.md', 'tools/zones/*.py', 'tools/zones/*.json', 'tools/check/*.py', 'tools/check/*.json', 'tools/zones/*/NOTES*.md', 'tools/zones/*/*.py', 'tools/zones/*/*.json', 'tools/zones/*/*.sh', 'tools/zones/*/ground.npz', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
                        'game/project.godot', 'game/*.tscn', 'game/*.gd', 'game/*.uid', 'game/*.gdshader', 'game/*.gdshaderinc',
-                       'game/data/*.json', 'game/data/*.bin', 'game/data/*.bin.gz', 'game/data/surf/*.json', 'game/data/surf/*.bin.gz', 'game/tex/*.png', 'game/tests/walk.gd', 'game/tests/stream_walk.gd', 'game/tests/perf.gd', 'game/tests/surf_bench.gd', 'game/tests/joins.json', 'game/tests/walk_fix.json', 'game/tests/views.json'],
+                       'game/data/*.json', 'game/data/*.bin', 'game/data/*.bin.gz', 'game/data/surf/*.json', 'game/data/surf/*.bin', 'game/data/surf/*.bin.gz', 'game/tex/*.png', 'game/tests/walk.gd', 'game/tests/stream_walk.gd', 'game/tests/perf.gd', 'game/tests/surf_bench.gd', 'game/tests/joins.json', 'game/tests/walk_fix.json', 'game/tests/views.json'],
 }
 SKIP = re.compile(r'^(shots\.(gd|json)|mkjson.*)$')   # 사진과 비교하는 시점 파일
 PACK = '.bin'   # GitHub 한도(100MB)를 넘는 것이 있어 .gz로 줄여 넣는다. 게임은 .gz를 그대로 읽는다.
@@ -54,7 +54,7 @@ def copy(src, zone):
     files = sorted({f for pat in ZONES[zone] for f in src.glob(pat) if f.is_file() and not SKIP.match(f.name)})
     if not files:
         sys.exit(f'복사할 파일이 없음: {src}')
-    old = {f.relative_to(dst): f.read_bytes() for f in dst.rglob('*') if f.suffix in ('.png', '.jpg')}
+    old = {f.relative_to(dst): f.read_bytes() for f in dst.rglob('*') if f.suffix in ('.png', '.jpg') or f.name.endswith(PACK + '.gz')}
     if dst.exists():
         shutil.rmtree(dst)
 
@@ -62,7 +62,9 @@ def copy(src, zone):
         to = dst / f.relative_to(src)
         to.parent.mkdir(parents=True, exist_ok=True)
         if f.suffix == PACK:
-            to.with_name(to.name + '.gz').write_bytes(gzip.compress(f.read_bytes(), 9, mtime=0))
+            b, o = f.read_bytes(), old.get(f.relative_to(src).with_name(f.name + '.gz'))
+            # 내용이 같으면 저장소의 파일을 그대로 둔다. 다시 줄이면 내용이 같아도 파일이 달라져 저장소가 커진다
+            to.with_name(to.name + '.gz').write_bytes(o if o and gzip.decompress(o) == b else gzip.compress(b, 9, mtime=0))
         elif (o := old.get(f.relative_to(src))) and pixels(o) == pixels(f.read_bytes()):
             to.write_bytes(o)   # 그림이 같으면 저장소의 파일을 그대로 둔다
         else:

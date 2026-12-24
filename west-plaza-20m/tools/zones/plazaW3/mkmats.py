@@ -3,12 +3,12 @@ import json,os
 def m(tint,albedo=None,tex='',emission=0.,emit=(0,0,0),gloss=.3,f0=.04,blur=4.,**k):return dict(tex=tex,tint=list(tint),albedo=list(albedo or [min(.85,t) for t in tint]),emission=emission,emit=list(emit),gloss=gloss,f0=f0,env_blur=blur,**k)
 W=(1,1,1)
 M=dict(
- floor=m((.40,.38,.285),(.13,.112,.085),'pz_floor',gloss=1.,f0=.10,blur=2,planar=1,blur_px=.24,bump=.045),
- ceil=m((.82,.84,.76),(.38,.365,.30),'pz_ceil',gloss=1.,f0=.25,blur=2,planar=2,blur_px=.13,bump=.14),
+ floor=m((.475,.440,.365),(.13,.112,.085),'pz_floor',gloss=1.,f0=.10,blur=2,planar=1,blur_px=.24,bump=.045),
+ ceil=m((.93,.92,.90),(.38,.365,.30),'pz_ceil',gloss=1.,f0=.25,blur=2,planar=2,blur_px=.13,bump=.14),
  seam=m((.36,.345,.30),gloss=0.),
- cone=m((.80,.95,.74),(.50,.62,.48),emission=1.9,emit=(1.3,1.7,1.2),gloss=.5,f0=.06,blur=3),
+ cone=m((1,1,1),(.50,.62,.48),'p4_cone',emission=1.25,emit=(1.0,1.25,.95),gloss=.5,f0=.06,blur=3),
  green=m((.86,.90,.76),(.14,.20,.14),'green',gloss=.85,f0=.05,blur=2.2),
- tactile=m((.60,.50,.42),(.50,.33,.07),'tactile',gloss=.4),
+ tactile=m((.60,.565,.40),(.50,.33,.07),'tactile',gloss=.4),
  pz_at=m((.92,.92,.92),(.55,.54,.52),'pz_at',gloss=.55,f0=.045,blur=2.5),
  pz_atlit=m(W,(.1,.1,.1),'pz_at',3.6,(4.,4.05,4.4),.5,.04,2.5,mir=1.8),
  pz_ad=m(W,(.1,.1,.1),'pz_at',2.6,(2.6,3.1,.8),.8,.04,1.,mir=2.),

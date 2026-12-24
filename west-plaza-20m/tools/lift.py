@@ -177,9 +177,9 @@ def touch(tree,t):                                      # 세모의 변이나 �
             if not len(p) or o[i]:break
             e=t[i,b]-t[i,a];s=np.clip((p-t[i,a])@e/max(e@e,1e-12),0,1);o[i]=(np.linalg.norm(t[i,a]+s[:,None]*e-p,axis=1)<.005).any()
     return o
-def splits(D0,DW):                                         # 큰 세모가 표의 굽은 곳에 걸치면 옆의 잘게 나뉜 면과 어긋난다. 어긋남이 3cm를 넘는 세모와, 한 변을 몇으로 나눌지
+def splits(D0,DW,only=()):                                         # 큰 세모가 표의 굽은 곳에 걸치면 옆의 잘게 나뉜 면과 어긋난다. 어긋남이 3cm를 넘는 세모와, 한 변을 몇으로 나눌지
     out={};names=[n for n in ['plaza','keio_b2','jr_north']+json.load(open(G+'zones.json'))]                    # DW: JR의 표
-    for n in names:
+    for n in [n for n in names if not only or n in only]:
         J,b,W=whole(n);D=DW if n in JR else D0;o={};E=[];c=J['collision'];A=[('collision',np.frombuffer(b[c[0]:sum(c)].tobytes(),'<f4').reshape(-1,3,3))]
         for i,s in enumerate(J['surfaces']):A.append((str(i),np.frombuffer(b[s['v'][0]:sum(s['v'])].tobytes(),'<f4').reshape(-1,3)[np.frombuffer(b[s['i'][0]:sum(s['i'])].tobytes(),'<i4').reshape(-1,3)]))
         CV=cutpoints(n,A)                              # split.py가 자른 선 위의 점들. 여기 걸친 세모는 이웃과 변이 달라져서 몇 mm만 어긋나도 실금이 보인다
@@ -232,6 +232,8 @@ if __name__=='__main__':
     if 'split' in sys.argv[2:]:                        # 표(lift.bin)는 그대로 두고, 나눌 세모만 다시 찾는다(split.py로 자르거나 작은 것만 고쳤을 때)
         i=json.load(open(G+'lift.json'));K=i['knots'];X0,Y0,NX,NY=(i[k] for k in('x0','y0','nx','ny'));Y1=Y0+NY-1;D,DW=np.fromfile(G+'lift.bin','<f2').reshape(2,len(K),NY,NX)
     else:D,DW=(d.astype('<f2') for d in build());open(G+'lift.bin','wb').write(D.tobytes()+DW.tobytes())
-    jr=JR+[u for n in JR for u in json.load(open(G+n+'.json')).get('units',[])];D=D.astype(float);sp=splits(D,DW.astype(float));json.dump(dict(jr=jr,x0=X0,y0=Y0,nx=NX,ny=NY,knots=K,split=sp),open(G+'lift.json','w'))
+    jr=JR+[u for n in JR for u in json.load(open(G+n+'.json')).get('units',[])];only=sys.argv[3:] if 'split' in sys.argv[2:3] else [];D=D.astype(float);sp=splits(D,DW.astype(float),only)      # split 뒤에 묶음 이름을 적으면 그 묶음만 다시 찾고 나머지는 옛것을 쓴다
+    if only:sp={**{k:v for k,v in i['split'].items() if k.rsplit('_',1)[0] not in only and k not in only},**sp}
+    json.dump(dict(jr=jr,x0=X0,y0=Y0,nx=NX,ny=NY,knots=K,split=sp),open(G+'lift.json','w'))
     print(D.shape,len(D.tobytes()),D.min(),D.max(),'마디 사이 가장 큰 눌림',float((np.diff(D.astype(float),axis=0)/np.diff(K)[:,None,None]).min()))
     print('나눌 세모',sum(len(r) for o in sp.values() for r in o.values()),'늘어나는 세모',sum(m*m-1 for o in sp.values() for k,r in o.items() if k!='collision' for _,m in r))

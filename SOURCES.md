@@ -25,6 +25,8 @@
 | `props/` 매단 안내판 | 국토교통성 이동 원활화 지침 | 글자 높이만 참고 |
 | `props/` 에스컬레이터 | 미쓰비시 S1000형 공개 제원 | 수치만 참고 |
 | `west-plaza-20m/` 오모이데요코초 간판의 글자 | Google Fonts의 Dela Gothic One, Kaisei Decol, Potta One, Rampart One, Reggae One, RocknRoll One, Yuji Boku, Yuji Mai, Yusei Magic (SIL OFL) | 글자를 그림으로 그림. 글꼴 파일은 넣지 않음 |
+| `west-plaza-20m/` 서쪽 출구 북쪽 길 간판의 글자 | IPA Pゴシック (IPA Font License), Google Fonts의 Dela Gothic One, Kaisei Decol, Potta One, Reggae One, RocknRoll One, Yuji Boku, Zen Kaku Gothic New, M PLUS Rounded 1c, Zen Antique, Bebas Neue, Playfair Display SC (SIL OFL) | 글자를 그림으로 그림. 글꼴 파일은 넣지 않음 |
+| `west-plaza-20m/` JR 서쪽 개찰구 앞 간판의 글자 | Noto Sans CJK, Noto Serif CJK (SIL OFL) | 글자를 그림으로 그림. 글꼴 파일은 넣지 않음 |
 | `props/` 그림 속 글자 | IPA Pゴシック (IPA Font License) | 글자를 그림으로 그림. 글꼴 파일은 넣지 않음 |
 | `props-variety/` 그림 속 글자 | Google Fonts의 Yuji Boku, Yuji Mai, Dela Gothic One, Potta One, Yusei Magic, RocknRoll One, Zen Kaku Gothic New, Zen Antique, DotGothic16 (SIL OFL) | 글자를 그림으로 그림. 글꼴 파일은 넣지 않음 |
 

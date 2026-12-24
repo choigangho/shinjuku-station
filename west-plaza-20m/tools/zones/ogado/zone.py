@@ -1,3 +1,4 @@
+import pickle
 # 야스쿠니도리에서 선로 아래 굴다리와 좁은 보행 굴, 오모이데요코초를 지나 서쪽 출구 지상 광장까지의 거리 (2024~2025년 겨울의 모습, 흐린 낮으로 바꿈)
 # 근거: 땅 높이와 다리·둑의 높이는 도쿄도 점군, 건물 윤곽과 높이는 PLATEAU, 길 선은 OSM, 앞면 모양은 스트리트뷰를 보고 계산하거나 추정. 자세한 구분은 NOTES.md
 import sys;sys.path[:0]=[ZDIR+'/../kabukist',ZDIR]
@@ -11,7 +12,7 @@ def pan_(s,k,u,w,h,z,o=.03,lit=False,frame='zg_steel'):
     own=k in AO2;s.q(('zog' if own else 'zkb')+('_lit' if lit else '_at'),u-w/2,u+w/2,z,z+h,o+.006,uv=(AO2 if own else AO)[k],sub=(max(1,int(w)),max(1,int(h))))
 Face.pan=pan_
 exec(compile(open(ZDIR+'/zog_shop.py').read(),'zog_shop','exec'))
-for _f in('zoy_kit','zoy_shop','zoy_wire','zoy_pv','zoy_ground'):exec(compile(open(ZDIR+f'/{_f}.py').read(),_f,'exec'))
+for _f in('zoy_kit','zoy_shop','zoy_wire','zoy_pv','zoy_ground','zna_ground'):exec(compile(open(ZDIR+f'/{_f}.py').read(),_f,'exec'))
 # ---------- 땅: 어느 자리가 무엇인지
 GBX=box(*GB).intersection(MINE).difference(box(-100,200,99,302));WGR=box(-216,124,-100,302)                       # WGR은 서쪽 광장 구역이 땅을 그리는 자리
 DEX={'D3':[(-120.55,409.96),(-118.47,410.25),(-119.19,415.40),(-121.27,415.11)],'D4':[(-173.91,428.10),(-167.24,428.65),(-167.52,432.08),(-174.20,431.53)],'D1':[(-104.80,326.30),(-104.40,323.13),(-101.42,323.50),(-101.82,326.68)],'D2':[(-150.18,353.90),(-147.61,353.51),(-147.16,356.47),(-149.73,356.86)]}    # 신주쿠니시구치역 출구(그 구역이 준 좌표)
@@ -54,8 +55,12 @@ inn=unary_union([f.buffer(-.8) for k,f in FOOT.items() if k not in MASS and k!='
 TB=unary_union([road.intersection(Polygon([at(TR1,-95),at(TR1,-36),at(TR1+3.3,-36),at(TR1+3.3,-95)])),road.intersection(LineString(CS_).buffer(3.1)),road.intersection(LineString(CW2[-5:]).buffer(3.1))]);LANE=road.intersection(Polygon([(-190,350),(-141.6,341),(-139.,352),(-190,362)]))
 ground('zkb_busl',TB.buffer(0),5.);ground('zkb_slab',LANE,4.4,rot=-.17);ground('zg_asph',road.difference(unary_union([TB,LANE])),6.);ground('zg_conc',TUN.difference(BANKS.buffer(-99)),2.,rot=0) if 0 else None
 ground('zog_tfl',TUNB,2.4)
+# 서쪽 바깥(x -260까지)으로 이어지는 돌길, 보도, 큰길. 그리는 것은 zna_street.py
+_ws=Polygon([(-190,352.4),(-259.9,364.6),(-259.9,358.2),(-190,345.9)]);_wn=Polygon([(-190,358.6),(-259.9,370.8),(-259.9,377.),(-190,366.)]);_wr=box(-259.9,433.6,-190,461.)
+WX=dict(lane=Polygon([(-190,352.4),(-259.9,364.6),(-259.9,370.8),(-190,358.6)]),walk=unary_union([_ws,_wn,box(-259.9,421.,-190,433.38),box(-259.9,461.,-190,470.),Polygon([(-190,362.),(-187.,362.),(-187.,433.),(-201.,433.),(-198.,395.),(-198.,362.)]).intersection(box(-260,362,-190,433))]).difference(box(-259.9,433.38,-190,461)),road=box(-259.9,436.7,-190,461.),bus=box(-259.9,433.6,-190,436.7),kerb=box(-259.9,433.38,-190,433.6));WXK=[([(-190,433.6),(-259.9,433.6)],0),([(-190,352.4),(-259.9,364.6)],0),([(-190,358.6),(-259.9,370.8)],0)]
+WX['walk']=WX['walk'].difference(WX['lane'])
 def far_():
-    o=Point(-150,200).buffer(488,quad_segs=24).intersection(box(-260,302,3.83,620)).difference(unary_union([box(*GB)]));o=o.difference(banks)
+    o=Point(-150,200).buffer(488,quad_segs=24).intersection(box(-260,302,3.83,620)).difference(unary_union([box(*GB),*WX.values()]));o=o.difference(banks)
     for x0,x1,y0,y1,s in((-260,-190.17,302,563.83,8),(-190.17,3.83,481.83,563.83,8),(-260,3.83,563.83,620,30)):
         for x in np.arange(x0,x1,s):
             for y in np.arange(y0,y1,s):
@@ -197,9 +202,10 @@ for y in np.arange(308,540,32.):
     for i in range(8):p=tk(.07+.86*(i+.5)/8,y);tube('zg_dark',[(*p,zt-.25),(*p,TOP+5.1)],.03,5)
 exec(compile(open(ZDIR+'/zog_alley.py').read(),'zog_alley','exec'))
 exec(compile(open(ZDIR+'/zog_ave.py').read(),'zog_ave','exec'))
+for _f in('zna_face','zna_block','zna_yard','zna_street'):exec(compile(open(ZDIR+f'/{_f}.py').read(),_f,'exec'))
 # ---------- 빛 계산용 가림판: 옆 구역의 건물과 다리(strip.py가 뺌)
 from shapely.geometry import MultiPolygon
-for P,z0,z1 in((Polygon([(-105.7,231.3),(-97.3,272.8),(-100.9,303.),(-68,303),(-68,231)]),3.,44.),(HALC.buffer(-.4),3.,45.),(Polygon([(-114.,258),(-104,258),(-99,275),(-98.3,299.8),(-125,299.8),(-150,299.8),(-150,290),(-125,288.4),(-113.6,287)]),10.45,11.3),*[(KEEPK[k].buffer(-.3),0.,h) for k,h in(('891',36.),('2139',30.),('1055',28.),('2197',30.))]):prism('zog_pv',P,z0,z1)
+for P,z0,z1 in((Polygon([(-105.7,231.3),(-97.3,272.8),(-100.9,303.),(-68,303),(-68,231)]),3.,44.),(HALC.buffer(-.4).difference(Polygon([(-176.9,349.3),(-197.,353.3),(-199.4,341.2),(-179.3,337.2)])),3.,45.),(Polygon([(-114.,258),(-104,258),(-99,275),(-98.3,299.8),(-125,299.8),(-150,299.8),(-150,290),(-125,288.4),(-113.6,287)]),10.45,11.3),*[(KEEPK[k].buffer(-.3),0.,h) for k,h in(('891',36.),('2139',30.),('1055',28.),('2197',30.))]):prism('zog_pv',P,z0,z1)
 for x,y,a,b,h in((40,470,30,20,30.),(45,500,24,30,34.),(48,360,30,60,32.),(40,420,20,24,30.)):prism('zog_pv',box(x-a/2,y-b/2,x+a/2,y+b/2),-1.,h)
 nu,nv=64,16;th=np.linspace(0,2*np.pi,nu+1);ph=np.linspace(-.10,np.pi/2,nv+1);T_h,P_h=np.meshgrid(th,ph);D_=np.stack([cos(P_h)*cos(T_h),cos(P_h)*sin(T_h),sin(P_h)],-1).reshape(-1,3)
 B.addfix('zg_sky',np.array([-150.,200.,0.])+D_*500,-D_,np.c_[T_h.ravel()/(2*np.pi)*2,np.clip(1-P_h.ravel()/(np.pi/2),.002,.998)],[f for j in range(nv) for i in range(nu) for q in[j*(nu+1)+i] for f in([q,q+1,q+nu+2],[q,q+nu+2,q+nu+1])])
@@ -211,11 +217,11 @@ XING=unary_union([cz((-119.8,346.6),24,5.,.06),cz((-119.4,335.2),21.,4.2,0),cz((
 WALLB=unary_union([PAL,QALL,banks.difference(TUNB),HALC,*[f for k,f in FOOT.items() if k not in MASS and k!="1805"],*KEEPK.values(),*BIGP]).buffer(.12,join_style=2)
 REG=unary_union([SS,BLOCK.buffer(.05),XING,WB.intersection(box(-186,340,-120,433.6)),SWB.intersection(box(-158,302,-125,345)),TUN.buffer(.0),EB,CSB,WK,SOUTHX.intersection(box(9.5,321.8,14.4,335)),cz(T(-178.4,391.2),1.6,3.4,-.2328),cz(T(-134.2,391.2),1.6,3.4,-.2328),box(2.,391,4.2,402).difference(KEEPK['1055']).difference(KEEPK['891'])]).intersection(GBX.buffer(.3)).difference(WALLB.difference(TUN.buffer(.02)))
 SEAMS=[box(14.1,321.5,14.8,330.5),box(3.4,391,4.2,402.5),Polygon([(5.7,432.8),(6.7,432.8),(9.6,444.3),(8.6,444.3)]),box(-107.75,256.5,-100,257.4)]                                                       # 옆 구역과 이어지는 곳: 충돌벽을 세우지 않음
-OBX=unary_union([o.buffer(.02,join_style=2) for o in OBS]);NLINK=Polygon([(3.4,431.),(6.2,433.1),(9.2,444.1),(3.4,446.1)]).difference(KEEPK['891'].buffer(.12));CORNER=[box(-176,412.9,-172.4,417.9),box(-155,427.8,-146.3,431.8),box(-117.7,425,-116.5,426.2),box(-10.5,426.6,-8.8,428.6)]     # 가로등과 난간 뒤라 들어갈 수 없는 구석
+OBX=unary_union([o.buffer(.02,join_style=2) for o in OBS]);NLINK=Polygon([(3.4,431.),(6.2,433.1),(9.2,444.1),(3.4,446.1)]).difference(KEEPK['891'].buffer(.12));CORNER=[box(-166.2,356.9,-164.6,358.4),box(-157.4,429.6,-154.7,431.4),box(-108.5,344.2,-107.2,345.6),box(-170.1,368.8,-169.1,369.8),box(-176,412.9,-172.4,417.9),box(-155,427.8,-146.3,431.8),box(-117.7,425,-116.5,426.2),box(-10.5,426.6,-8.8,428.6)]     # 가로등과 난간 뒤라 들어갈 수 없는 구석
 AREA=unary_union([REG,NLINK]).difference(OBX).difference(unary_union(CORNER)).buffer(-.5,join_style=2).buffer(.5,join_style=2)
 gs_=sorted(polys(AREA),key=lambda p:-p.area);print('나뉜 구역',[(round(p.area),[round(v) for v in p.representative_point().coords[0]]) for p in gs_[:8]]);AREA=gs_[0]
 OUTZ=Polygon(AREA.exterior,[r for r in AREA.interiors if Polygon(r).area>.03]).simplify(.02).difference(LIDS);OUTZ=max(polys(OUTZ),key=lambda p:p.area);print('걷는 구역',round(OUTZ.area),'m2, 구멍',len(OUTZ.interiors),'가게 칸',cnt)
-sm=unary_union(SEAMS)
+sm=unary_union(SEAMS);pickle.dump(OUTZ,open(os.environ['WORK']+'/outz.pkl','wb')) if os.environ.get('WORK') else None      # 걷는 길을 고칠 때 봄(fix_route.py)
 def cz0(p):return float(zw(*p)) if WK.buffer(.1).contains(Point(p)) else float(Fz(*p))
 for r in [OUTZ.exterior,*OUTZ.interiors]:
     c=np.array(r.coords)

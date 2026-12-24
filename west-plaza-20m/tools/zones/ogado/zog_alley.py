@@ -217,6 +217,14 @@ def net(y0,y1):
     for b in range(0,n+1):pipe(G_[:,b],.0021,3,'lyel')
     P=[(*(along(ty(y),.20)[0]),float(Fz(*along(ty(y),.4)[0]))+1.335) for y in(y0-.15,(y0+y1)/2,y1+.15)];pipe(P,.016,8,'wht');[pipe([(*along(ty(y),.0)[0],p[2]-.02),p],.010,6,'gry') for y,p in zip((y0-.15,(y0+y1)/2,y1+.15),P)]
 net(350.35,354.2)
+# 빈 자리를 메우는 잡동사니: 사진처럼 물통 사이가 거의 비지 않게(자리는 추정)
+PVG['fill']=['pj_buckets','st_tub_open','pj_veg_crate','pj_rice_sacks','st_tub_square','pj_charcoal','pj_pots','st_tub_nested','pj_bottle_bag','pj_kerosene','st_tub_bagged','pj_pet_water','pj_broken_pot','st_tub_overflow','pj_step','pj_flat_card','st_card_bundle','pj_sign_back','pj_brooms']
+_oq=[np.array(o.centroid.coords[0]) for o in OBS if o.area<1.2]
+for i,y in enumerate(np.arange(345.8,409.6,.52)):
+    L,q=seat(y+.07*sin(i*3.1),.34)
+    if ty(y)>WL_.length-.6 or min(np.hypot(*(q-v[0])) for v in nr)<.45 or min(np.hypot(*(q-o)) for o in _oq)<.50 or i%9==4:continue
+    n=pv(L,'fill',14*sin(i*1.9),.98,.72)
+    if n:_oq.append(np.array(q));obs(Point(q).buffer(.29,quad_segs=2))
 for i,(t,kd) in enumerate(((5.6,'c'),(6.3,'k'),(26.2,'b'),(26.8,'b'),(ty(371.9),'c'),(ty(356.4),'k'),(ty(378.),'c'),(ty(387.9)+.5,'b'),(ty(394.9),'c'),(ty(395.6),'k'))):  # 벽 앞에 내놓은 맥주 상자, 생맥주 통, 봉지, 얼음 상자(자리는 추정)
     if t>WL_.length-1:continue
     q,e,n=along(t,.32);L=Loc((*q,float(Fz(*q))+((.13 if q[1]<YN_ else .24) if q[1]>341.5 else 0)),(*e,0),(*n,0));obs(Point(q).buffer(.27,quad_segs=2))

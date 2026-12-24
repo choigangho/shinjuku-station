@@ -210,7 +210,7 @@ def boards():
         for k in range(26):
             cx,cy,r=R.random()*1000,300+R.random()*600,20+R.random()*90;e.ellipse([cx-r,cy-r,cx+r,cy+r],outline=(255,255,255,190),width=5,fill=(255,255,255,46))
         e.rounded_rectangle([610,330,850,800],36,fill=(250,250,254,255));e.rectangle([610,460,850,650],fill=(*f,255));e.rounded_rectangle([660,270,800,340],14,fill=(*f,255))
-        im.paste(q,(x,y),q);bold(d,(x+730,y+530),'スミレ湯',50,'white','mm');text(d,(x+730,y+600),'SUMIREYU',32,'white','mm');bold(d,(x+60,y+140),t,86,f);bold(d,(x+60,y+260),u,86,f);text(d,(x+64,y+830),'入浴料  SUMIREYU',44,f)
+        im.paste(q,(x,y),q);bold(d,(x+730,y+530),'入浴料',50,'white','mm');text(d,(x+730,y+600),'BATH SALT',32,'white','mm');bold(d,(x+60,y+140),t,86,f);bold(d,(x+60,y+260),u,86,f);text(d,(x+64,y+830),'夜の入浴料  すみれの香り',44,f)
     posters()
     x,y=slot('white',64,64);d.rectangle([x,y,x+64,y+64],fill=(250,250,252))
 if __name__=='__main__':

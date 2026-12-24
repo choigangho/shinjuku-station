@@ -8,5 +8,7 @@ for f in glob.glob(H+'npz/*.npz'):
     d=np.load(f)
     for k in d.files:
         if k.endswith('/v'):
-            m=k[:-2];V,U,F=d[k],d[m+'/uv'],d[m+'/f'];a=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1)/2;c=U[F].mean(1);q=(c*1024).astype(int).clip(0,1023);s=S.setdefault(m,[np.zeros(3),0.]);s[0]+=(tx[M[m][0]][q[:,1],q[:,0]]*a[:,None]).sum(0);s[1]+=a.sum()
+            m=k[:-2]
+            if m not in M:continue          # 차의 칠, 유리, 앞등은 바탕 소품의 prop_mats.json에 이미 있다
+            V,U,F=d[k],d[m+'/uv'],d[m+'/f'];a=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1)/2;c=U[F].mean(1);q=(c*1024).astype(int).clip(0,1023);s=S.setdefault(m,[np.zeros(3),0.]);s[0]+=(tx[M[m][0]][q[:,1],q[:,0]]*a[:,None]).sum(0);s[1]+=a.sum()
 r=lambda v:[round(float(q),4) for q in v];json.dump({m:dict(tex=M[m][0],tint=[1.,1.,1.],albedo=r(w/a),emission=M[m][1],emit=r(w/a*M[m][1]),gloss=M[m][2],f0=M[m][3],env_blur=M[m][4]) for m,(w,a) in sorted(S.items())},open(H+'prop_mats_add.json','w'),indent=1)

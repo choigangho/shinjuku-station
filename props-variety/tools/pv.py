@@ -69,7 +69,10 @@ class Q(P):
     def torus(s,mat,c,R,r,ax='y',n=None,m=8,arc=(0,360)):
         n=n or seg(R);a=np.radians(np.linspace(*arc,int(n*abs(arc[1]-arc[0])/360)+1))[:,None];b=np.linspace(0,TAU,m+1)[None];X=np.stack([(R+r*np.cos(b))*np.cos(a),(R+r*np.cos(b))*np.sin(a),np.broadcast_to(r*np.sin(b),(len(a),m+1))],-1);N=np.stack([np.cos(b)*np.cos(a),np.cos(b)*np.sin(a),np.broadcast_to(np.sin(b),(len(a),m+1))],-1)
         o={'z':(0,1,2),'y':(0,2,1),'x':(2,0,1)}[ax];s.grid(mat,X[...,o]+np.array(c,float),N[...,o],np.stack(np.broadcast_arrays(b*r,a*R),-1))
-    def rod(s,mat,a,b,r=.006,n=6,cap=True):s.tube(mat,[a,b],r,n,cap)
+    sub=False
+    def rod(s,mat,a,b,r=.006,n=6,cap=True):
+        # sub: 끝이 다른 물건에 묻혀도 그늘이 가운데로 번지지 않게 끝 가까이를 나눈다
+        a,b=V3(*a),V3(*b);L=np.linalg.norm(b-a);e=min(.03+r,L*.25);s.tube(mat,[a+(b-a)*t for t in np.r_[0,np.linspace(e/L,1-e/L,max(2,int(L/.5)+1)),1]] if s.sub and L>.18 else [a,b],r,n,cap)
     def pipe(s,mat,pts,r=.012,br=.05,n=None,cap=True):s.tube(mat,bend(pts,br) if len(pts)>2 else pts,r,n or min(seg(r),14),cap)
     def wire(s,mat,a,b,d=.05,r=.004,n=5,m=10):s.tube(mat,sag(a,b,d,m),r,n,False)
     def disc(s,mat,c,r,d=.004,ax='y',n=None,b=.001):

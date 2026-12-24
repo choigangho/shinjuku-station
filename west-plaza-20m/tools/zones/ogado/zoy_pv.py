@@ -10,6 +10,7 @@ PVAT={};PVN={};PVG=dict(
  nobori='sign_nobori_a sign_nobori_b sign_nobori_c',junk='umbrella_stand plants_poor news_bundle shichirin cone_dent mop_bucket carton_flat handcart jar_willow stool_stack chair_plastic chair_fold ladder_lean recycle_pair',
  lan='lantern_red_long lantern_red_barrel lantern_white lantern_white_ball lantern_yellow lantern_yellow_long lantern_orange lantern_fest lantern_torn lantern_faded lantern_plain_red lantern_plain_wht')
 PVG={k:['pv_'+q for q in v.split()] for k,v in PVG.items()}
+PVG['tub']+=['st_tub_open','st_tub_overflow','st_tub_nested','st_tub_square','st_tub_bagged']                         # 새로 만든 물통 더미
 def pick(kind,p,wmax=9.,dmax=9.,hmax=9.):
     """그 자리에 들어가고, 같은 것이 가장 멀리 있는 소품"""
     best=None

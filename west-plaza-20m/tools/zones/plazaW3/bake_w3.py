@@ -11,14 +11,14 @@ CTX=os.environ.get('CTX','plaza_W4,plaza_W5,plaza_W1,z_westground_G1,z_westgroun
 SKY=np.array([34.,35.5,38.5],'f4');CBOX=tuple(float(v) for v in os.environ.get('CBOX','-235,-75,165,300').split(','))                     # 하늘 빛 [추정], 배경으로 읽는 범위
 c=lambda *a:np.array(a,'f4')
 src=open(HERE+'/../../bake.py').read();i=src.index('ALB=dict(');j=src.index("LAMP=c(");exec(src[i:j])
-LAMP=c(7.9,7.1,5.8);LAMPW=c(8.4,8.3,8.8);TUBE={2:c(.7,.69,.65),3:c(9.8,9.55,9.0)}
+LAMP=c(7.9,7.1,5.8);LAMPW=c(8.4,8.3,8.8);TUBE={1:c(2.2,2.15,2.0),2:c(.7,.69,.65),3:c(9.8,9.55,9.0),4:c(2.6,2.57,2.46),5:c(7.4,7.3,7.0)}      # 4: 높은 홀의 매립등, 5: 개찰구 천장의 네모난 등
 for k,m in json.load(open(HERE+'/../../../game/data/mats.json')).items():
     ALB[k]=c(*m['albedo']);EMI.pop(k,None)
     if max(m['emit'])>0:EMI[k]=c(*m['emit'])
 D=pickle.load(open(WK+'/scene.pkl','rb'));M=D['mesh'];names=list(M);z3=c(0,0,0);LAMPM=('tube','prop_tube','lamp')
 V,N,U,F,mid,al,em=[],[],[],[],[],[],[];o=0
 for m in names:g=M[m];V.append(g['v']);N.append(g['n']);U.append(g['lm']);F.append(g['f']+o);mid.append(np.full(len(g['f']),len(al)));al.append(ALB[m]);em.append(EMI.get(m,z3));o+=len(g['v'])
-nmy=o;fmy=sum(map(len,F));al2=[];LMS=[];lo=0;CE=[]
+nmy=o;fmy=sum(map(len,F));CLR=np.concatenate([np.full(len(f),m in('kglasst','jfilm')) for m,f in zip(names,F)]);al2=[];LMS=[];lo=0;CE=[]
 for u in CTX:                                                                # 이웃: 자리, 구운 빛
     j_=json.load(open(f'{NB}/{u}.json'));b=np.memmap(f'{NB}/{u}.bin','u1','r');g=lambda a,t,w:np.frombuffer(b[a[0]:a[0]+a[1]].tobytes(),t).reshape(-1,w)
     l=j_['lightmap'];LMS.append(g(l['d'],'<f2',4)[:,:3].astype('f4').reshape(l['h'],l['w'],3))
@@ -40,7 +40,7 @@ HA=(max(k[1]+k[3] for k in ch)+2+255)//256*256;idx=np.full((HA,A),-1,'i4');k=0
 for x,y,w,h,_,_ in ch:idx[y:y+h,x:x+w]=np.arange(k,k+w*h).reshape(h,w);k+=w*h
 vmap=np.zeros(nmy,'i4');vmap[vi]=nt+inv;SC=None;SEM=pickle.dumps
 def init():
-    global SC;SC=rs.EmbreeScene();TriangleMesh(SC,V[F].astype('f4'))
+    global SC;SC=rs.EmbreeScene();T=V[F].astype('f4');T[:fmy][CLR]=0;TriangleMesh(SC,T)                  # 유리는 빛을 막지 않는다
 def trace(o,d,E,e_):
     r=SC.run(o.astype('f4'),d.astype('f4'),output=1);t=r['primID'];L=np.zeros((len(o),3),'f4');back=np.zeros(len(o),bool);h=np.flatnonzero(t>=0);ms=np.flatnonzero(t<0);L[ms]=SKY*(d[ms,2]>.02)[:,None]
     t=t[h];f=F[t];gn=np.cross(V[f[:,1]]-V[f[:,0]],V[f[:,2]]-V[f[:,0]]);fr=(gn*d[h]).sum(1)<0;bk=h[~fr];back[bk]=t[~fr]<fmy;h=h[fr];t=t[fr];f=f[fr];u=r['u'][h][:,None];v=r['v'][h][:,None];w=1-u-v;m=mid[t];e=np.zeros((len(h),3),'f4')
@@ -63,11 +63,11 @@ def direct(a):
     lo,hi=a;p,n=P[lo:hi],PN[lo:hi];S=np.zeros((hi-lo,3),'f4');R=np.random.default_rng(lo);x0,y0=p[:,:2].min(0)-14;x1,y1=p[:,:2].max(0)+14
     for l in LP:
         if not(x0<l[0]<x1 and y0<l[1]<y1):continue
-        kd=l[3];ns=(8 if Q>.5 else 4) if kd==0 else 2;q=np.flatnonzero((np.hypot(p[:,0]-l[0],p[:,1]-l[1])<(8,14,4,14)[kd])&(p[:,2]<(2.86,9,9,9)[kd]))
+        kd=l[3];ns=(8 if Q>.5 else 4) if kd==0 else 2;q=np.flatnonzero((np.hypot(p[:,0]-l[0],p[:,1]-l[1])<(8,14,4,14,14,14)[kd])&(p[:,2]<(2.86,9,9,9,9,9)[kd]))
         if not len(q):continue
         for i in range(ns):
             a=2*np.pi*(i*.618+R.random(len(q)));r=.18*np.sqrt((i+.5)/ns) if kd==0 else .1;lp=np.c_[l[0]+r*np.cos(a),l[1]+r*np.sin(a),np.full(len(q),l[2]-(.006 if kd==0 else .006))];v=lp-p[q];dist=np.linalg.norm(v,axis=1);v/=dist[:,None];cs=np.clip((v*n[q]).sum(1),0,1);cl=np.clip(v[:,2],0,1)
-            I=cl*np.clip((cl-.10)/.30,0,1) if kd==0 else (cl if kd==3 else np.ones(len(q)));w=np.flatnonzero(cs*I>1e-4)
+            I=cl*np.clip((cl-.10)/.30,0,1) if kd==0 else (cl if kd>=3 else np.ones(len(q)));w=np.flatnonzero(cs*I>1e-4)
             if not len(w):continue
             oc=SC.run(p[q[w]].astype('f4'),v[w].astype('f4'),(dist[w]-.01).astype('f4'),query='OCCLUDED');S[q[w]]+=np.where(oc[:,None]<0,1,0)*(cs[w]*I[w]/np.maximum(dist[w]**2,.04 if kd==0 else .2)/ns)[:,None]*(LAMP+(LAMPW-LAMP)*np.clip((-116-l[0])/14,0,1) if kd==0 else TUBE[kd])
     return lo,S
