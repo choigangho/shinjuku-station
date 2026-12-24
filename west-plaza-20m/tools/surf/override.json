@@ -1,0 +1,11 @@
+{
+ "mats": {},
+ "zones": {
+  "z_ogado": {
+   "wear": 1.4
+  },
+  "z_nishi_d2": {
+   "wear": 1.0
+  }
+ }
+}

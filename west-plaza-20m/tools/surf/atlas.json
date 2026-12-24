@@ -1,0 +1,457 @@
+{
+ "decals": [
+  {
+   "name": "gum0",
+   "on": "floor",
+   "w": 0.45,
+   "h": 0.45
+  },
+  {
+   "name": "gum1",
+   "on": "floor",
+   "w": 0.45,
+   "h": 0.45
+  },
+  {
+   "name": "gum2",
+   "on": "floor",
+   "w": 0.45,
+   "h": 0.45
+  },
+  {
+   "name": "gum3",
+   "on": "floor",
+   "w": 0.45,
+   "h": 0.45
+  },
+  {
+   "name": "spill0",
+   "on": "floor",
+   "w": 0.8,
+   "h": 0.8
+  },
+  {
+   "name": "spill1",
+   "on": "floor",
+   "w": 0.8,
+   "h": 0.8
+  },
+  {
+   "name": "spill2",
+   "on": "floor",
+   "w": 0.8,
+   "h": 0.8
+  },
+  {
+   "name": "spill3",
+   "on": "floor",
+   "w": 0.8,
+   "h": 0.8
+  },
+  {
+   "name": "spill4",
+   "on": "floor",
+   "w": 0.8,
+   "h": 0.8
+  },
+  {
+   "name": "spill5",
+   "on": "floor",
+   "w": 0.8,
+   "h": 0.8
+  },
+  {
+   "name": "scuff0",
+   "on": "floor wall_low",
+   "w": 0.7,
+   "h": 0.7
+  },
+  {
+   "name": "scuff1",
+   "on": "floor wall_low",
+   "w": 0.7,
+   "h": 0.7
+  },
+  {
+   "name": "scuff2",
+   "on": "floor wall_low",
+   "w": 0.7,
+   "h": 0.7
+  },
+  {
+   "name": "scuff3",
+   "on": "floor wall_low",
+   "w": 0.7,
+   "h": 0.7
+  },
+  {
+   "name": "scuff4",
+   "on": "floor wall_low",
+   "w": 0.7,
+   "h": 0.7
+  },
+  {
+   "name": "scuff5",
+   "on": "floor wall_low",
+   "w": 0.7,
+   "h": 0.7
+  },
+  {
+   "name": "dirt0",
+   "on": "floor ceil",
+   "w": 2.2,
+   "h": 2.2
+  },
+  {
+   "name": "dirt1",
+   "on": "floor ceil",
+   "w": 2.2,
+   "h": 2.2
+  },
+  {
+   "name": "dirt2",
+   "on": "floor ceil",
+   "w": 2.2,
+   "h": 2.2
+  },
+  {
+   "name": "dirt3",
+   "on": "floor ceil",
+   "w": 2.2,
+   "h": 2.2
+  },
+  {
+   "name": "drip0",
+   "on": "wall_top",
+   "w": 1.1,
+   "h": 1.5
+  },
+  {
+   "name": "drip1",
+   "on": "wall_top",
+   "w": 1.1,
+   "h": 1.5
+  },
+  {
+   "name": "drip2",
+   "on": "wall_top",
+   "w": 1.1,
+   "h": 1.5
+  },
+  {
+   "name": "drip3",
+   "on": "wall_top",
+   "w": 1.1,
+   "h": 1.5
+  },
+  {
+   "name": "drip4",
+   "on": "wall_top",
+   "w": 1.1,
+   "h": 1.5
+  },
+  {
+   "name": "rust5",
+   "on": "wall_top",
+   "w": 0.5,
+   "h": 1.0
+  },
+  {
+   "name": "rust6",
+   "on": "wall_top",
+   "w": 0.5,
+   "h": 1.0
+  },
+  {
+   "name": "rust7",
+   "on": "wall_top",
+   "w": 0.5,
+   "h": 1.0
+  },
+  {
+   "name": "leak0",
+   "on": "ceil",
+   "w": 0.9,
+   "h": 0.9
+  },
+  {
+   "name": "leak1",
+   "on": "ceil",
+   "w": 0.9,
+   "h": 0.9
+  },
+  {
+   "name": "leak2",
+   "on": "ceil",
+   "w": 0.9,
+   "h": 0.9
+  },
+  {
+   "name": "leak3",
+   "on": "ceil",
+   "w": 0.9,
+   "h": 0.9
+  },
+  {
+   "name": "crack0",
+   "on": "floor wall concrete",
+   "w": 1.3,
+   "h": 1.3
+  },
+  {
+   "name": "crack1",
+   "on": "floor wall concrete",
+   "w": 1.3,
+   "h": 1.3
+  },
+  {
+   "name": "crack2",
+   "on": "floor wall concrete",
+   "w": 1.3,
+   "h": 1.3
+  },
+  {
+   "name": "crack3",
+   "on": "floor wall concrete",
+   "w": 1.3,
+   "h": 1.3
+  },
+  {
+   "name": "hand0",
+   "on": "wall_hand",
+   "w": 0.8,
+   "h": 0.6
+  },
+  {
+   "name": "hand1",
+   "on": "wall_hand",
+   "w": 0.8,
+   "h": 0.6
+  },
+  {
+   "name": "hand2",
+   "on": "wall_hand",
+   "w": 0.8,
+   "h": 0.6
+  },
+  {
+   "name": "hand3",
+   "on": "wall_hand",
+   "w": 0.8,
+   "h": 0.6
+  },
+  {
+   "name": "tape0",
+   "on": "wall",
+   "w": 0.35,
+   "h": 0.45
+  },
+  {
+   "name": "tape1",
+   "on": "wall",
+   "w": 0.35,
+   "h": 0.45
+  },
+  {
+   "name": "tape2",
+   "on": "wall",
+   "w": 0.35,
+   "h": 0.45
+  },
+  {
+   "name": "tape3",
+   "on": "wall",
+   "w": 0.35,
+   "h": 0.45
+  },
+  {
+   "name": "chip0",
+   "on": "wall_edge",
+   "w": 0.3,
+   "h": 0.3
+  },
+  {
+   "name": "chip1",
+   "on": "wall_edge",
+   "w": 0.3,
+   "h": 0.3
+  },
+  {
+   "name": "chip2",
+   "on": "wall_edge",
+   "w": 0.3,
+   "h": 0.3
+  },
+  {
+   "name": "chip3",
+   "on": "wall_edge",
+   "w": 0.3,
+   "h": 0.3
+  },
+  {
+   "name": "patch0",
+   "on": "asphalt",
+   "w": 1.4,
+   "h": 1.1
+  },
+  {
+   "name": "patch1",
+   "on": "asphalt",
+   "w": 1.4,
+   "h": 1.1
+  },
+  {
+   "name": "patch2",
+   "on": "asphalt",
+   "w": 1.4,
+   "h": 1.1
+  },
+  {
+   "name": "patch3",
+   "on": "asphalt",
+   "w": 1.4,
+   "h": 1.1
+  },
+  {
+   "name": "oil0",
+   "on": "asphalt track",
+   "w": 0.9,
+   "h": 0.9
+  },
+  {
+   "name": "oil1",
+   "on": "asphalt track",
+   "w": 0.9,
+   "h": 0.9
+  },
+  {
+   "name": "oil2",
+   "on": "asphalt track",
+   "w": 0.9,
+   "h": 0.9
+  },
+  {
+   "name": "oil3",
+   "on": "asphalt track",
+   "w": 0.9,
+   "h": 0.9
+  }
+ ],
+ "trims": {
+  "base_rubber": {
+   "v0": 0.0,
+   "v1": 0.0498046875,
+   "mm": 100,
+   "note": "검은 고무 걸레받이, 아래가 둥글게 나옴"
+  },
+  "base_steel": {
+   "v0": 0.0537109375,
+   "v1": 0.11376953125,
+   "mm": 120,
+   "note": "스테인리스 걸레받이"
+  },
+  "base_stone": {
+   "v0": 0.11767578125,
+   "v1": 0.16748046875,
+   "mm": 100,
+   "note": "짙은 화강암 걸레받이"
+  },
+  "base_paint": {
+   "v0": 0.17138671875,
+   "v1": 0.22119140625,
+   "mm": 100,
+   "note": "회색 칠 걸레받이"
+  },
+  "base_tile": {
+   "v0": 0.22509765625,
+   "v1": 0.27490234375,
+   "mm": 100,
+   "note": "타일 걸레받이, 300mm마다 줄눈"
+  },
+  "corner_steel": {
+   "v0": 0.27880859375,
+   "v1": 0.30859375,
+   "mm": 60,
+   "note": "모서리 보호대. 가운데가 꺾이는 선"
+  },
+  "corner_rubber": {
+   "v0": 0.3125,
+   "v1": 0.357421875,
+   "mm": 90,
+   "note": "고무 모서리 보호대"
+  },
+  "corner_hazard": {
+   "v0": 0.361328125,
+   "v1": 0.4111328125,
+   "mm": 100,
+   "note": "노랑과 검정 빗금 보호대"
+  },
+  "joint_dark": {
+   "v0": 0.4150390625,
+   "v1": 0.4248046875,
+   "mm": 20,
+   "note": "벽판 사이의 어두운 홈"
+  },
+  "joint_seal": {
+   "v0": 0.4287109375,
+   "v1": 0.4365234375,
+   "mm": 16,
+   "note": "줄눈 실란트"
+  },
+  "expansion": {
+   "v0": 0.4404296875,
+   "v1": 0.50048828125,
+   "mm": 120,
+   "note": "바닥 신축 이음쇠"
+  },
+  "crown_alum": {
+   "v0": 0.50439453125,
+   "v1": 0.5244140625,
+   "mm": 40,
+   "note": "천장과 벽이 만나는 알루미늄 몰딩"
+  },
+  "conduit": {
+   "v0": 0.5283203125,
+   "v1": 0.54443359375,
+   "mm": 32,
+   "note": "전선관"
+  },
+  "conduit3": {
+   "v0": 0.54833984375,
+   "v1": 0.6083984375,
+   "mm": 120,
+   "note": "나란한 전선관 세 줄"
+  },
+  "cable_tray": {
+   "v0": 0.6123046875,
+   "v1": 0.6923828125,
+   "mm": 160,
+   "note": "케이블 트레이 옆면, 긴 구멍"
+  },
+  "handrail": {
+   "v0": 0.6962890625,
+   "v1": 0.71630859375,
+   "mm": 40,
+   "note": "둥근 손잡이"
+  },
+  "kick": {
+   "v0": 0.72021484375,
+   "v1": 0.8203125,
+   "mm": 200,
+   "note": "문 아래 발판. 긁힘이 많음"
+  },
+  "wall_guard": {
+   "v0": 0.82421875,
+   "v1": 0.8994140625,
+   "mm": 150,
+   "note": "벽 충돌 보호대"
+  },
+  "nosing": {
+   "v0": 0.9033203125,
+   "v1": 0.92822265625,
+   "mm": 50,
+   "note": "계단코 미끄럼막이"
+  }
+ },
+ "trim_m": 2.0
+}

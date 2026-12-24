@@ -12,6 +12,13 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 
+[shader_globals]
+
+surf_fx={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 1)
+}
+
 [physics]
 
 common/physics_ticks_per_second=60

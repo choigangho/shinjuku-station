@@ -9,3 +9,5 @@ reference/
 *.mp4
 props/preview/data/
 west-plaza-20m/game/data/*.bin
+west-plaza-20m/game/data/surf/*.bin
+west-plaza-20m/game/stream/

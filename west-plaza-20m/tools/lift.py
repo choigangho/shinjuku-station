@@ -14,10 +14,23 @@ NX,NY=X1-X0+1,Y1-Y0+1
 def d_plaza(x): return np.maximum(1.0+.0042*x,.18)     # 지하광장과 JR 통로(높이 0): 서쪽 +0.18, 광장 +0.4~0.7, JR 통로 +0.8~1.25
 def d_metro(x):                                        # 지하철 동서 통로(높이 -2.1): 서쪽 +0.43, 동쪽 끝 -0.58, 산초메 쪽에서 0
     y=np.interp(np.arange(-400,400.),[-400,-75,95,175,400],[.43,.43,-.58,0,0]);return np.interp(x,np.arange(-400,400.),ni.gaussian_filter1d(y,8,mode='nearest'))
+def whole(n):
+    """구역 하나. tools/split.py가 나눈 구역은 작업 구역들을 하나로 이어 붙인다. 셋째는 [(작업 구역, 첫 표면, 첫 충돌 세모)]"""
+    H=json.load(open(G+n+'.json'))
+    if 'units' not in H:return H,np.memmap(G+n+'.bin','u1','r'),[(n,0,0)]
+    buf=[];o=0;S_=[];C=[];W=[];c=0
+    for u in H['units']:
+        J=json.load(open(G+u+'.json'));b=np.memmap(G+u+'.bin','u1','r');W.append((u,len(S_),c))
+        for s in J['surfaces']:
+            s=dict(s)
+            for k in('v','nm','uv','uv2','c','i'):r=b[s[k][0]:sum(s[k])];s[k]=[o,len(r)];o+=len(r);buf.append(r)
+            S_.append(s)
+        r=b[J['collision'][0]:sum(J['collision'])];C.append(r);c+=len(r)//36
+    H['surfaces']=S_;H['collision']=[o,sum(map(len,C))];return H,np.concatenate(buf+C),W
 def parts():
     for n in ['plaza','keio_b2','jr_north']+json.load(open(G+'zones.json')):
         if n.startswith('z_train'):continue
-        J=json.load(open(G+n+'.json'));b=np.memmap(G+n+'.bin','u1','r');yield n,J,b
+        J,b,_=whole(n);yield n,J,b
 def raster(tris):                                      # 세모들이 덮는 칸
     from PIL import Image,ImageDraw
     im=Image.new('1',(NX,NY));d=ImageDraw.Draw(im)
@@ -149,13 +162,27 @@ def lift(D,x,y,z):                                     # 지은 자리 -> 올릴
     kk=np.clip(np.searchsorted(K,z,side='right')-1,0,len(K)-2);t=np.clip((z-np.array(K)[kk])/np.diff(K)[kk],0,1)
     f=lambda k:(D[k,j,i]*(1-a)+D[k,j,i+1]*a)*(1-b)+(D[k,j+1,i]*(1-a)+D[k,j+1,i+1]*a)*b
     return f(kk)*(1-t)+f(kk+1)*t
+def cutpoints(n,A):
+    from split import CUT
+    from scipy.spatial import cKDTree
+    if n not in CUT or not CUT[n][2]:return None
+    v=np.unique(np.round(np.concatenate([t.reshape(-1,3) for k,t in A if k!='collision']).astype(float),4),axis=0);v=np.stack([v[:,0]-120,200-v[:,2],v[:,1]],-1)
+    return cKDTree(v[np.any([abs(a*v[:,0]+b*v[:,1]-c)<3e-3 for a,b,c,*_ in CUT[n][2]],axis=0)])
+def touch(tree,t):                                      # 세모의 변이나 꼭짓점에 자른 점이 닿는가
+    if not len(t):return np.zeros(0,bool)
+    c=t.mean(1);r=np.linalg.norm(t-c[:,None],axis=2).max(1)+.01;o=np.zeros(len(t),bool)
+    for i,q in enumerate(tree.query_ball_point(c,r)):
+        p=tree.data[q]
+        for a,b in((0,1),(1,2),(2,0)):
+            if not len(p) or o[i]:break
+            e=t[i,b]-t[i,a];s=np.clip((p-t[i,a])@e/max(e@e,1e-12),0,1);o[i]=(np.linalg.norm(t[i,a]+s[:,None]*e-p,axis=1)<.005).any()
+    return o
 def splits(D0,DW):                                         # 큰 세모가 표의 굽은 곳에 걸치면 옆의 잘게 나뉜 면과 어긋난다. 어긋남이 3cm를 넘는 세모와, 한 변을 몇으로 나눌지
-    out={};names=[(n,J,b) for n,J,b in parts()]                    # DW: JR의 표
-    for n in json.load(open(G+'zones.json')):
-        if n.startswith('z_train'):names.append((n,json.load(open(G+n+'.json')),np.memmap(G+n+'.bin','u1','r')))
-    for n,J,b in names:
-        D=DW if n in JR else D0;o={};E=[];c=J['collision'];A=[('collision',np.frombuffer(b[c[0]:sum(c)].tobytes(),'<f4').reshape(-1,3,3))]
+    out={};names=[n for n in ['plaza','keio_b2','jr_north']+json.load(open(G+'zones.json'))]                    # DW: JR의 표
+    for n in names:
+        J,b,W=whole(n);D=DW if n in JR else D0;o={};E=[];c=J['collision'];A=[('collision',np.frombuffer(b[c[0]:sum(c)].tobytes(),'<f4').reshape(-1,3,3))]
         for i,s in enumerate(J['surfaces']):A.append((str(i),np.frombuffer(b[s['v'][0]:sum(s['v'])].tobytes(),'<f4').reshape(-1,3)[np.frombuffer(b[s['i'][0]:sum(s['i'])].tobytes(),'<i4').reshape(-1,3)]))
+        CV=cutpoints(n,A)                              # split.py가 자른 선 위의 점들. 여기 걸친 세모는 이웃과 변이 달라져서 몇 mm만 어긋나도 실금이 보인다
         for k,t in A:
             t=np.stack([t[...,0].astype(float)-120,200.-t[...,2],t[...,1].astype(float)],-1);r=[];ix=np.where((np.ptp(t,axis=1).max(1)>.8)&(t[...,2].min(1)<K[-1])&(t[...,2].max(1)>K[0]))[0]
             def err(t,m):                              # m으로 나눈 뒤 남는 어긋남
@@ -170,14 +197,20 @@ def splits(D0,DW):                                         # 큰 세모가 표�
                 if not len(ix):continue
                 sz=np.zeros(len(t))+lim
                 if n.startswith('z_nishi') and k!='collision':sz=np.where(np.ptp(t,axis=1)[:,:2].max(1)>2,.003,.012)      # 넓은 천장과 바닥은 이웃과 몇 mm만 어긋나도 실금이 보인다
+                if CV is not None and k!='collision':sz[ix[touch(CV,t[ix])]]=.002
                 ix=ix[err(t[ix],1)>sz[ix]]
                 for m in M:
                     if not len(ix):break
                     ok=err(t[ix],m)<sz[ix] if m<M[-1] else np.ones(len(ix),bool);r+=[[int(i),m] for i in ix[ok]];ix=ix[~ok]
             if k!='collision':E.append((k,t,dict(r)))
             elif r:o[k]=sorted(r)
-        o.update(match(D,E,.003 if n.startswith('z_nishi') else .008))
-        if o:out[n]=o
+        o.update(match(D,E,.003 if n.startswith('z_nishi') else .008 if CV is None else .003))
+        for k,r in o.items():                          # 작업 구역마다의 번호로
+            for u,s0,c0 in W[::-1]:
+                if k!='collision' and int(k)>=s0:out.setdefault(u,{})[str(int(k)-s0)]=r;break
+                if k=='collision':
+                    q=[[t-c0,m] for t,m in r if t>=c0];r=[e for e in r if e[0]<c0]
+                    if q:out.setdefault(u,{})[k]=q
     return out
 def match(D,E,th):                                       # 맞닿은 두 세모를 서로 다르게 나누면 변을 따라 틈이 생긴다. 틈이 th를 넘으면 큰 쪽 수로 맞춘다
     L=[(k,i) for k,t,r in E for i in range(len(t))]
@@ -196,6 +229,9 @@ def match(D,E,th):                                       # 맞닿은 두 세모�
     for j in np.where(m>1)[0]:o.setdefault(L[j][0],[]).append([int(L[j][1]),int(m[j])])
     return o
 if __name__=='__main__':
-    D,DW=(d.astype('<f2') for d in build());open(G+'lift.bin','wb').write(D.tobytes()+DW.tobytes());D=D.astype(float);sp=splits(D,DW.astype(float));json.dump(dict(jr=JR,x0=X0,y0=Y0,nx=NX,ny=NY,knots=K,split=sp),open(G+'lift.json','w'))
+    if 'split' in sys.argv[2:]:                        # 표(lift.bin)는 그대로 두고, 나눌 세모만 다시 찾는다(split.py로 자르거나 작은 것만 고쳤을 때)
+        i=json.load(open(G+'lift.json'));K=i['knots'];X0,Y0,NX,NY=(i[k] for k in('x0','y0','nx','ny'));Y1=Y0+NY-1;D,DW=np.fromfile(G+'lift.bin','<f2').reshape(2,len(K),NY,NX)
+    else:D,DW=(d.astype('<f2') for d in build());open(G+'lift.bin','wb').write(D.tobytes()+DW.tobytes())
+    jr=JR+[u for n in JR for u in json.load(open(G+n+'.json')).get('units',[])];D=D.astype(float);sp=splits(D,DW.astype(float));json.dump(dict(jr=jr,x0=X0,y0=Y0,nx=NX,ny=NY,knots=K,split=sp),open(G+'lift.json','w'))
     print(D.shape,len(D.tobytes()),D.min(),D.max(),'마디 사이 가장 큰 눌림',float((np.diff(D.astype(float),axis=0)/np.diff(K)[:,None,None]).min()))
     print('나눌 세모',sum(len(r) for o in sp.values() for r in o.values()),'늘어나는 세모',sum(m*m-1 for o in sp.values() for k,r in o.items() if k!='collision' for _,m in r))

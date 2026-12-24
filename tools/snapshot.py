@@ -15,9 +15,9 @@ ZONES = {
     'props': ['README.md', 'props.py', 'props.json', 'prop_mats.json', 'npz/*.npz', 'tex/*.png', 'tex/*.json',
               'tools/*.py', 'preview/project.godot', 'preview/scene.json', 'preview/shot.gd',
               'preview/surface.gdshader', 'preview*.jpg'],
-    'west-plaza-20m': ['README.md', 'tools/*.py', 'tools/*.sh', 'tools/zones/README.md', 'tools/zones/*.py', 'tools/zones/*.json', 'tools/check/*.py', 'tools/check/*.json', 'tools/zones/*/NOTES*.md', 'tools/zones/*/*.py', 'tools/zones/*/*.json', 'tools/zones/*/*.sh', 'tools/zones/*/ground.npz', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
-                       'game/project.godot', 'game/*.tscn', 'game/*.gd', 'game/*.uid', 'game/*.gdshader',
-                       'game/data/*.json', 'game/data/*.bin', 'game/tex/*.png', 'game/tests/walk.gd', 'game/tests/joins.json', 'game/tests/walk_fix.json', 'game/tests/views.json'],
+    'west-plaza-20m': ['README.md', 'tools/*.py', 'tools/*.sh', 'tools/*.gd', 'tools/surf/*.py', 'tools/surf/*.json', 'tools/surf/README.md', 'tools/zones/README.md', 'tools/zones/zone-budget.md', 'tools/zones/*.py', 'tools/zones/*.json', 'tools/check/*.py', 'tools/check/*.json', 'tools/zones/*/NOTES*.md', 'tools/zones/*/*.py', 'tools/zones/*/*.json', 'tools/zones/*/*.sh', 'tools/zones/*/ground.npz', 'preview/*.jpg', 'props/*.json', 'props/props.py', 'props/npz/*.npz',
+                       'game/project.godot', 'game/*.tscn', 'game/*.gd', 'game/*.uid', 'game/*.gdshader', 'game/*.gdshaderinc',
+                       'game/data/*.json', 'game/data/*.bin', 'game/data/*.bin.gz', 'game/data/surf/*.json', 'game/data/surf/*.bin.gz', 'game/tex/*.png', 'game/tests/walk.gd', 'game/tests/stream_walk.gd', 'game/tests/perf.gd', 'game/tests/surf_bench.gd', 'game/tests/joins.json', 'game/tests/walk_fix.json', 'game/tests/views.json'],
 }
 SKIP = re.compile(r'^(shots\.(gd|json)|mkjson.*)$')   # 사진과 비교하는 시점 파일
 PACK = '.bin'   # GitHub 한도(100MB)를 넘는 것이 있어 .gz로 줄여 넣는다. 게임은 .gz를 그대로 읽는다.
@@ -25,7 +25,7 @@ MAX_MB = 50
 BAD_NAME = re.compile(r'(^|/)SV_|compare|private|streetview|\.(pdf|zip|tiff?|shp|dbf|laz|mp4|pyc)$', re.I)
 # 스트리트뷰 사진 번호, 비공개 폴더 경로, 개인 이메일
 BAD_TEXT = re.compile(r'SV_[\w-]{10,}|private-compare|shinjuku-source/|[\w.+-]+@(?!users\.noreply\.github\.com|anthropic\.com)[\w-]+\.(?:com|net|kr|jp)\b')
-TEXT = {'.py', '.sh', '.md', '.json', '.gd', '.gdshader', '.godot', '.csv', '.tscn', '.txt'}
+TEXT = {'.py', '.sh', '.md', '.json', '.gd', '.gdshader', '.gdshaderinc', '.godot', '.csv', '.tscn', '.txt'}
 
 
 def pixels(b):
